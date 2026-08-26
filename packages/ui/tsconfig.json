@@ -1,7 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "include": ["."],
-  "exclude": ["dist", "build", "node_modules"],
   "compilerOptions": {
     "composite": false,
     "declaration": true,
@@ -10,16 +8,41 @@
     "forceConsistentCasingInFileNames": true,
     "inlineSources": false,
     "isolatedModules": true,
-    "moduleResolution": "Bundler",
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "preserveWatchOutput": true,
     "skipLibCheck": true,
     "strict": true,
-    "strictNullChecks": true,
     "jsx": "react-jsx",
     "lib": ["dom", "ES2015"],
+    "target": "es6",
+    "outDir": "dist",
+    "strictNullChecks": true,
+    // @review - 2026-07-09 — module/moduleResolution da bundler, non NodeNext
+    // (CJS): questo package non viene mai compilato dal proprio tsc — gli
+    // exports puntano ai sorgenti .tsx e li bundla Next/Turbopack. NodeNext
+    // rifiutava `import.meta` (TS1470), che serve LETTERALE in pdf-view.tsx
+    // perché il bundler riconosca l'asset del worker di pdf.js.
     "module": "ESNext",
-    "target": "es6"
-  }
+    "moduleResolution": "Bundler",
+    // @review - 2026-08-03 — baseUrl + paths per il CLI di shadcn.
+    // shadcn risolve gli alias di components.json passando per i `paths` del
+    // tsconfig: senza questi non saprebbe dove scrivere i file. Si usa
+    // `@packages/ui/*` (il nome vero del package) e NON `@/*`: apps/wezy
+    // mappa già `@/*` sulla propria root e ha un suo lib/utils.ts, quindi un
+    // `@/lib/utils` dentro packages/ui verrebbe risolto dal bundler dell'app
+    // sul file SBAGLIATO. Con l'alias omonimo al package, invece, la stessa
+    // stringa risolve sia qui (via paths) sia nell'app (via exports map).
+    // La prima entry è il gemello del pattern "./components/kibo-ui/*"
+    // degli exports (ogni componente Kibo è una cartella con index.tsx):
+    // serve perché lo stesso specifier risolva identico dentro il package
+    // (tsc, via paths) e fuori (bundler, via exports map).
+    "baseUrl": ".",
+    "paths": {
+      "@packages/ui/components/kibo-ui/*": ["./src/components/kibo-ui/*/index.tsx"],
+      "@packages/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "../icons/src/file-icon.tsx", "../icons/src/icon.tsx"],
+  "exclude": ["node_modules", "dist"]
 }

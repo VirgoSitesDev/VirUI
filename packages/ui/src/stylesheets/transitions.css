@@ -1,0 +1,338 @@
+/**
+ * Copyright © 2026 VIRGO Srl. All rights reserved.
+ *
+ * This source code is proprietary and confidential.
+ * Unauthorized copying, distribution, modification, or use of this
+ * file, via any medium, is strictly prohibited without the express
+ * written permission of VIRGO Srl.
+ *
+ * Author @Riky04-theSwagOne
+ */
+
+/**
+ * @review - 2026-08-07
+ * TUTTE le animazioni dell'app, in un file solo.
+ *
+ * Prima erano sparse fra un componente di astrazione (Move/Resize/Fade/Shift),
+ * una spring condivisa, una transizione CSS scritta a parte per il resize,
+ * varianti di framer nel page-slider e `transition={…}` sparsi nei blocchi.
+ * Ora il JSX dichiara solo CHI si anima (`<Animated name kind>`), e questo
+ * foglio dice COME. Per cambiare il carattere di tutte le animazioni si
+ * toccano le due variabili qui sotto.
+ *
+ * Come leggere i selettori: durante una transizione il browser costruisce, per
+ * ogni nome, un `::view-transition-group()` che contiene la foto vecchia
+ * (`-old`) e quella nuova (`-new`). Il gruppo interpola posizione e dimensione,
+ * le due foto si dissolvono l'una nell'altra. `(.qualcosa)` seleziona per
+ * categoria (`view-transition-class`), `(nome)` per singolo elemento.
+ */
+
+:root {
+    /**
+     * Durata ed easing UNICI di tutta l'app. `ease` esplicito e non una molla:
+     * ogni movimento arriva e si ferma, senza rimbalzo.
+     */
+    --vt-duration: 600ms;
+    --vt-ease: cubic-bezier(0.57, 0, 0.43, 0.99);
+
+    /**
+     * Quanto scorre un pannello che entra o esce dal proprio bordo. È una
+     * frazione della sua larghezza, non il 110% di una volta: le foto della
+     * transizione vivono in un livello sopra la pagina e NON sono ritagliate
+     * dall'`overflow-hidden` del contenitore, quindi un pannello che uscisse
+     * di tutta la sua larghezza passerebbe visibilmente sopra la sidebar e
+     * l'header. Uno scorrimento breve che sfuma è ritagliato dalla sua stessa
+     * dissolvenza e non ha nulla da ritagliare.
+     */
+    --vt-slide: 60%;
+}
+
+/**
+ * Iscrizione di un elemento alla transizione. Le due variabili le scrive
+ * <Animated> (components/animated.tsx) come stile inline.
+ *
+ * Il nome passa da una variabile e non direttamente da `style` proprio per
+ * permettere la regola successiva: uno stile inline non si può scavalcare da
+ * foglio di stile, una variabile sì.
+ */
+.vt {
+    view-transition-name: var(--vt-name);
+    view-transition-class: var(--vt-kind);
+}
+
+/**
+ * Scorrimento di pagina: quello che sta DENTRO il foglio perde il proprio nome
+ * e torna a far parte della sua foto, così esce di scena insieme a lui.
+ *
+ * Senza questa regola la sidebar — che nella pagina chat sta a sinistra e in
+ * gestione risorse a destra — verrebbe estratta dal foglio e volerebbe da sola
+ * attraverso lo schermo, e i pannelli montati dentro le pagine sfumerebbero per
+ * conto loro invece di uscire di scena insieme al resto. È la stessa cosa che
+ * il vecchio page-slider otteneva componendo la sidebar DENTRO il foglio: qui
+ * la composizione resta identica, cambia solo che il divieto è dichiarato una
+ * volta e vale per qualunque elemento animato, presente e futuro.
+ *
+ * @review - 2026-08-07
+ * Il divieto vale per i discendenti del foglio (`.vt-page .vt`), non più per
+ * tutto ciò che non è il foglio (`.vt:not(.vt-page)`). Sono due cose diverse e
+ * la differenza è l'HEADER.
+ *
+ * Con la vecchia forma anche i box dell'Header perdevano il nome durante una
+ * navigazione, finendo nella foto della radice: e la foto della radice fa una
+ * dissolvenza incrociata. Il risultato era che passando da gestione risorse a
+ * chat il box "Gestione risorse" non si RIMPICCIOLIVA lasciando spazio a
+ * "Chat" — sfumava e basta, con il testo del box nuovo già presente a
+ * larghezza finale dal primo fotogramma. Tenendo il nome, il browser confronta
+ * i due rettangoli e interpola: il box si restringe, l'altro si allarga, cioè
+ * il resize che l'Header dichiara di fare dal 2026-07-06.
+ *
+ * La forma nuova dice esattamente ciò che la regola è sempre voluta dire — le
+ * pagine scorrono, gli elementi COMUNI si spostano — e l'Header è un elemento
+ * comune: sta nella riga sopra, fuori dallo slider, non si smonta mai. La
+ * sidebar resta invece soppressa senza eccezioni, perché è composta dentro il
+ * foglio: lì dentro ci finisce per costruzione, non per questa regola.
+ */
+:root[data-transition~="page"] .vt-page .vt {
+    view-transition-name: none;
+}
+
+/* ========================================================================
+   CARATTERE COMUNE
+   ======================================================================== */
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    animation-duration: var(--vt-duration);
+    animation-timing-function: var(--vt-ease);
+}
+
+/* ========================================================================
+   morph — l'elemento resta in scena e cambia posizione o dimensione
+   ======================================================================== */
+
+/**
+ * Il riquadro si muove e si ridimensiona, il contenuto NO.
+ *
+ * Di suo il browser stira le due foto per farle combaciare col gruppo che
+ * cambia forma: una colonna che si allarga stirerebbe il testo in orizzontale.
+ * `object-fit: none` le lascia alla loro dimensione naturale e
+ * `object-position: top left` le ancora all'angolo, così il contenuto resta
+ * fermo e nitido mentre il bordo scorre — è ciò che nel vecchio codice si
+ * otteneva con un figlio `layout="position"` dentro ogni Resize, e il motivo
+ * per cui esisteva il bivio `fluid`.
+ */
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+    width: 100%;
+    height: 100%;
+    object-fit: none;
+    object-position: top left;
+}
+
+/**
+ * @review - 2026-08-07
+ * Il contenuto viene RITAGLIATO dal riquadro mentre questo si muove.
+ *
+ * È il completamento della regola qui sopra, non una decisione a parte: con
+ * `object-fit: none` la foto è disegnata a dimensione NATURALE — cioè quella
+ * finale — dentro un gruppo che sta ancora interpolando. Un box che si allarga
+ * mostra quindi da subito il testo della sua versione larga, che sborda dal
+ * riquadro ancora stretto e resta sospeso fuori per tutta l'animazione (il
+ * sintomo sul box "Chat" dell'Header appena diventa la sezione attiva).
+ *
+ * Con il ritaglio la label viene scoperta man mano che il bordo avanza, ed è
+ * il senso stesso del resize.
+ *
+ * Perché sta QUI e non nel `overflow-hidden` del div che contiene icona e
+ * testo: durante la transizione il browser non anima il DOM, anima due
+ * fotografie sovrapposte alla pagina, e l'overflow di un div nel DOM non ha
+ * alcun effetto su di loro. Il div va comunque ritagliato — è quello che
+ * garantisce il box anche fuori dalle transizioni — ma da solo non basta.
+ */
+::view-transition-group(.morph) {
+    overflow: hidden;
+}
+
+/* ========================================================================
+   fade — compare e scompare senza spostarsi
+   ======================================================================== */
+
+/**
+ * È il comportamento predefinito del browser (dissolvenza incrociata): la
+ * categoria esiste per poterlo DICHIARARE nel JSX, così chi legge un overlay
+ * non deve dedurre dal silenzio che è voluto.
+ */
+
+/* ========================================================================
+   slide-* — pannelli che entrano ed escono da un lato
+   ======================================================================== */
+
+/**
+ * `mix-blend-mode: normal` annulla il `plus-lighter` che il browser usa per la
+ * dissolvenza incrociata: va bene finché le due foto si sommano stando ferme,
+ * ma con uno scorrimento le zone sovrapposte si schiarirebbero fino al bianco.
+ */
+::view-transition-old(.slide-left),
+::view-transition-new(.slide-left),
+::view-transition-old(.slide-right),
+::view-transition-new(.slide-right),
+::view-transition-old(.slide-up),
+::view-transition-new(.slide-up),
+::view-transition-old(.slide-down),
+::view-transition-new(.slide-down) {
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(.slide-left) { animation-name: vt-enter-left; }
+::view-transition-old(.slide-left) { animation-name: vt-exit-left; }
+::view-transition-new(.slide-right) { animation-name: vt-enter-right; }
+::view-transition-old(.slide-right) { animation-name: vt-exit-right; }
+::view-transition-new(.slide-up) { animation-name: vt-enter-up; }
+::view-transition-old(.slide-up) { animation-name: vt-exit-up; }
+::view-transition-new(.slide-down) { animation-name: vt-enter-down; }
+::view-transition-old(.slide-down) { animation-name: vt-exit-down; }
+
+@keyframes vt-enter-left { from { translate: calc(-1 * var(--vt-slide)) 0; opacity: 0; } }
+@keyframes vt-exit-left { to { translate: calc(-1 * var(--vt-slide)) 0; opacity: 0; } }
+@keyframes vt-enter-right { from { translate: var(--vt-slide) 0; opacity: 0; } }
+@keyframes vt-exit-right { to { translate: var(--vt-slide) 0; opacity: 0; } }
+@keyframes vt-enter-up { from { translate: 0 calc(-1 * var(--vt-slide)); opacity: 0; } }
+@keyframes vt-exit-up { to { translate: 0 calc(-1 * var(--vt-slide)); opacity: 0; } }
+@keyframes vt-enter-down { from { translate: 0 var(--vt-slide); opacity: 0; } }
+@keyframes vt-exit-down { to { translate: 0 var(--vt-slide); opacity: 0; } }
+
+/* ========================================================================
+   carousel — due contenuti che si danno il cambio scorrendo di lato
+   ======================================================================== */
+
+/**
+ * @review - 2026-08-10
+ * Le frecce ‹ › della preview cambiano FILE, non pannello: a scorrere devono
+ * essere solo i pezzi che dicono QUALE file è (titolo, tipo, contenuto), mentre
+ * il pannello, l'icona, la data e il contatore restano fermi.
+ *
+ * Servono due regole strutturali, e nessuna delle due si può ottenere dal JSX:
+ *
+ * 1. i tre elementi si iscrivono alla transizione SOLO durante un cambio di
+ *    file. Un `view-transition-name` vale per OGNI transizione della pagina,
+ *    quindi senza questo il contenuto scorrerebbe per conto proprio anche
+ *    quando è il pannello intero a entrare o uscire di scena — cioè un
+ *    contenuto che scorre dentro un pannello che scorre.
+ * 2. durante un cambio di file tutti gli ALTRI elementi animati vengono
+ *    congelati (1ms, cioè cambio secco). Il pannello di preview è dichiarato
+ *    `slide-right` in chat e `slide-left` in gestione risorse: quelle keyframe
+ *    scattano ogni volta che una transizione lo fotografa, anche quando il
+ *    pannello non si sposta di un pixel — ed è il motivo per cui premendo una
+ *    freccia scorreva tutto il pannello invece del solo contenuto.
+ *
+ * La direzione è lo scope `carousel-back` (freccia ‹). NON si riusa `back`,
+ * che è quello delle navigazioni: il foglio di pagina è fotografato anche
+ * adesso, e con quell'attributo si prenderebbe le keyframe dello scorrimento
+ * all'indietro.
+ */
+.vt-carousel {
+    view-transition-name: none;
+}
+
+:root[data-transition~="carousel"] .vt-carousel {
+    view-transition-name: var(--vt-name);
+}
+
+:root[data-transition~="carousel"]::view-transition-group(*),
+:root[data-transition~="carousel"]::view-transition-old(*),
+:root[data-transition~="carousel"]::view-transition-new(*) {
+    animation-duration: 1ms;
+}
+
+/* Gli unici a muoversi davvero: la classe batte il `*` qui sopra. */
+:root[data-transition~="carousel"]::view-transition-group(.carousel),
+:root[data-transition~="carousel"]::view-transition-old(.carousel),
+:root[data-transition~="carousel"]::view-transition-new(.carousel) {
+    animation-duration: var(--vt-duration);
+}
+
+/**
+ * `object-fit: none` come per `morph`: il badge del tipo cambia larghezza da un
+ * file all'altro ("PDF" → "XLSX"), e senza questo le due foto verrebbero
+ * stirate sul riquadro che si ridimensiona mentre scorrono.
+ * `mix-blend-mode: normal` per lo stesso motivo degli `slide-*`: due contenuti
+ * che si sovrappongono scorrendo, sommati, si schiarirebbero.
+ */
+::view-transition-old(.carousel),
+::view-transition-new(.carousel) {
+    mix-blend-mode: normal;
+    width: 100%;
+    height: 100%;
+    object-fit: none;
+    object-position: top left;
+}
+
+::view-transition-old(.carousel) { animation-name: vt-exit-left; }
+::view-transition-new(.carousel) { animation-name: vt-enter-right; }
+
+:root[data-transition~="carousel-back"]::view-transition-old(.carousel) { animation-name: vt-exit-right; }
+:root[data-transition~="carousel-back"]::view-transition-new(.carousel) { animation-name: vt-enter-left; }
+
+/* ========================================================================
+   page — il foglio della pagina, che scorre per ordine spaziale
+   ======================================================================== */
+
+/**
+ * Qui lo scorrimento è di tutta la larghezza: il foglio occupa l'intero slot,
+ * quindi uscire "di una larghezza" vuol dire uscire esattamente dallo slot,
+ * come faceva l'`overflow-hidden` del vecchio page-slider. Le due pagine
+ * viaggiano affiancate e non sfumano: sono un unico movimento, non due.
+ *
+ * `back` (attributo scritto da animate(), vedi shell/page-transition.ts) è la
+ * navigazione all'indietro nell'ordine del registro: le direzioni si
+ * specchiano, così tornare rifà il cammino al contrario.
+ */
+::view-transition-old(.page),
+::view-transition-new(.page) {
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(.page) { animation-name: vt-page-exit-forward; }
+::view-transition-new(.page) { animation-name: vt-page-enter-forward; }
+
+/**
+ * ATTENZIONE, niente spazio prima di `::view-transition-*`.
+ *
+ * Questi pseudo-elementi non sono discendenti dell'elemento radice: sono
+ * pseudo-elementi DELLA radice, cioè `html::view-transition-old(…)` — la forma
+ * senza prefisso che si legge più sopra vale `*::view-transition-old(…)`, e
+ * combacia perché <html> combacia con `*`. Scrivendo
+ * `:root[…] ::view-transition-old(…)` si chiede invece uno pseudo originato da
+ * un DISCENDENTE della radice, che non esiste: la regola non fa presa e nessuna
+ * navigazione va mai all'indietro (era il bug del 2026-08-07 — tutte le pagine
+ * scorrevano nello stesso verso, e l'ordine spaziale del registro sembrava
+ * ignorato mentre era il CSS a non ascoltarlo).
+ *
+ * La regola qui sopra che spegne i nomi (`:root[…] .vt:not(.vt-page)`) è invece
+ * un normale selettore di discendenza, perché lì `.vt` è un elemento vero.
+ */
+:root[data-transition~="back"]::view-transition-old(.page) { animation-name: vt-page-exit-back; }
+:root[data-transition~="back"]::view-transition-new(.page) { animation-name: vt-page-enter-back; }
+
+@keyframes vt-page-enter-forward { from { translate: 100% 0; } }
+@keyframes vt-page-exit-forward { to { translate: -100% 0; } }
+@keyframes vt-page-enter-back { from { translate: -100% 0; } }
+@keyframes vt-page-exit-back { to { translate: 100% 0; } }
+
+/* ========================================================================
+   ACCESSIBILITÀ
+   ======================================================================== */
+
+/**
+ * Chi ha chiesto meno movimento vede il cambio di stato applicato subito.
+ * `!important` perché deve battere le durate delle categorie qui sopra, che
+ * sono più specifiche di questo selettore.
+ */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: 1ms !important;
+    }
+}

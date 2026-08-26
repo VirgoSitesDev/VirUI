@@ -1,0 +1,361 @@
+/**
+ * Copyright © 2026 VIRGO Srl. All rights reserved. 
+ * 
+ * This source code is proprietary and confidential.
+ * Unauthorized copying, distribution, modification, or use of this
+ * file, via any medium, is strictly prohibited without the express
+ * written permission of VIRGO Srl.
+ * 
+ * Author @Riky04-theSwagOne
+ */
+ 
+@import url("https://use.typekit.net/ygg0ubw.css");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+@import "highlight.js/styles/github.css";
+@import "tailwindcss";
+/**
+ * @review - 2026-08-07
+ * Animazioni dell'app (View Transition API): stanno in un file a parte perché
+ * sono un sistema chiuso — durata, easing e categorie si leggono tutte insieme
+ * — e perché qui dentro si perderebbero fra palette e tipografia.
+ */
+@import "./transitions.css";
+
+.hljs {
+  background: transparent !important;
+}
+
+@source "../components";
+@source "../blocks";
+/* src/lib contiene classi Tailwind (es. lib/grid.ts
+   con colSpan/colStart): senza questo @source non verrebbero compilate. */
+@source "../lib";
+
+/* 
+   Utility funzionale per la griglia virtuale (vedi src/lib/grid.ts, che
+   spiega anche la matematica): con gap fisso di 20px, la larghezza di
+   s colonne su t vale (100%+20px)*s/t - 20px. La formula vive solo qui:
+   prima era duplicata in mappe di classi hardcodate in grid.ts, una riga
+   per ogni variante. `--value(ratio)` accetta i candidati in forma
+   frazionaria (w-cols-3/4) e inserisce il rapporto nel calc.
+   
+   Rimossa l'utility ml-cols (l'offset di colStart): colStart ora calcola il
+   margin-left esatto e lo passa come stile inline, per accettare QUALSIASI
+   frazione senza una safelist enumerata (vedi grid.ts). Restano solo w-cols
+   per colSpan, che usa frazioni pulite ed è cablato in molti className. */
+@utility w-cols-* {
+  width: calc((100% + 20px) * --value(ratio) - 20px);
+  flex-shrink: 0;
+}
+
+/* Safelist: grid.ts costruisce i nomi di classe di colSpan a runtime
+   (template string), quindi Tailwind non li vedrebbe mai scansionando i
+   sorgenti. La brace expansion genera tutti i candidati con denominatore
+   fino a 12 (limite speculare a MAX_DENOMINATOR in grid.ts: alzarlo
+   richiede di aggiornare entrambi). */
+@source inline("w-cols-{1..11}/{2..12}");
+
+/**
+ * @review - 2026-08-04
+ * Tipografia: perché i testi con line-height == font-size vengono tagliati.
+ *
+ * Un font non sta dentro il proprio em: l'area glifi ("content area") è alta
+ * ascender + descender, che per IBM Plex Sans vale ~1.3em (ascent 1025 +
+ * descent 275 su 1000 upm). Scrivendo `text-[24px]/[24px]` la riga è alta
+ * 24px ma i glifi ne occupano ~31.2px: il browser centra i due box e ne
+ * restano ~3.6px fuori sopra e ~3.6px fuori sotto ("half-leading" negativo).
+ * Finché l'overflow è visibile non si nota; appena l'elemento ritaglia
+ * (`truncate` = overflow:hidden) i discendenti di g/p/q spariscono, e sopra
+ * la riga sconfina sull'elemento precedente.
+ *
+ * Due rimedi, complementari:
+ *
+ * 1) Rete di sicurezza su `truncate` (sotto): `overflow: clip` +
+ *    `overflow-clip-margin` allargano SOLO la zona di ritaglio, non il box.
+ *    Con `overflow: hidden` l'unico modo sarebbe stato padding verticale +
+ *    margin negativo, che però avrebbe vinto sulle utility di padding e
+ *    margine scritte accanto (button.tsx ha `truncate` nella classe base e
+ *    px/py nelle varianti) rompendone la spaziatura. `clip` non tocca il layout, e in
+ *    più non crea un contenitore scrollabile come `hidden`.
+ *    `text-overflow: ellipsis` continua a valere: si applica a qualunque
+ *    overflow diverso da `visible`.
+ *    Contropartita accettata: il margine di clip vale su tutti e quattro i
+ *    lati, quindi un figlio che sborda può mostrarsi per 0.25em prima di
+ *    essere tagliato. In pratica ciò che sborda è testo, e lì decide
+ *    l'ellissi, che si posiziona sul bordo del contenuto.
+ *
+ * 2) Correzione a monte (`text-trim`): invece di comprimere la line-height
+ *    per far combaciare il box con il font-size — che è ciò che rompe — si
+ *    lascia l'interlinea naturale e si ritaglia il BOX con `text-box`. Il
+ *    risultato è l'altezza cap-height -> baseline che mostra Figma, senza
+ *    glifi fuori dalla riga. Da usare al posto di `/[Npx]` uguale al
+ *    font-size. Su browser che non conoscono `text-box` la dichiarazione
+ *    viene ignorata e si torna al rendering attuale, quindi è sicura.
+ */
+
+@layer utilities {
+  .truncate {
+    overflow: clip;
+    overflow-clip-margin: 0.25em;
+  }
+}
+
+/** Box alto esattamente da cap-height a baseline: il "font-size = altezza"
+    del design, ottenuto senza schiacciare la line-height. */
+@utility text-trim {
+  text-box: trim-both cap alphabetic;
+}
+
+/** Variante da usare quando sotto il testo serve spazio per i discendenti
+    (elementi che ritagliano, o testo su più righe): taglia solo lo spazio
+    in eccesso sopra. */
+@utility text-trim-top {
+  text-box: trim-start cap;
+}
+
+/**
+ * @review - 2026-08-05
+ * Testo "vivo" per gli stati di avanzamento (riga sotto l'ultimo messaggio in
+ * chat, attesa della prossima domanda nel ChatInput): una banda di luce che
+ * attraversa il testo da sinistra a destra, in loop.
+ *
+ * Come funziona: il gradiente è dipinto sul TESTO (`background-clip: text` +
+ * `color: transparent`) ed è più largo del box, così traslarlo con
+ * `background-position` fa scorrere la banda sui glifi. Si anima solo la
+ * posizione dello sfondo — nessun layout, nessun repaint del testo — quindi il
+ * loop non compete con le animazioni del guscio (SHELL_SPRING) né con lo
+ * streaming dei messaggi.
+ *
+ * La percentuale DECRESCE (100% → 0%): con un'immagine più larga del box,
+ * `background-position: 100%` allinea il bordo destro dell'immagine a quello
+ * del box, quindi ridurla trasla l'immagine verso destra — cioè fa correre la
+ * banda nel verso della lettura.
+ *
+ * @review - 2026-08-06
+ * Prima non si vedeva, per tre scelte sbagliate insieme:
+ * - la banda era PIÙ SCURA della base (grigio 620 → 900): letta come un'ombra,
+ *   non come un riflesso. Ora è il contrario — testo nel grigio pieno del
+ *   corpo (700) e banda chiara — che è ciò che rende l'effetto riconoscibile;
+ * - l'immagine era larga 250%, quindi ne era visibile solo il 40%: con il
+ *   picco al centro del gradiente, la banda restava fuori scena per buona
+ *   parte del ciclo e si vedeva testo grigio immobile. A 200% la finestra è
+ *   la metà esatta dell'immagine e il picco è sempre dentro: la banda entra
+ *   dal bordo sinistro ed esce dal destro senza pause;
+ * - i due punti di base erano al 35% e 65%, cioè una sfumatura larghissima e
+ *   quindi piatta. Ora 42%/58%: transizione più stretta = bordo visibile.
+ *
+ * `prefers-reduced-motion`: niente animazione e colore pieno. Il testo deve
+ * restare leggibile, non solo fermo: senza `color` esplicito resterebbe
+ * trasparente con il gradiente congelato a metà. NB: se il sistema ha
+ * "riduci animazioni" attivo è QUESTO che si vede — testo pieno, nessuno
+ * sweep — ed è il comportamento voluto, non un difetto.
+ */
+@utility text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-virgo-gray-700) 0%,
+    var(--color-virgo-gray-700) 42%,
+    var(--color-virgo-gray-280) 50%,
+    var(--color-virgo-gray-700) 58%,
+    var(--color-virgo-gray-700) 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wezy-shimmer 1.8s linear infinite;
+}
+
+@keyframes wezy-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+/**
+ * @review - 2026-08-06
+ * I tre puntini di sospensione che si accendono a onda. Ogni puntino porta
+ * questa classe e il proprio `animation-delay` inline (vedi ShimmerText): lo
+ * sfasamento fa correre l'onda nello stesso verso della banda sul testo.
+ * Si anima l'opacità e basta — niente `content`, niente larghezza: i puntini
+ * restano tre glifi veri, quindi la riga non cambia mai larghezza e il testo
+ * accanto non si sposta a ogni ciclo.
+ */
+@utility ellipsis-dot {
+  animation: wezy-ellipsis 1.4s ease-in-out infinite;
+}
+
+@keyframes wezy-ellipsis {
+  0%, 100% { opacity: 0.15; }
+  40% { opacity: 1; }
+}
+
+/**
+ * @review - 2026-08-07
+ * Scorrimento del testo che non ci sta nella sua riga (vedi MarqueeText). Va a
+ * OSCILLAZIONE (`alternate`) e non a nastro continuo: il nastro richiede una
+ * seconda copia del testo che rientra da destra, e su un'etichetta breve come
+ * il titolo di una voce WeDo si leggerebbe come una ripetizione, non come uno
+ * scorrimento. Andata e ritorno mostrano tutto il testo senza duplicarlo.
+ *
+ * Le soste alle due estremità sono nei keyframe e non in un delay: un
+ * `animation-delay` vale solo per la PRIMA iterazione, mentre qui la pausa
+ * serve a ogni giro — è il momento in cui il testo si legge davvero. Con
+ * `alternate` la sosta finale del giro d'andata e quella iniziale del ritorno
+ * si sommano, quindi l'estremità destra resta ferma il doppio: è voluto, è il
+ * punto in cui si legge la coda dell'etichetta.
+ *
+ * Distanza (`--marquee-shift`) e durata (`--marquee-duration`) arrivano inline
+ * dal componente: dipendono da quanto testo sporge, che è noto solo dopo la
+ * misura nel DOM. I fallback tengono in piedi la regola se il componente non
+ * le valorizza — con shift 0 l'animazione gira a vuoto invece di far
+ * scomparire il testo.
+ */
+@utility marquee-scroll {
+  animation: wezy-marquee var(--marquee-duration, 8s) ease-in-out infinite alternate;
+}
+
+@keyframes wezy-marquee {
+  0%, 20% { transform: translateX(0); }
+  80%, 100% { transform: translateX(var(--marquee-shift, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-shimmer {
+    animation: none;
+    background-image: none;
+    color: var(--color-virgo-gray-700);
+  }
+  .ellipsis-dot {
+    animation: none;
+    opacity: 1;
+  }
+  /**
+   * Testo fermo e tagliato al bordo: il contenuto per intero resta comunque
+   * raggiungibile dal `title` che MarqueeText mette sempre sul contenitore.
+   */
+  .marquee-scroll {
+    animation: none;
+  }
+}
+
+/**
+ * Tema
+ */
+
+@theme {
+  --font-ibm-plex-sans: "ibm-plex-sans", "IBM Plex Sans", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --color-virgo: var(--color-virgo-500);
+  --color-virgo-200: #F4DFEC;
+  --color-virgo-240: #E7CFD7;
+  --color-virgo-300: #F39AB8;
+  --color-virgo-500: #F20050;
+  --color-virgo-540: #EA014E;
+  --color-virgo-580: #E0014B;
+  --color-virgo-620: #D70248;
+  --color-virgo-660: #D20247;
+
+  --color-virgo-gray: var(--color-virgo-gray-700);
+  --color-virgo-gray-100: #FDFDFD;
+  --color-virgo-gray-120: #FAFAFA;
+  --color-virgo-gray-125: #FBFBFB; 
+  --color-virgo-gray-140: #F7F7F7;
+  --color-virgo-gray-160: #F5F5F5;
+  --color-virgo-gray-200: #EDE9E8;
+  --color-virgo-gray-240: #D8D2D0;
+  --color-virgo-gray-280: #D3D3D3;
+  --color-virgo-gray-300: #D1D3D5;
+  --color-virgo-gray-620: #878787;
+  --color-virgo-gray-660: #858585;
+  --color-virgo-gray-680: #5e5e5e;
+  --color-virgo-gray-700: #3C3C3C;
+  --color-virgo-gray-900: #111111;
+
+  --color-destructive: var(--color-destructive-500);
+  --color-destructive-50: oklch(0.967 0.016 17.55);
+  --color-destructive-100: oklch(0.926 0.038 15.88);
+  --color-destructive-200: oklch(0.863 0.074 18.71);
+  --color-destructive-300: oklch(0.791 0.121 19.52);
+  --color-destructive-400: oklch(0.719 0.175 21.69);
+  --color-destructive-500: oklch(0.653 0.233 25.74);
+  --color-destructive-600: oklch(0.553 0.226 28.17);
+  --color-destructive-700: oklch(0.454 0.186 28.22);
+  --color-destructive-800: oklch(0.353 0.145 28.31);
+  --color-destructive-900: oklch(0.245 0.1 28.31);
+  --color-destructive-950: oklch(0.197 0.08 27.47);
+
+  --transition-duration-default: 300ms;
+
+}
+
+/**
+ * @review - 2026-08-03
+ * Token semantici shadcn/ui, richiesti dai componenti scaricati dal registry
+ * (Kibo UI supporta SOLO la variante "CSS variables" di shadcn). Non sono un
+ * secondo tema: sono alias semantici rimappati sulla palette virgo, così un
+ * componente di terze parti eredita i nostri colori senza toccarne il codice.
+ *
+ * Perché due livelli: i valori grezzi stanno in `:root` e `@theme inline` li
+ * espone come utility Tailwind (bg-background, text-muted-foreground,
+ * stroke-border, fill-muted...). È la forma canonica di shadcn per Tailwind
+ * v4 — la si tiene identica perché i prossimi `shadcn add` che portano
+ * `cssVars` scrivano nel blocco `:root` senza rompere nulla, e perché un
+ * eventuale dark mode si aggiunga qui e basti per tutti i componenti.
+ *
+ * Due omissioni volute:
+ * - `--color-destructive` NON viene ridefinito: esiste già sopra come scala
+ *   (--color-destructive-500 e sorelle) e sovrascriverlo spegnerebbe le
+ *   varianti usate da button.tsx. I componenti shadcn che scrivono
+ *   `bg-destructive` prendono quindi il nostro rosso.
+ * - niente scala `--radius-*`: shadcn la ridefinirebbe globalmente e
+ *   cambierebbe TUTTI i rounded-sm/md/lg già in giro nel design system. I
+ *   componenti del registry usano i raggi di default di Tailwind.
+ */
+
+:root {
+  --background: var(--color-virgo-gray-100);
+  --foreground: var(--color-virgo-gray-700);
+
+  --card: #FFFFFF;
+  --card-foreground: var(--color-virgo-gray-700);
+
+  --popover: #FFFFFF;
+  --popover-foreground: var(--color-virgo-gray-700);
+
+  --primary: var(--color-virgo-500);
+  --primary-foreground: var(--color-virgo-gray-100);
+
+  --secondary: var(--color-virgo-gray-160);
+  --secondary-foreground: var(--color-virgo-gray-700);
+
+  --muted: var(--color-virgo-gray-160);
+  --muted-foreground: var(--color-virgo-gray-620);
+
+  --accent: var(--color-virgo-gray-200);
+  --accent-foreground: var(--color-virgo-gray-700);
+
+  --border: var(--color-virgo-gray-240);
+  --input: var(--color-virgo-gray-240);
+  --ring: var(--color-virgo-500);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
