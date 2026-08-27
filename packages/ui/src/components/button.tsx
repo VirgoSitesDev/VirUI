@@ -7,7 +7,14 @@
  * written permission of VIRGO Srl.
  * 
  * @author @Riky04-theSwagOne
+ * @author @Giorgy-dev
  */
+
+/*
+* NOTE INTERNE
+* RYK MA DO STA IL FIX testo figmatico, ALLA 195?
+* è da togliere
+*/
 
 "use client";
 
@@ -25,20 +32,35 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-    "flex flex-row items-center transition-colors duration-200 cursor-pointer focus-visible:outline-3 focus-visible:outline-virgo/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none select-none truncate";
+    "relative flex flex-row items-center transition-colors duration-200 cursor-pointer focus-visible:outline-3 focus-visible:outline-virgo/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none select-none truncate";
 
 const variants = {
-    primary:              "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[12px] py-[10px] gap-[8px] inset-ring-1 bg-virgo text-virgo-gray-100 inset-ring-virgo-gray/10 hover:bg-virgo-580",
-    "primary-left":       "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[12px] py-[10px] gap-[8px] inset-ring-1 bg-virgo text-virgo-gray-100 inset-ring-virgo-gray/10 hover:bg-virgo-580",
-    secondary:            "font-ibm-plex-sans font-semibold justify-center rounded-[4px] px-0 pt-[4px] pb-[6px] gap-[10px] bg-virgo/[6%] text-virgo hover:bg-virgo/[12%]",
-    destructive:          "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[12px] py-[10px] gap-[8px] inset-ring-1 bg-destructive-500 text-virgo-gray-100 inset-ring-virgo-gray/10 hover:bg-destructive-600",
-    "outline-destructive":"font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[12px] py-[10px] gap-[8px] inset-ring-1 bg-virgo-gray-140/10 text-destructive-500 inset-ring-destructive-500 hover:bg-destructive/12 hover:inset-ring-destructive-600",
-    generic:              "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[12px] py-[10px] gap-[8px] inset-ring-1 bg-white text-virgo-gray inset-ring-virgo-gray/12 hover:bg-virgo-gray-280",
-    "generic-black":      "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[12px] py-[10px] gap-[8px] inset-ring-1 bg-virgo-gray text-virgo-gray-100 inset-ring-virgo-gray/10 hover:bg-virgo-gray-680",
-    icon:                 "font-ibm-plex-sans font-semibold justify-center px-[12px] py-[10px] gap-[8px] inset-ring-1 rounded-full p-[12px] w-fit h-fit bg-virgo text-virgo-gray-100 inset-ring-virgo-gray/6 hover:bg-virgo-560",
-    "icon-square":        "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[12px] py-[10px] gap-[8px] inset-ring-1 px-[10px] w-fit h-fit bg-virgo-gray text-virgo-gray-100 inset-ring-virgo-gray/[10%] hover:bg-virgo-gray-680",
+    primary:              "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-virgo text-virgo-gray-100 hover:bg-virgo-580",
+    "primary-left":       "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-virgo text-virgo-gray-100 hover:bg-virgo-580",
+    secondary:            "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-20 pt-[4px] pb-[6px] gap-[10px] bg-virgo/[6%] text-virgo hover:bg-virgo/[12%]",
+    destructive:          "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-destructive-500 text-virgo-gray-100 hover:bg-destructive-600",
+    "outline-destructive":"font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-virgo-gray-140/10 text-destructive-500 hover:bg-destructive/12",
+    generic:              "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-white text-virgo-gray hover:bg-virgo-gray-280",
+    "generic-black":      "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-virgo-gray text-virgo-gray-100 hover:bg-virgo-gray-680",
+    icon:                 "font-ibm-plex-sans font-semibold justify-center px-[12px] py-[12px] gap-[8px] rounded-full p-[12px] w-fit h-fit bg-virgo text-virgo-gray-100 hover:bg-virgo-560",
+    "icon-square":        "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[10px] py-[12px] gap-[8px] w-fit h-fit bg-virgo-gray text-virgo-gray-100 hover:bg-virgo-gray-680",
     ghost:                "font-ibm-plex-sans font-semibold justify-center bg-transparent text-virgo-gray border-none",
 } satisfies Record<NonNullable<ButtonProps["variant"]>, string>;
+
+const overlays = {
+    primary:              "rounded-[12px] border border-virgo-gray/10",
+    "primary-left":      "rounded-[12px] border border-virgo-gray/10",
+    secondary:            "",
+    destructive:          "rounded-[12px] border border-virgo-gray/10",
+    "outline-destructive":"rounded-[12px] border border-destructive-500",
+    generic:              "rounded-[12px] border border-virgo-gray/10",
+    "generic-black":      "rounded-[12px] border border-virgo-gray/10",
+    icon:                 "rounded-full border border-virgo-gray/10",
+    "icon-square":        "rounded-[12px] border border-virgo-gray/10",
+    ghost:                 "",
+} satisfies Record<NonNullable<ButtonProps["variant"]>, string>;
+
+const overlayBase = "pointer-events-none absolute inset-0 z-0 mix-blend-multiply";
 
 /**
  * @review - 2026-08-03
@@ -194,19 +216,21 @@ export function Button({
     if (!startIcon && !endIcon && !description) {
         return (
             <button ref={buttonRef} className={cl(base, variants[shownVariant], side.justify, side.text, className)} {...handlers} {...rest}>
-                {label}
+                <span className={cl("relative z-10", side.text)}>{label}</span>
+                <span aria-hidden="true" className={cl(overlayBase, overlays[shownVariant])} />
             </button>
         );
     }
 
     return (
         <button ref={buttonRef} className={cl(base, variants[shownVariant], "justify-between px-[14px]", className)} {...handlers} {...rest}>
-            {startIcon && <span className="flex flex-row h-full w-fit items-center">{startIcon}</span>}
-            <span className={cl("flex flex-col w-full py-[7px] ps-[4px] pe-0", side.items)}>
+            {startIcon && <span className="relative z-10 flex flex-row h-full w-fit items-center">{startIcon}</span>}
+            <span className={cl("relative z-10 flex flex-col w-full", side.items)}> // * questo? py-[7px] ps-[4px] pe-0
                 <span className={cl(childText, side.text)}>{label}</span>
                 {description && <span className={cl(descText, side.text)}>{description}</span>}
             </span>
-            {endIcon && <span>{endIcon}</span>}
+            {endIcon && <span className="relative z-10">{endIcon}</span>}
+            <span aria-hidden="true" className={cl(overlayBase, overlays[shownVariant])} />
         </button>
     );
 }
