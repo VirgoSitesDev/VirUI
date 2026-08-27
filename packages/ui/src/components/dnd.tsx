@@ -46,6 +46,14 @@ export const DRAG_PROVIDER_FILE = "provider-file";
  */
 export const DRAG_MESSAGE_FILE = "message-file";
 
+/**
+ * Registro condiviso fra `Draggable` e `DnDOverlay`: ogni `Draggable` montato ci
+ * registra il proprio contenuto sotto il suo id, e `DnDOverlay` lo rilegge per
+ * disegnare l'anteprima che segue il puntatore durante il trascinamento.
+ *
+ * @param children React.ReactNode - sottoalbero in cui vivono `Draggable`/`Droppable`/`DnDOverlay`
+ * @returns `React.ReactNode`
+ */
 export function DnDOverlayProvider({ children }: { children: React.ReactNode }) {
   const registry = useRef(new Map<string, React.ReactNode>());
   return <OverlayRegistry.Provider value={registry}>{children}</OverlayRegistry.Provider>;
@@ -57,12 +65,19 @@ export function DnDOverlayProvider({ children }: { children: React.ReactNode }) 
  * useDragOperation è valorizzato tra onDragStart e onDragEnd. Serve alla
  * pagina chat per mostrare la preview durante il trascinamento anche quando
  * è vuota, così resta un bersaglio su cui rilasciare i file.
+ * @returns boolean
  */
 export function useIsDragging(): boolean {
   const { source } = useDragOperation();
   return source != null;
 }
 
+/**
+ * Anteprima trascinata: va montata una volta sola dentro `DnDOverlayProvider`
+ * (di solito accanto a `DragDropProvider`). Disegna il contenuto registrato dal
+ * `Draggable` attivo, ricentrato sul punto esatto in cui è stato afferrato.
+ * @returns `React.ReactNode`
+ */
 export function DnDOverlay() {
   const { source } = useDragOperation();
   const registry = useContext(OverlayRegistry);
@@ -139,6 +154,13 @@ export interface DraggableProps {
  * touch-action e user-select sono requisiti documentati di @dnd-kit:
  * senza, il PointerSensor non attiva il drag su elementi non-ultimi
  * perché il browser intercetta l'evento per text-selection o scroll.
+ *
+ * @param children React.ReactNode - contenuto trascinabile, anche renderizzato nell'overlay durante il drag
+ * @param id string - id univoco nella pagina, letto da `Droppable.onDrop`
+ * @param className string?
+ * @param type string? - categoria del trascinabile, vedi `DraggableProps.type` sopra
+ * @param data `Record<string, unknown>`? - dati opzionali letti dal drop, vedi `DraggableProps.data` sopra
+ * @returns `React.ReactNode`
  */
 export function Draggable({ children, id, className, type, data }: DraggableProps) {
   const { ref, isDragging } = useDraggable({ id, type, data });
@@ -177,6 +199,15 @@ export interface DroppableProps {
   onDrop?: (draggableId: string, data?: Record<string, unknown>) => void
 }
 /**
+ * @param children React.ReactNode
+ * @param id string - id univoco nella pagina
+ * @param className string? - classNames sempre applicate
+ * @param targetClassName string? - classNames aggiunte quando il drop atterrerebbe qui (`isDropTarget`)
+ * @param possibleTargetClassName string? - classNames aggiunte durante un trascinamento che questa zona accetta ma non sta ancora sorvolando
+ * @param accept `string | string[]`? - categorie ammesse (il `type` di `Draggable`), vedi `DroppableProps.accept` sopra. Omesso = accetta tutto
+ * @param onDrop `(draggableId: string, data?: Record<string, unknown>) => void`? - chiamata al rilascio di un trascinabile accettato
+ * @returns `React.ReactNode`
+ *
  * @example
  * <DragDropProvider>
  *   <Draggable id="file-1">

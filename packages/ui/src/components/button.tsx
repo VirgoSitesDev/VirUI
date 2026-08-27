@@ -110,6 +110,22 @@ const CONFIRM_LABEL = "Conferma";
  *   testo del PRIMO stato (es. "Elimina");
  * - `description`, se presente, non viene toccata: cambia solo l'etichetta.
  */
+
+/**
+ * @param variant `"primary" | "primary-left" | "secondary" | "destructive" | "outline-destructive" | "generic" | "generic-black" | "icon" | "icon-square" | "ghost"`? - visual style, default `primary`. `destructive` requires a confirm click before `onClick` fires
+ * @param className string? - classNames for the `<button>`
+ * @param children React.ReactNode - button label (also the first-state label for `destructive`)
+ * @param startIcon React.ReactNode? - icon rendered before the label
+ * @param endIcon React.ReactNode? - icon rendered after the label
+ * @param description string? - secondary line rendered under the label
+ * @param textSide `"left" | "right" | "center"`? - label alignment, default `center`
+ * @returns `React.ReactNode`
+ *
+ * @example
+ *  <Button variant="destructive" onClick={handleDelete}>
+ *      Elimina
+ *  </Button>
+ */
 export function Button({
     variant = "primary",
     className,

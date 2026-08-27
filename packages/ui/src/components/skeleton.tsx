@@ -33,6 +33,11 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
     className?: string;
 }
 
+/**
+ * @param className string? - classi di dimensione/forma, vedi `SkeletonProps.className` sopra
+ * @param ...other resto di `React.HTMLAttributes<HTMLDivElement>`, inoltrato al div
+ * @returns `React.ReactNode`
+ */
 export function Skeleton({ className, ...other }: SkeletonProps) {
     return (
         <div

@@ -11,8 +11,9 @@ export interface DataDisplayProps {
  * Component to show data with a label
  * @param label string
  * @param data string | number
- * @param type "inline" | "columned"
- * @param className string
+ * @param type `"inline" | "columned"`? - layout, default `"columned"`
+ * @param className string?
+ * @returns `React.ReactNode`
  */
 export function DataDisplay({label, data, type = "columned", className}: DataDisplayProps) {
     return (

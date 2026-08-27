@@ -432,6 +432,12 @@ function MessageListSkeleton({ messages }: { messages: NonNullable<ChatMessageBo
  *   gli update successivi (streaming di una nuova risposta) NON rimostrano lo
  *   skeleton — lì basta la memoization di MessageRow (si ri-renderizza solo
  *   l'ultima bolla), quindi renderizziamo i messaggi live.
+ *
+ * @param messages `ChatMessageBoxProps["messages"]`? - cronologia della conversazione, vedi ogni campo su `ChatMessageBoxProps` sopra
+ * @param className string?
+ * @param status string? - scritta di avanzamento mostrata sotto l'ultimo messaggio, vedi `ChatMessageBoxProps.status` sopra
+ * @param onStop `() => void`? - interruzione della risposta in corso, vedi `ChatMessageBoxProps.onStop` sopra
+ * @returns `React.ReactNode`
  */
 export function ChatMessageBox({messages, className, status, onStop}: ChatMessageBoxProps) {
     const deferredMessages = useDeferredValue(messages);

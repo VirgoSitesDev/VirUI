@@ -18,6 +18,17 @@ export interface SocialAccessProps {
     className?: string
 }
 
+/**
+ * Bottone di login/registrazione con provider social (es. "Continua con Google").
+ *
+ * @param providerName string - nome mostrato nell'etichetta "Continua con {providerName}"
+ * @param icon `React.ReactElement` - icona del provider, renderizzata a sinistra del testo
+ * @param onClick `MouseEventHandler` - handler del click
+ * @param className string? - classNames aggiunte al div interno
+ * @returns `React.ReactNode`
+ *
+ * @example <SocialAccess providerName="Google" icon={<Google />} onClick={handleGoogleLogin} />
+ */
 export function SocialAccess({providerName, icon, onClick, className}: SocialAccessProps) {
     return(
         <button onClick={onClick}>

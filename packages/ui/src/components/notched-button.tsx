@@ -206,7 +206,7 @@ function clampNotches(w: number, h: number, r: number, raw: NotchSizes): NotchSi
  *
  * @example <NotchedButton src="https://www.veneziatoday.it/~media/horizontal-hi/26967355585921/andrea-dipre.jpg" />
  * @example <NotchedButton notchSides={[NotchSide.tl, NotchSide.br]} arrowSide={NotchSide.br} />
- * @returns
+ * @returns `React.ReactNode`
  */
 export function NotchedButton({
     src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",

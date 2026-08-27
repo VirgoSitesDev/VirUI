@@ -10,15 +10,22 @@
  */
 
 export interface ScrollBoxProps {
-    direction?: string
+    direction?: "vertical" | "horizontal"
     children: React.ReactNode
     className?: string
     hideScrollBar?: boolean
 }
 
+/**
+ * @param direction `"vertical" | "horizontal"`? - scroll axis, default `"vertical"`
+ * @param children React.ReactNode - scrollable content
+ * @param className string? - classNames for the scroll container
+ * @param hideScrollBar boolean? - when `true` hides the scrollbar while keeping the container scrollable
+ * @returns `React.ReactNode`
+ */
 export function ScrollBox({children, direction = "vertical", className, hideScrollBar}: ScrollBoxProps) {
     return (
-        <div className={`flex-1 min-h-0 ${direction == "horizntal" ? "overflow-x-auto" : "overflow-y-auto"} ${hideScrollBar ? "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : ""} ${className}`}>
+        <div className={`flex-1 min-h-0 ${direction == "horizontal" ? "overflow-x-auto" : "overflow-y-auto"} ${hideScrollBar ? "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : ""} ${className}`}>
             {children}
         </div>
     )

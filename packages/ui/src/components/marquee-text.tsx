@@ -68,6 +68,11 @@ const TRAVEL_SHARE = 0.6;
 const MIN_DURATION = 4;
 const MAX_DURATION = 24;
 
+/**
+ * @param children string - label text, see `MarqueeTextProps.children` above
+ * @param className string? - classNames for the outer viewport span
+ * @returns `React.ReactNode`
+ */
 export function MarqueeText({ children, className }: MarqueeTextProps) {
     const viewport = useRef<HTMLSpanElement>(null);
     const [overflow, setOverflow] = useState(0);

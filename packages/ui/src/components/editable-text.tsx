@@ -81,6 +81,14 @@ export interface EditableTextProps {
     title?: string;
 }
 
+/**
+ * Testo che diventa un campo modificabile al click; vedi `EditableTextProps` sopra per ogni prop.
+ * @param ...props `EditableTextProps` (`value`, `onChange`, `onCommit`, `as`, `className`, `placeholder`, `placeholderClassName`, `overflow`, `multiline`, `editable`, `ariaLabel`, `title`)
+ * @returns `React.ReactNode`
+ *
+ * @example
+ *  <EditableText value={title} onChange={setTitle} onCommit={saveTitle} as="h2" />
+ */
 export function EditableText({
     value,
     onChange,

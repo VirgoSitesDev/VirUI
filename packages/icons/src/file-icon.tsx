@@ -39,6 +39,9 @@ export type FileIconComponent = React.ComponentType<{ size?: number }>
  *
  * Il default è `pdf` (icona documento): ci ricadono i file generati da Wezy,
  * che un provider esterno non ce l'hanno, e gli allegati delle mail.
+ *
+ * @param provider `string | undefined | null` - valore stringa del provider come arriva dal server
+ * @returns `FileProviderEnum`
  */
 export function providerIcon(provider: string | undefined | null): FileProviderEnum {
     switch (provider) {
@@ -107,6 +110,9 @@ function iconForKind(kind: FileKind | undefined): FileIconComponent | undefined 
  * Punto unico da cui si ricava l'icona di un file: tipo (mimeType dichiarato,
  * poi estensione del titolo) con il provider come fallback. `provider` arriva
  * come stringa del wire, esattamente com'è su `PreviewFile`.
+ *
+ * @param file `{ provider?: string | null; title?: string; mimeType?: string | null }`
+ * @returns `FileIconComponent`
  */
 export function fileIcon(file: { provider?: string | null; title?: string; mimeType?: string | null }): FileIconComponent {
     return iconForKind(fileKindOf(file)) ?? iconForProvider(providerIcon(file.provider));
@@ -115,6 +121,10 @@ export function fileIcon(file: { provider?: string | null; title?: string; mimeT
 /**
  * Variante per i chiamanti che hanno già l'enum in mano (le righe di elenco,
  * dove il provider è una prop tipizzata e non la stringa del server).
+ *
+ * @param provider `FileProviderEnum`
+ * @param meta `{ title?: string; mimeType?: string | null }`
+ * @returns `FileIconComponent`
  */
 export function fileIconByProvider(provider: FileProviderEnum, meta: { title?: string; mimeType?: string | null }): FileIconComponent {
     return iconForKind(fileKindOf(meta)) ?? iconForProvider(provider);

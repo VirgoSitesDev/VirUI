@@ -61,6 +61,13 @@ export interface AnimatedProps extends ComponentProps<"div"> {
     as?: "div" | "button";
 }
 
+/**
+ * @param name string - unique View Transition identity, see `AnimatedProps.name` above
+ * @param kind `TransitionKind`? - how it animates, default `"morph"`
+ * @param as `"div" | "button"`? - rendered tag, default `"div"`
+ * @param ...rest the rest of `AnimatedProps` (`className`, `style`, and any other `<div>`/`<button>` prop) is forwarded to the rendered element
+ * @returns `React.ReactNode`
+ */
 export function Animated({ name, kind = "morph", as = "div", className, style, ...rest }: AnimatedProps) {
     /**
      * JSX con un tag di tipo unione non tipizza: le prop di <div> e <button>

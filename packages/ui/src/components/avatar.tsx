@@ -42,6 +42,15 @@ export interface AvatarProps {
  * Le icone di ripiego (Profile, Company, Work) disegnano già il proprio
  * cerchio grigio, quindi lo slot NON aggiunge sfondo: quello resta solo sul
  * ramo iniziale, dove serve.
+ *
+ * @param imageUrl string? - immagine dell'avatar; se assente si scende a `fallBack` poi all'iniziale del nome
+ * @param name string - usato per l'iniziale di ripiego e per l'accessibilità
+ * @param size number? - diametro in px, default `60`
+ * @param className string?
+ * @param canEdit boolean? - mostra il controllo per cambiare foto, default `false`
+ * @param fallBack React.ReactElement? - icona clonata con `size` quando `imageUrl` è assente
+ * @param onPicChange `(file: File) => void`? - chiamata con l'immagine già ritagliata scelta dall'utente, vedi `AvatarProps.onPicChange` sopra
+ * @returns `React.ReactNode`
  */
 export function Avatar({imageUrl, name, size = 60, className, canEdit = false, fallBack, onPicChange, ...other}: AvatarProps & React.HTMLAttributes<HTMLDivElement>) {
     const sizedFallBack = isValidElement<{ size?: number }>(fallBack)

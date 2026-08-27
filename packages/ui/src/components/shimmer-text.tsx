@@ -37,6 +37,12 @@ export interface ShimmerTextProps {
 /** Ellissi finale in tutte le forme in cui la scrivono le etichette: "…", "...". */
 const TRAILING_ELLIPSIS = /[.…\s]+$/;
 
+/**
+ * @param children string - testo, vedi `ShimmerTextProps.children` sopra
+ * @param dots boolean? - puntini animati a onda, default `true`
+ * @param className string?
+ * @returns `React.ReactNode`
+ */
 export function ShimmerText({ children, dots = true, className }: ShimmerTextProps) {
     const label = children.replace(TRAILING_ELLIPSIS, "");
     return (

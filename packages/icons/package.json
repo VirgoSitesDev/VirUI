@@ -4,15 +4,10 @@
   "sideEffects": false,
   "license": "",
   "exports": {
-    "./icon": {
-      "types": "./src/icon.tsx",
-      "import": "./dist/icon.mjs",
-      "require": "./dist/icon.js"
-    },
-    "./file-icon": {
-      "types": "./src/file-icon.tsx",
-      "import": "./dist/file-icon.mjs",
-      "require": "./dist/file-icon.js"
+    "./*": {
+      "types": "./src/*.tsx",
+      "import": "./dist/*.mjs",
+      "require": "./dist/*.js"
     }
   },
   "scripts": {

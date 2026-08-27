@@ -3,7 +3,6 @@
   "version": "26.0.0",
   "private": true,
   "exports": {
-    ".": "./src/index.tsx",
     "./components/kibo-ui/*": "./src/components/kibo-ui/*/index.tsx",
     "./components/*": "./src/components/*.tsx",
     "./blocks/*": "./src/blocks/*.tsx",
