@@ -1,5 +1,6 @@
 import { Button } from "@virgositesdev/ui/components/button";
 import { CustomSendIcon as Icon } from "../../../packages/icons/src/icon";
+import { HoverContent, HoverGroup, HoverTrigger } from "@virgositesdev/ui/components/hover-group";
 
 export default function Home() {
   return (
@@ -20,6 +21,14 @@ export default function Home() {
       <Button variant="icon-square" requireConfirmation><Icon color="#3c3c3c" /></Button>
       <Button variant="ghost">Hello, Next.js!</Button>
       <Button variant="ghost" requireConfirmation confirmationText="conferma in maniera diversa!">Confirm Hello, Next.js!</Button>
+      <HoverGroup>          
+        <HoverTrigger>
+          <div className="flex flex-row ring-1 p-4">
+            Hover qui
+            <HoverContent>Ciao coglione</HoverContent>
+          </div>
+        </HoverTrigger>
+      </HoverGroup>
     </div>
   );
 }
