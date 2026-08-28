@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@packages/ui/components",
-    "ui": "@packages/ui/components/ui",
-    "lib": "@packages/ui/lib",
-    "utils": "@packages/ui/lib/utils",
-    "hooks": "@packages/ui/hooks"
+    "components": "@virgositesdev/ui/components",
+    "ui": "@virgositesdev/ui/components/ui",
+    "lib": "@virgositesdev/ui/lib",
+    "utils": "@virgositesdev/ui/lib/utils",
+    "hooks": "@virgositesdev/ui/hooks"
   },
   "registries": {
     "@kibo-ui": "https://www.kibo-ui.com/r/{name}.json"

@@ -130,6 +130,139 @@ export enum NotchSide {
  */
 export type NotchSizes = Record<NotchSide, number>
 
+// ==============================================================
+// ============================ FILE ============================
+// ==============================================================
+
+/**
+ * Used in: `packages/ui/src/components/sidebarItem.tsx`, `packages/ui/src/blocks/sidebar.tsx`
+ * Description: `servizio che ospita un file, per scegliere l'icona da mostrare accanto al titolo. Rispecchia l'enum FileProvider di schema.prisma.`
+ */
+export enum FileProviderEnum {
+    googleDrive,
+    googleDocs,
+    googleSheets,
+    googleSlides,
+    googleForms,
+    dropbox,
+    oneDrive,
+    /**
+     * @review - 2026-07-09
+     * File generati internamente da Wezy (per ora i PDF dei preventivi):
+     * non hanno un provider esterno, servono per i riferimenti della
+     * conversazione e per la preview.
+     */
+    pdf,
+}
+
+/**
+ * Used in: `packages/ui/src/lib/types.ts` (contratto pubblico del package)
+ * Description: `wrapper minimo per un valore di FileProviderEnum, dove serve passarlo come proprietà di un oggetto.`
+ */
+export type FileProvider = {
+    provider: FileProviderEnum
+}
+
+/**
+ * Used in: `packages/ui/src/lib/file-kind.ts`, `packages/ui/src/components/viewers/file-view.tsx`, `packages/ui/src/components/viewers/unsupported-view.tsx`
+ * Description: `categoria di file che la preview sa renderizzare: decide quale viewer montare. "unsupported" è la categoria esplicita per cui resta solo il download.`
+ */
+export type FileKind =
+    | "pdf"
+    | "image"
+    | "docx"
+    | "sheet"
+    | "slides"
+    | "markdown"
+    | "text"
+    | "embed"
+    | "unsupported";
+
+/**
+ * Used in: `packages/ui/src/lib/file-kind.ts`, `packages/ui/src/components/viewers/file-view.tsx`
+ * Description: `contratto minimo che la risoluzione del tipo conosce di un file (URL più i suggerimenti opzionali mimeType/provider). Sottoinsieme di PreviewFile.`
+ */
+export type PreviewSource = {
+    url: string
+    title?: string
+    /** Content-Type dichiarato dal server, quando disponibile. */
+    mimeType?: string | null
+    /** Valore dell'enum Prisma FileProvider, come stringa (la UI non importa il client Prisma). */
+    provider?: string | null
+}
+
+/**
+ * Used in: `packages/ui/src/lib/file-kind.ts`, `packages/ui/src/components/viewers/file-view.tsx`
+ * Description: `esito della risoluzione del tipo di un file: la categoria scelta, l'URL di embed ricostruito (solo per i documenti Google) e l'estensione normalizzata.`
+ */
+export type ResolvedPreview = {
+    kind: FileKind
+    /** Valorizzato solo per kind "embed": URL ricostruito, sicuro come src dell'iframe. */
+    embedUrl?: string
+    /** Estensione normalizzata senza punto, quando deducibile. */
+    extension?: string
+}
+
+/**
+ * Used in: `packages/ui/src/blocks/preview.tsx`, `packages/ui/src/blocks/chat.tsx`, `apps/wezy/app/(app)/workspace-state.tsx`, `apps/wezy/lib/references.ts`, `apps/wezy/lib/ai/tools/utils.ts`
+ * Description: `un file che attraversa il confine server → UI: riferimenti della sidebar, file generati dai tool AI, file aperti nella preview. È il contratto wire unico di tutta l'app.`
+ *
+ * @review - 2026-07-30
+ * Deduplicazione: questa stessa forma era ridichiarata cinque volte con nomi
+ * diversi — `PreviewFile` (blocks/preview.tsx), `GeneratedFile`
+ * (blocks/chat.tsx), `WorkspaceFile` (workspace-state.tsx), `ReferenceFile`
+ * (lib/references.ts) e di nuovo `PreviewFile` (lib/ai/tools/utils.ts, senza
+ * `provider`). Erano già andate fuori sincrono una volta: `mimeType` e
+ * `provider`, aggiunti per la preview multiformato, non erano arrivati su
+ * tutte. Ora la definizione è una sola e gli altri nomi sono alias in
+ * apps/wezy/lib/types.ts, così i punti d'uso restano leggibili nel loro
+ * contesto senza poter divergere.
+ */
+export type PreviewFile = {
+    id: string
+    title: string
+    url: string
+    /**
+     * @review - 2026-07-22
+     * Suggerimenti sul tipo, entrambi opzionali: quando ci sono evitano di
+     * indovinare dal nome del file. `mimeType` è il Content-Type dichiarato dal
+     * server, `provider` il valore dell'enum Prisma FileProvider per i file che
+     * vivono su un servizio esterno (Drive, OneDrive, Dropbox).
+     */
+    mimeType?: string
+    provider?: string
+    /**
+     * @review - 2026-08-10
+     * Data del file in formato ISO (stringa: attraversa JSON, quindi un `Date`
+     * qui sarebbe una bugia già dopo il primo fetch). Opzionale perché non ogni
+     * sorgente ce l'ha: i file sfogliati nei provider esterni arrivano da
+     * `ProviderNode`, che non porta date. L'intestazione della preview la
+     * mostra solo quando c'è — prima stampava un letterale "11/09/2001".
+     */
+    createdAt?: string
+}
+
+/**
+ * Used in: `packages/ui/src/components/viewers/viewer-shell.tsx`
+ * Description: `stato del caricamento asincrono di un viewer: dato risolto, avanzamento, errore e flag "file su altra origine" (per cui la UI offre il link al provider invece di un messaggio d'errore secco).`
+ */
+export type AsyncViewerState<T> = {
+    data?: T
+    loading: boolean
+    error: string | null
+    /** true quando il file non è servito dalla nostra origine: la UI offre il link al provider. */
+    external: boolean
+};
+
+/**
+ * Used in: `packages/ui/src/components/viewers/sheet-view.tsx`
+ * Description: `workbook SheetJS caricato più il riferimento al modulo xlsx già importato, così cambiare foglio non ri-esegue l'import dinamico.`
+ */
+export type SheetData = {
+    workbook: WorkBook
+    /** Riferimento al modulo già caricato: la conversione dei fogli successivi non ri-importa. */
+    utils: typeof import("xlsx")["utils"]
+};
 
 // ==============================================================
 // ============================ CHAT ============================

@@ -20,7 +20,7 @@ export function cl(...inputs: ClassValue[]) {
  * @review - 2026-08-03
  * Alias di `cl` con il nome che si aspetta l'ecosistema shadcn/Kibo UI.
  * Ogni componente scaricato dal registry importa `cn` dall'alias `utils` di
- * components.json (qui: `@packages/ui/lib/utils`): esportando l'alias non
+ * components.json (qui: `@virgositesdev/ui/lib/utils`): esportando l'alias non
  * serve patchare a mano ogni file installato, e il codice interno può
  * continuare a usare `cl` senza doppioni di implementazione.
  */

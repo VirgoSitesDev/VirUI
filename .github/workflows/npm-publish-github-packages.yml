@@ -1,36 +1,92 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
-# For more information see: https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages
+# Pubblica i package privati del monorepo su GitHub Packages (npm.pkg.github.com)
+# a ogni push su main. NON pubblica su npmjs.com.
+#
+# Il publish e' idempotente: per ogni package si interroga il registry e, se la
+# version presente nel suo package.json esiste gia', quel package viene saltato.
+# Per rilasciare: bumpa "version" nel package.json e pusha su main.
+#
+# I due package hanno un job SEPARATO di proposito: sono rilasciabili in modo
+# indipendente, quindi un build rotto in uno non deve bloccare l'altro.
 
-name: Node.js Package
+name: Publish packages to GitHub Packages
 
 on:
-  workflow_dispatch: 
-  release:
-    types: [created]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm ci
-      - run: npm test
+  push:
+    branches: [main]
+    paths:
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/npm-publish-github-packages.yml"
+  workflow_dispatch:
 
-  publish-gpr:
-    needs: build
+jobs:
+  publish:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+
+    strategy:
+      # Un package che fallisce non deve annullare il publish dell'altro.
+      fail-fast: false
+      matrix:
+        include:
+          - name: "@virgositesdev/ui"
+            dir: packages/ui
+            # Nessun build: gli exports puntano ai sorgenti .tsx, che vengono
+            # bundlati dall'app consumer (Next/Turbopack).
+            build: ""
+          - name: "@virgositesdev/icons"
+            dir: packages/icons
+            build: "build"
+
+    # Due push ravvicinati non devono pubblicare lo stesso package in parallelo.
+    concurrency:
+      group: publish-${{ matrix.name }}
+      cancel-in-progress: false
+
     steps:
       - uses: actions/checkout@v4
+
+      # La version di pnpm e' letta dal campo "packageManager" del package.json
+      # di root (pnpm@8.15.6).
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          registry-url: https://npm.pkg.github.com/
-      - run: npm ci
-      - run: npm publish
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@virgositesdev"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        if: matrix.build != ''
+        run: pnpm --filter ${{ matrix.name }} run ${{ matrix.build }}
+
+      - name: Publish
         env:
-          NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY: https://npm.pkg.github.com
+          PKG_DIR: ${{ matrix.dir }}
+          PKG_NAME: ${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./$PKG_DIR/package.json').version")
+
+          # `npm view` esce !=0 anche per un semplice 404 (versione mai
+          # pubblicata), quindi il 404 va distinto dagli errori veri
+          # ispezionando l'output invece di fidarsi dell'exit code.
+          if out=$(npm view "$PKG_NAME@$version" version --registry="$REGISTRY" 2>&1); then
+            echo "::notice::$PKG_NAME@$version e' gia' sul registry, publish saltato. Bumpa la version per rilasciare."
+            exit 0
+          fi
+
+          if ! grep -qiE 'E404|is not in this registry|no such package' <<<"$out"; then
+            echo "::error::npm view $PKG_NAME@$version fallito: $out"
+            exit 1
+          fi
+
+          echo "Pubblico $PKG_NAME@$version su $REGISTRY"
+          npm publish --registry="$REGISTRY" ./"$PKG_DIR"

@@ -1,8 +1,17 @@
 {
-  "name": "@virgo/icons",
+  "name": "@virgositesdev/icons",
   "version": "0.1.0",
   "sideEffects": false,
-  "license": "",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VirgoSitesDev/cui.git",
+    "directory": "packages/icons"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     "./*": {
       "types": "./src/*.tsx",
@@ -27,6 +36,7 @@
     "react": "^18.2.0"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
   }
 }

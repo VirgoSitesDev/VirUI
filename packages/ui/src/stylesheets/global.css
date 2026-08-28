@@ -255,6 +255,7 @@
   --color-virgo-580: #E0014B;
   --color-virgo-620: #D70248;
   --color-virgo-660: #D20247;
+  --color-virgo-740: #C50243;
 
   --color-virgo-gray: var(--color-virgo-gray-700);
   --color-virgo-gray-100: #FDFDFD;
@@ -270,6 +271,9 @@
   --color-virgo-gray-660: #858585;
   --color-virgo-gray-680: #5e5e5e;
   --color-virgo-gray-700: #3C3C3C;
+  --color-virgo-gray-720: #373737;
+  --color-virgo-gray-740: #323232;
+  --color-virgo-gray-760: #2F2F2F;
   --color-virgo-gray-900: #111111;
 
   --color-destructive: var(--color-destructive-500);
@@ -278,7 +282,10 @@
   --color-destructive-200: oklch(0.863 0.074 18.71);
   --color-destructive-300: oklch(0.791 0.121 19.52);
   --color-destructive-400: oklch(0.719 0.175 21.69);
-  --color-destructive-500: oklch(0.653 0.233 25.74);
+  --color-destructive-500: #FF383C;
+  --color-destructive-520: #EB383C;
+  --color-destructive-540: #D33236;
+  --color-destructive-560: #C62F33;
   --color-destructive-600: oklch(0.553 0.226 28.17);
   --color-destructive-700: oklch(0.454 0.186 28.22);
   --color-destructive-800: oklch(0.353 0.145 28.31);

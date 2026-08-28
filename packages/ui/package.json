@@ -1,7 +1,21 @@
 {
-  "name": "@packages/ui",
+  "name": "@virgositesdev/ui",
   "version": "26.0.0",
-  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VirgoSitesDev/cui.git",
+    "directory": "packages/ui"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "src",
+    "components.json",
+    "README.md"
+  ],
   "exports": {
     "./components/kibo-ui/*": "./src/components/kibo-ui/*/index.tsx",
     "./components/*": "./src/components/*.tsx",

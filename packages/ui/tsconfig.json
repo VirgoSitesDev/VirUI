@@ -28,7 +28,7 @@
     // @review - 2026-08-03 — baseUrl + paths per il CLI di shadcn.
     // shadcn risolve gli alias di components.json passando per i `paths` del
     // tsconfig: senza questi non saprebbe dove scrivere i file. Si usa
-    // `@packages/ui/*` (il nome vero del package) e NON `@/*`: apps/wezy
+    // `@virgositesdev/ui/*` (il nome vero del package) e NON `@/*`: apps/wezy
     // mappa già `@/*` sulla propria root e ha un suo lib/utils.ts, quindi un
     // `@/lib/utils` dentro packages/ui verrebbe risolto dal bundler dell'app
     // sul file SBAGLIATO. Con l'alias omonimo al package, invece, la stessa
@@ -39,8 +39,8 @@
     // (tsc, via paths) e fuori (bundler, via exports map).
     "baseUrl": ".",
     "paths": {
-      "@packages/ui/components/kibo-ui/*": ["./src/components/kibo-ui/*/index.tsx"],
-      "@packages/ui/*": ["./src/*"]
+      "@virgositesdev/ui/components/kibo-ui/*": ["./src/components/kibo-ui/*/index.tsx"],
+      "@virgositesdev/ui/*": ["./src/*"]
     }
   },
   "include": ["src", "../icons/src/file-icon.tsx", "../icons/src/icon.tsx"],
