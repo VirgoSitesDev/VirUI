@@ -90,7 +90,7 @@ const textSides = {
  * @review - 2026-07-08
  * Ensure the label text inherits the button variant color instead of forcing a dark text color.
  */
-const childText = "text-[15px]/[16.65px] text-left text-inherit font-semibold";
+const childText = "text-[15px] text-left text-inherit font-semibold";
 const descText  = "text-[13.65px] text-left text-inherit font-normal";
 
 /** Etichetta del secondo stato di un `destructive`: il click che esegue davvero. */
