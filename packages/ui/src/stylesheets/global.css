@@ -220,6 +220,72 @@
   80%, 100% { transform: translateX(var(--marquee-shift, 0px)); }
 }
 
+/**
+ * @review - 2026-08-31
+ * La barra che si riempie da sinistra a destra per tutta la vita di una
+ * Notification (vedi components/notification.tsx).
+ *
+ * Si anima `transform` e non `width`: la barra sta SOTTO al contenuto, e una
+ * larghezza che cresce a ogni fotogramma farebbe rifare il layout della riga —
+ * con il titolo e i bottoni che si riassestano per tutta la durata. Con
+ * `scaleX` il riquadro resta quello che è e a muoversi è solo il disegno.
+ * `transform-origin: left` è ciò che rende il riempimento direzionale: senza,
+ * la barra crescerebbe dal centro verso i due lati.
+ *
+ * `linear` per lo stesso motivo per cui non è una molla: la barra dice quanto
+ * tempo resta, e un'accelerazione la farebbe mentire.
+ *
+ * ── Questa animazione È l'orologio della notifica ────────────────────────────
+ * La notifica esce di scena sull'`animationend` di questa regola, non su un
+ * `setTimeout` che le corre accanto (vedi notification.tsx). Due conseguenze,
+ * ed è per averle che è fatta così:
+ *
+ * 1. la barra è piena ESATTAMENTE quando comincia l'uscita. Un timer parallelo
+ *    non può garantirlo: parte quando React esegue l'effect, la keyframe quando
+ *    il browser dipinge il nodo la prima volta — e dentro una view transition
+ *    quel primo fotogramma arriva qualche frame dopo. Lo scarto si vedeva come
+ *    una barra che se ne va prima di essere arrivata in fondo.
+ * 2. `animation-play-state: paused` mette in pausa la notifica INTERA, perché
+ *    fermando l'animazione si ferma l'evento che la chiude. La pausa in hover
+ *    diventa una classe Tailwind e non ha più bisogno di stato React.
+ *
+ * ── L'aritmetica del tempo ───────────────────────────────────────────────────
+ * `--notification-duration` è la vita COMPLETA della notifica, entrata e uscita
+ * comprese: la barra parte quando l'entrata è finita (`animation-delay`) e deve
+ * finire quando l'uscita comincia, quindi le va tolto due volte il tempo di uno
+ * scorrimento. Il conto lo fa il CSS leggendo `--vt-duration`, invece di
+ * arrivare già fatto da JS: così cambiare il carattere delle animazioni resta
+ * una modifica in un punto solo (transitions.css) e le notifiche si adeguano.
+ *
+ * `max(0ms, …)` per le durate più corte di due scorrimenti: una durata negativa
+ * è un valore non valido e farebbe cadere l'intera dichiarazione — cioè barra
+ * ferma a zero e notifica che non se ne va più, perché l'evento non arriva mai.
+ * A zero l'evento scatta subito e la notifica lampeggia: brutto, ma vivo.
+ *
+ * `both` e non `forwards`: serve anche il fotogramma INIZIALE, applicato
+ * durante il ritardo. Con il solo `forwards` la barra resterebbe alla sua
+ * larghezza naturale — piena — per tutta l'entrata, e scatterebbe a zero nel
+ * momento in cui l'animazione prende il via.
+ *
+ * `will-change` perché la barra è ritagliata da un contenitore con i bordi
+ * tondi: senza la promozione a livello proprio il ritaglio si ridisegna a ogni
+ * fotogramma invece di lasciar scorrere una texture già pronta.
+ */
+@utility notification-progress {
+  transform-origin: left;
+  will-change: transform;
+  animation-name: wezy-notification-progress;
+  animation-duration: max(0ms, var(--notification-duration, 3000ms) - 2 * var(--vt-duration, 600ms));
+  animation-delay: var(--vt-duration, 600ms);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes wezy-notification-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .text-shimmer {
     animation: none;
@@ -236,6 +302,17 @@
    */
   .marquee-scroll {
     animation: none;
+  }
+  /**
+   * La barra continua a scorrere: non è decorazione, è il conto alla rovescia
+   * della notifica, e spegnerla vorrebbe dire una notifica che non se ne va più
+   * (l'uscita scatta sul suo `animationend`). Cambia solo l'aritmetica: qui i
+   * due scorrimenti durano 1ms, quindi non c'è niente da scalare e la barra
+   * occupa tutta la durata dichiarata.
+   */
+  .notification-progress {
+    animation-delay: 0ms;
+    animation-duration: var(--notification-duration, 3000ms);
   }
 }
 

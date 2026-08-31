@@ -1,6 +1,7 @@
 import { Button } from "@virgositesdev/ui/components/button";
-import { CustomSendIcon as Icon } from "../../../packages/icons/src/icon";
+import { CustomSendIcon as Icon, Modify } from "../../../packages/icons/src/icon";
 import { HoverContent, HoverGroup, HoverTrigger } from "@virgositesdev/ui/components/hover-group";
+import { Notification } from "@virgositesdev/ui/components/notification";
 
 export default function Home() {
   return (
@@ -29,6 +30,16 @@ export default function Home() {
           </div>
         </HoverTrigger>
       </HoverGroup>
+      <Notification
+           title="New message"
+           icon={<Modify color="#F20050" size={24} />}
+           duration={5000}
+           action={
+               <>
+                   <Button variant="primary">Go to chat</Button>
+               </>
+           }
+       />
     </div>
   );
 }
