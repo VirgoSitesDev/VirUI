@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@virgositesdev/ui/components/button";
 import { CustomSendIcon as Icon, Modify } from "../../../packages/icons/src/icon";
 import { HoverContent, HoverGroup, HoverTrigger } from "@virgositesdev/ui/components/hover-group";
@@ -33,11 +35,9 @@ export default function Home() {
       <Notification
            title="New message"
            icon={<Modify color="#F20050" size={24} />}
-           duration={5000}
-           action={
-               <>
-                   <Button variant="primary">Go to chat</Button>
-               </>
+           duration={0}
+           action={ (dismiss) =>
+                   <Button variant="primary" onClick={dismiss}>Go to chat</Button>
            }
        />
     </div>
