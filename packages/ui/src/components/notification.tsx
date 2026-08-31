@@ -221,7 +221,7 @@ export function Notification({ title, icon, duration = DEFAULT_DURATION, action,
         <Animated
             name={name}
             kind="slide-up"
-            className="group relative overflow-hidden flex flex-row w-full h-fit items-center p-[4px] bg-virgo-gray-100 rounded-[20px]"
+            className="group relative overflow-hidden flex flex-row w-full h-full items-center p-[4px] bg-virgo-gray-100 rounded-[20px]"
         >
             {/* PROGRESS BAR */}
             {/**
