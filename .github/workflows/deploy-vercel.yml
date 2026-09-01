@@ -1,0 +1,57 @@
+name: Deploy test site to Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un deploy alla volta, senza annullare quello in corso: interrompere la CLI
+# a metà lascerebbe un deployment appeso su Vercel.
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+env:
+  # Dove la CLI trova il progetto senza fare `vercel link` interattivo.
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Serve anche a `vercel build`: il build gira qui sul runner, non su
+      # Vercel, e usa il package manager che trova installato.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Installa la CLI di Vercel
+        run: npm install --global vercel@latest
+
+      - name: Scarica le impostazioni del progetto
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      # Rispetta buildCommand e rootDirectory presi da `vercel pull`, quindi
+      # passa dal turbo del monorepo e compila anche @virgositesdev/icons.
+      - name: Build
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy
+        id: deploy
+        # --prebuilt carica l'output appena costruito invece di ricompilare.
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed to $url" >> "$GITHUB_STEP_SUMMARY"

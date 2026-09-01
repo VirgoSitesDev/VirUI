@@ -2,23 +2,11 @@ import path from "node:path";
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
-// Su GitHub Pages il sito vive sotto /<repo>, in locale sotto /. Il workflow
-// passa NEXT_PUBLIC_BASE_PATH; senza variabile il dev server resta alla root.
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
 const nextConfig: NextConfig = {
   // Le pagine di documentazione sono file .mdx sotto content/, caricati dalle
   // route dinamiche: l'estensione va comunque dichiarata perché la pipeline MDX
   // si attivi anche sugli import.
   pageExtensions: ["ts", "tsx", "md", "mdx"],
-  // Export statico: Pages serve solo file, niente server Next.
-  output: "export",
-  basePath,
-  // Ogni route diventa una cartella con index.html, così i link senza
-  // estensione funzionano anche senza rewrite lato server.
-  trailingSlash: true,
-  // L'ottimizzazione immagini richiede il runtime Next, assente su Pages.
-  images: { unoptimized: true },
 };
 
 /**
