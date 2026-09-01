@@ -221,6 +221,10 @@ export function Notification({ title, icon, duration = DEFAULT_DURATION, action,
         <Animated
             name={name}
             kind="slide-up"
+            // Esplicito perché il default di <Animated> sta migrando a "css":
+            // qui serve la view transition, che anima anche l'USCITA — una
+            // notifica che se ne va scorrendo, non che sparisce di colpo.
+            engine="view-transition"
             className="group relative overflow-hidden flex flex-row w-full h-full items-center p-[4px] bg-virgo-gray-100 rounded-[20px]"
         >
             {/* PROGRESS BAR */}

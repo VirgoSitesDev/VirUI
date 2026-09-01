@@ -321,6 +321,61 @@
 @keyframes vt-page-exit-back { to { translate: 100% 0; } }
 
 /* ========================================================================
+   MODALITÀ CSS (engine="css")
+   ======================================================================== */
+
+/**
+ * @review
+ * La seconda modalità di <Animated>: animazione CSS locale all'elemento,
+ * alternativa alla View Transition API.
+ *
+ * Perché esiste. Una view transition è UNA per documento: fotografa l'intera
+ * pagina, anima tutti gli elementi che hanno un `view-transition-name`, e
+ * aprirne una mentre un'altra è in volo fa saltare la prima. Due <Animated>
+ * che si muovono nello stesso istante in punti diversi dell'app finiscono
+ * quindi nella stessa transizione — una delle due viene troncata o saltata del
+ * tutto. È la causa dei "glitch" visti nei progetti che usano il componente.
+ *
+ * Qui invece ogni elemento anima per conto proprio: nessuna risorsa condivisa,
+ * nessun limite di quante ne girino insieme.
+ *
+ * Cosa si perde: la view transition anima anche l'USCITA (il browser tiene la
+ * foto dell'elemento smontato) e il morphing fra due posizioni diverse. Il CSS
+ * anima solo l'entrata, perché su un elemento smontato non c'è più niente su
+ * cui girare. Per gli elementi che compaiono — notifiche, accordion, pannelli —
+ * la differenza non si vede; per il morphing sì, e lì serve la view transition.
+ *
+ * Solo `translate` e `opacity`: entrambe girano sul compositore, senza
+ * ricalcolo di layout, quindi l'animazione non fa scattare la pagina.
+ */
+.vt-css {
+    animation-duration: var(--vt-duration);
+    animation-timing-function: var(--vt-ease);
+    animation-fill-mode: both;
+}
+
+.vt-css.vt-fade { animation-name: vt-enter-fade; }
+.vt-css.vt-morph { animation-name: vt-enter-fade; }
+.vt-css.vt-slide-left { animation-name: vt-enter-left; }
+.vt-css.vt-slide-right { animation-name: vt-enter-right; }
+.vt-css.vt-slide-up { animation-name: vt-enter-up; }
+.vt-css.vt-slide-down { animation-name: vt-enter-down; }
+.vt-css.vt-carousel { animation-name: vt-enter-right; }
+.vt-css.vt-page { animation-name: vt-page-enter-forward; }
+
+@keyframes vt-enter-fade { from { opacity: 0; } }
+
+/**
+ * Anche qui vale il rispetto per chi ha chiesto meno movimento: l'elemento
+ * compare e basta, senza scorrimento né dissolvenza.
+ */
+@media (prefers-reduced-motion: reduce) {
+    .vt-css {
+        animation-duration: 1ms !important;
+    }
+}
+
+/* ========================================================================
    ACCESSIBILITÀ
    ======================================================================== */
 

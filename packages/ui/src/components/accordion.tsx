@@ -9,7 +9,10 @@
  * @author @Riky04-theSwagOne
  */
 
+"use client";
+
 import { useAnimatedState, useTransitionName } from "../lib/transition";
+import { cl } from "../lib/utils";
 import { Animated } from "./animated";
 
 export interface AccordionProps {
@@ -87,8 +90,13 @@ export function Accordion({name, children, Icon, className, forceOpen = false, o
     /** L'apertura imposta si SOMMA a quella scelta: finita, si torna a quella. */
     const isOpen = open || forceOpen
 
+    /**
+     * `engine` esplicito: il default di <Animated> sta migrando a "css", ma qui
+     * serve il morphing dell'altezza fra aperto e chiuso, che solo la view
+     * transition sa fare.
+     */
     return(
-        <Animated name={transitionName} className={`flex flex-col w-full h-fit items-start justify-start gap-[12px] pl-[6px] pr-[12px] py-[6px] ${className}`}>
+        <Animated name={transitionName} engine="view-transition" className={cl(`flex flex-col w-full h-fit items-start justify-start gap-[12px] pl-[6px] pr-[12px] py-[6px]`, className)}>
             <div onClick={toggle} className="cursor-pointer flex flex-row w-full h-fit items-center justify-between py-[7px] pl-[4px] pr-0">
                 <p className="text-nowrap w-full h-fit font-ibm-plex-sans font-semibold text-[15px]/[15px] overflow-hidden text-ellipsis">{name}</p>
                 <Icon size={11} className={isOpen ? "rotate-90" : ""} />

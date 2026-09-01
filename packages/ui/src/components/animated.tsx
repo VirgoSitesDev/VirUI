@@ -38,6 +38,25 @@ import { cl } from "../lib/utils";
  * a viaggiare in `style` (colSpan/colStart ritornano CSSProperties, vedi
  * lib/grid.ts).
  *
+ * @review
+ * Due motori, scelti con `engine` (vedi AnimatedProps).
+ *
+ * La View Transition API — il motore storico, ancora il default — è una
+ * risorsa GLOBALE: una sola transizione per documento, che fotografa l'intera
+ * pagina e coinvolge ogni elemento con un `view-transition-name`. Finché in
+ * un dato momento si anima una cosa sola è perfetta, e in più anima l'uscita
+ * e il morphing fra due posizioni, che il CSS non può fare.
+ *
+ * Ma quando due `<Animated>` indipendenti si muovono insieme — due notifiche,
+ * una griglia di esempi, un accordion aperto mentre arriva un avviso — entrano
+ * nella stessa transizione: la guardia `running` di lib/transition.ts fa sì
+ * che la seconda applichi il cambiamento SENZA animarlo, e il batching fonde
+ * quelle vicine in un'unica transizione che le tronca. Da fuori sono "glitch":
+ * animazioni che ogni tanto non partono o durano meno del previsto.
+ *
+ * Da qui `engine="css"`, che anima l'elemento per conto proprio e non ha
+ * nessuna risorsa condivisa. È il default verso cui si sta migrando.
+ *
  * Nome e categoria NON sono scritti direttamente in `view-transition-name`:
  * viaggiano in due variabili CSS lette dalla classe `.vt` in
  * transitions.css. Così il foglio di stile può SPEGNERE i nomi quando serve
@@ -59,16 +78,67 @@ export interface AnimatedProps extends ComponentProps<"div"> {
      * tale (focus da tastiera, ruolo per gli screen reader).
      */
     as?: "div" | "button";
+    /**
+     * Quale motore anima l'elemento.
+     *
+     * - `"view-transition"` (default ATTUALE) — View Transition API. Anima
+     *   anche l'uscita e il morphing fra due posizioni, ma è una risorsa
+     *   GLOBALE: ne esiste una sola per documento, fotografa l'intera pagina e
+     *   coinvolge ogni elemento che abbia un `view-transition-name`. Due
+     *   `<Animated>` che si muovono insieme in punti diversi dell'app finiscono
+     *   nella stessa transizione, e una delle due viene troncata o saltata.
+     * - `"css"` — animazione CSS locale all'elemento (`translate`/`opacity`,
+     *   entrambe sul compositore). Ogni elemento è indipendente: nessun limite
+     *   a quante ne girino insieme, nessuna interferenza. Non anima l'uscita,
+     *   perché su un elemento smontato non resta niente da animare.
+     *
+     * @deprecated Il default cambierà a `"css"` in una versione futura, perché
+     * `"view-transition"` fa interferire fra loro animazioni indipendenti.
+     * Passa il valore in modo esplicito: `engine="view-transition"` per tenere
+     * il comportamento attuale, `engine="css"` per quello nuovo.
+     */
+    engine?: AnimationEngine;
+}
+
+export type AnimationEngine = "view-transition" | "css";
+
+/**
+ * @review
+ * L'avviso di deprecazione del default, emesso UNA volta per processo e solo
+ * in sviluppo.
+ *
+ * Non per punto d'uso: `Animated` si monta di continuo (ogni notifica, ogni
+ * accordion), e un avviso per istanza renderebbe la console illeggibile —
+ * quindi verrebbe silenziato, che è il contrario dello scopo. Non in
+ * produzione: chi legge quella console non è chi può cambiare il codice.
+ */
+let engineWarned = false;
+
+function warnDefaultEngine() {
+    if (engineWarned || process.env.NODE_ENV === "production") return;
+    engineWarned = true;
+
+    console.warn(
+        "[@virgositesdev/ui] <Animated> senza `engine`: il default è oggi " +
+        '"view-transition" ma cambierà a "css" in una versione futura.\n' +
+        "Motivo: di view transition ne esiste UNA per documento, quindi due " +
+        "<Animated> che si animano insieme si troncano a vicenda.\n" +
+        'Indica il motore esplicitamente: engine="view-transition" per tenere ' +
+        'il comportamento attuale, engine="css" per quello nuovo.'
+    );
 }
 
 /**
  * @param name string - unique View Transition identity, see `AnimatedProps.name` above
  * @param kind `TransitionKind`? - how it animates, default `"morph"`
  * @param as `"div" | "button"`? - rendered tag, default `"div"`
+ * @param engine `"view-transition" | "css"`? - animation engine, default `"view-transition"` (will become `"css"`, pass it explicitly)
  * @param ...rest the rest of `AnimatedProps` (`className`, `style`, and any other `<div>`/`<button>` prop) is forwarded to the rendered element
  * @returns `React.ReactNode`
  */
-export function Animated({ name, kind = "morph", as = "div", className, style, ...rest }: AnimatedProps) {
+export function Animated({ name, kind = "morph", as = "div", engine, className, style, ...rest }: AnimatedProps) {
+    if (engine === undefined) warnDefaultEngine();
+    const resolvedEngine = engine ?? "view-transition";
     /**
      * JSX con un tag di tipo unione non tipizza: le prop di <div> e <button>
      * verrebbero intersecate invece che unite. Le due varianti accettano
@@ -83,6 +153,29 @@ export function Animated({ name, kind = "morph", as = "div", className, style, .
      * transitions.css ha bisogno proprio di quello per spegnere i nomi di
      * tutti tranne il foglio durante lo scorrimento pagina.
      */
+    /**
+     * Col motore CSS il `view-transition-name` NON va messo: basterebbe la sua
+     * presenza per far entrare l'elemento in qualunque view transition aperta
+     * altrove nella pagina — cioè esattamente l'interferenza da cui questo
+     * motore esiste per scappare. Restano le classi, che qui pilotano
+     * l'animazione locale (`.vt-css` in transitions.css).
+     *
+     * L'animazione parte al mount dell'elemento: è il montaggio a farla
+     * scattare, esattamente come `{condizione && <Animated …>}` è già il modo
+     * in cui si usa il componente. Un elemento che resta montato e cambia solo
+     * contenuto non si rianima — se serve, si smonta con una `key` diversa dal
+     * chiamante, che è il gesto normale in React.
+     */
+    if (resolvedEngine === "css") {
+        return (
+            <Tag
+                {...rest}
+                className={cl("vt-css", `vt-${kind}`, className)}
+                style={style}
+            />
+        );
+    }
+
     return (
         <Tag
             {...rest}

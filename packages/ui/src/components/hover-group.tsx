@@ -121,7 +121,7 @@ export interface HoverTriggerProps {
  */
 export function HoverTrigger({ children, className, disabled = false }: HoverTriggerProps) {
     const group = useContext(HoverGroupContext);
-    if (!group) throw new Error("<HoverTrigger> va usato dentro un <HoverGroup>");
+    if (!group) throw new Error("<HoverTrigger> has to be inside an <HoverGroup>");
 
     const registerInContent = useContext(HoverContentContext);
 
@@ -223,7 +223,7 @@ export interface HoverContentProps {
  */
 export function HoverContent({ children, action = "make-visible", className, activeClassName }: HoverContentProps) {
     const group = useContext(HoverGroupContext);
-    if (!group) throw new Error("<HoverContent> va usato dentro un <HoverGroup>");
+    if (!group) throw new Error("<HoverContent> has to be used within an <HoverGroup>");
 
     const parentRegister = useContext(HoverContentContext);
     const [triggersInside, setTriggersInside] = useState(0);
@@ -285,6 +285,6 @@ export function HoverContent({ children, action = "make-visible", className, act
  */
 export function useHoverGroup() {
     const group = useContext(HoverGroupContext);
-    if (!group) throw new Error("useHoverGroup() va usato dentro un <HoverGroup>");
+    if (!group) throw new Error("useHoverGroup() has to be used within an <HoverGroup>");
     return { id: group.id, active: group.active };
 }

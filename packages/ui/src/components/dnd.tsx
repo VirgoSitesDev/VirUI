@@ -9,6 +9,8 @@
  * @author @Riky04-theSwagOne
  */
 
+"use client";
+
 import { DragOverlay, useDraggable, useDroppable, useDragOperation, useDragDropMonitor } from '@dnd-kit/react';
 import React, { createContext, useContext, useRef, useState, useCallback } from 'react';
 

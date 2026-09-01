@@ -9,6 +9,8 @@
  * @author @Riky04-theSwagOne
  */
 
+"use client";
+
 import { memo, useDeferredValue, useEffect, useRef, useState } from "react";
 import type { Components } from "react-markdown";
 import { MessageAskingIcon, Stop } from "../../../icons/src/icon";

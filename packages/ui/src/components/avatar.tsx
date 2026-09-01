@@ -9,10 +9,12 @@
  * @author @Riky04-theSwagOne
  */
 
+"use client";
+
 import { cloneElement, isValidElement, useRef } from "react"
 
 import { cropToSquare } from "../lib/image"
-import { ModifyPic } from "../../../icons/src/icon"
+import { ModifyPic } from "@virgositesdev/icons/icon"
 
 export interface AvatarProps {
     imageUrl?: string
@@ -97,7 +99,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
                         {sizedFallBack}
                     </div>
                 :
-                    <div style={{width: size, height: size, fontSize: size * 1/2, lineHeight: `${size * 1/2}px`}} className="flex items-center justify-center bg-virgo-gray/[60%] font-ibm-plex-sans font-semibold text-virgo-gray-100 select-none">
+                    <div style={{width: size, height: size, fontSize: size * 1/2, lineHeight: `${size * 1/2}px`}} className="pb-[0.12em] pl-[0.05em] flex items-center justify-center bg-virgo-gray/[60%] font-ibm-plex-sans font-semibold text-virgo-gray-100 select-none">
                         {initial}
                     </div>
                 }
@@ -137,7 +139,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
                     type="button"
                     aria-label="Cambia immagine"
                     onClick={(e) => { e.stopPropagation(); pickerRef.current?.click() }}
-                    className="absolute z-200 right-0 bottom-0 flex bg-virgo-gray-125 rounded-full p-[2px] cursor-pointer"
+                    className="absolute z-2 right-0 bottom-0 flex bg-virgo-gray-125 rounded-full p-[2px] cursor-pointer"
                 >
                     <ModifyPic />
                 </button>
