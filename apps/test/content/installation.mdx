@@ -1,0 +1,73 @@
+export const meta = {
+  title: "Installation",
+  description:
+    "@virgositesdev/ui e @virgositesdev/icons sono pubblicati su GitHub Packages con accesso ristretto: serve un token prima di installarli.",
+}
+
+## 1. Autenticazione al registry
+
+Nella root del progetto, creare un file `.npmrc` che punta lo scope a GitHub Packages.
+
+```npmrc
+@virgositesdev:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Andare su [GitHub](https://github.com), accedere con l'account `virgositesdev`.
+
+In [Impostazioni utente](https://github.com/settings/tokens) creare un token con gli scope `repository:all` e `packages:read`, memorizzarlo, e aggiungerlo a `.env`:
+
+```dotenv
+# Altre variabili
+
+GITHUB_TOKEN=token_qui
+```
+
+## 2. Installazione
+
+```bash
+pnpm add @virgositesdev/ui @virgositesdev/icons
+```
+
+## 3. Transpile dei sorgenti
+
+`@virgositesdev/ui` pubblica i `.tsx` sorgenti, non un bundle: vanno dichiarati
+in `next.config.ts`.
+
+```ts
+import type { NextConfig } from "next"
+
+const nextConfig: NextConfig = {
+  transpilePackages: ["@virgositesdev/ui"],
+}
+
+export default nextConfig
+```
+
+## 4. Stylesheet
+
+Il foglio di stile del design system va importato per primo, prima di Tailwind:
+porta con sé tema, tipografia e animazioni.
+
+```css
+@import "@virgositesdev/ui/stylesheets/global.css";
+@import "tailwindcss";
+```
+
+## 5. Uso
+
+Ogni componente e ogni icona hanno un import diretto: niente barrel file, così
+il bundle prende solo quello che serve.
+
+```tsx
+import { Button } from "@virgositesdev/ui/components/button"
+import { Search } from "@virgositesdev/icons/icon"
+
+export function Example() {
+  return (
+    <Button variant="primary" startIcon={<Search />}>
+      Cerca
+    </Button>
+  )
+}
+```

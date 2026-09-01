@@ -1,0 +1,123 @@
+import { Avatar } from "@virgositesdev/ui/components/avatar"
+import { Company, Profile, Work } from "@virgositesdev/icons/icon"
+import { AvatarEditDemo } from "@/components/docs/avatar-demo"
+
+export const meta = {
+  title: "Avatar",
+  description:
+    "L'immagine di un'entità, con tre livelli di ripiego quando la foto non c'è e un controllo facoltativo per cambiarla.",
+}
+
+<Preview>
+  <Avatar name="Riccardo" />
+</Preview>
+
+## Ordine di risoluzione
+
+`Avatar` è l'unico punto di ingresso: non si alterna più fra il componente e
+un'icona di ripiego, si passa quell'icona nello slot `fallBack`. Quello che
+viene disegnato si decide in tre passi, nell'ordine.
+
+<Variants columns={3}>
+  <Variant label="imageUrl">
+    <Avatar name="Riccardo" imageUrl="https://yt3.googleusercontent.com/ytc/AIdro_kr6K99mtSewtdpf_F7xWQjJs0_KyYfbCjlGMRHD38MEA=s160-c-k-c0x00ffffff-no-rj" />
+  </Variant>
+  <Variant label="fallBack">
+    <Avatar name="Riccardo" fallBack={<Profile />} />
+  </Variant>
+  <Variant label="iniziale di `name`">
+    <Avatar name="Riccardo" />
+  </Variant>
+</Variants>
+
+Le icone di ripiego disegnano già il proprio cerchio grigio, quindi lo slot non
+aggiunge sfondo: quello resta solo sul ramo dell'iniziale, dove serve davvero.
+
+<Note>
+  Il `fallBack` viene clonato per ereditare `size` dall'Avatar quando non lo
+  specifica: l'icona riempie il cerchio a ogni misura senza doverla tenere
+  allineata a mano.
+</Note>
+
+## Icone di ripiego
+
+Tre entità, tre icone — tutte da `@virgositesdev/icons/icon`.
+
+<Variants columns={3}>
+  <Variant label="Profile">
+    <Avatar name="Riccardo" fallBack={<Profile />} />
+  </Variant>
+  <Variant label="Company">
+    <Avatar name="Virgo" fallBack={<Company />} />
+  </Variant>
+  <Variant label="Work">
+    <Avatar name="Progetto" fallBack={<Work />} />
+  </Variant>
+</Variants>
+
+## Misure
+
+`size` è il diametro in pixel, `60` se non si dice altro. Le due misure d'uso
+nell'app sono 40 (compatto) e 108 (espanso).
+
+<Variants columns={4}>
+  <Variant label="32">
+    <Avatar name="Riccardo" size={32} />
+  </Variant>
+  <Variant label="40">
+    <Avatar name="Riccardo" size={40} />
+  </Variant>
+  <Variant label="60 (default)">
+    <Avatar name="Riccardo" />
+  </Variant>
+  <Variant label="108">
+    <Avatar name="Riccardo" size={108} />
+  </Variant>
+</Variants>
+
+## Cambiare la foto
+
+Con `canEdit` compare il controllo per sostituire l'immagine. `onPicChange`
+riceve il file **già ritagliato a quadrato centrato**.
+
+Il badge compare solo con **entrambe**: `canEdit` da solo non basta, perché
+senza un gestore il controllo non farebbe nulla.
+
+<Preview
+  code={`<Avatar
+  name="Riccardo"
+  canEdit
+  fallBack={<Profile />}
+  onPicChange={(file) => upload(file)}
+/>`}
+>
+  <AvatarEditDemo />
+</Preview>
+
+<Note>
+  L'anteprima è viva: scegli un file e l'immagine cambia davvero. Il gestore sta
+  in un componente client dedicato (`components/docs/avatar-demo.tsx`) perché
+  queste pagine sono Server Component e non possono passare una funzione oltre
+  il confine.
+</Note>
+
+<Warning title="Il caricamento è del chiamante">
+  L'Avatar apre il selettore e prepara il file, ma non fa rete. Caricarlo spetta
+  a chi lo usa, che sa a quale entità appartiene la foto — utente, impiegato,
+  azienda — e ha il client per l'upload.
+</Warning>
+
+## Props
+
+| Prop           | Tipo                      | Default |
+| -------------- | ------------------------- | ------- |
+| `name`         | `string`                  | —       |
+| `imageUrl`     | `string`                  | —       |
+| `size`         | `number`                  | `60`    |
+| `canEdit`      | `boolean`                 | `false` |
+| `fallBack`     | `ReactElement`            | —       |
+| `onPicChange`  | `(file: File) => void`    | —       |
+| `className`    | `string`                  | —       |
+
+`name` è obbligatoria: serve all'iniziale di ripiego e all'accessibilità anche
+quando l'immagine c'è. Il resto delle prop di `<div>` passa dritto all'elemento.

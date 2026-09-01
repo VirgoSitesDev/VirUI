@@ -1,0 +1,94 @@
+import { ScrollBox } from "@virgositesdev/ui/components/scroll-box"
+
+export const meta = {
+  title: "Scroll Box",
+  description:
+    "Un'area che scorre in una direzione sola, con la barra visibile o nascosta.",
+}
+
+<Preview>
+  <ScrollBox className="h-40 w-64 rounded-[12px] border p-3">
+    <div className="flex flex-col gap-2">
+      {Array.from({ length: 12 }, (_, i) => (
+        <div key={i} className="rounded-[8px] bg-muted p-2 text-sm">
+          Elemento {i + 1}
+        </div>
+      ))}
+    </div>
+  </ScrollBox>
+</Preview>
+
+## Direzione
+
+`direction` decide quale asse scorre; l'altro resta bloccato. Dichiararlo invece
+di lasciare `overflow: auto` su entrambi evita lo scorrimento diagonale
+accidentale, che è quasi sempre un difetto di layout travestito da funzionalità.
+
+<Variants columns={2}>
+  <Variant label="vertical (default)">
+    <ScrollBox className="h-32 w-48 rounded-[12px] border p-2">
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="rounded-[8px] bg-muted p-2 text-sm">
+            Riga {i + 1}
+          </div>
+        ))}
+      </div>
+    </ScrollBox>
+  </Variant>
+  <Variant label="horizontal">
+    <ScrollBox
+      direction="horizontal"
+      className="w-48 rounded-[12px] border p-2"
+    >
+      <div className="flex flex-row gap-2">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div
+            key={i}
+            className="shrink-0 rounded-[8px] bg-muted p-2 text-sm"
+          >
+            Col {i + 1}
+          </div>
+        ))}
+      </div>
+    </ScrollBox>
+  </Variant>
+</Variants>
+
+## Barra nascosta
+
+`hideScrollBar` toglie la barra lasciando lo scorrimento attivo.
+
+<Preview>
+  <ScrollBox
+    hideScrollBar
+    direction="horizontal"
+    className="w-64 rounded-[12px] border p-2"
+  >
+    <div className="flex flex-row gap-2">
+      {Array.from({ length: 10 }, (_, i) => (
+        <div
+          key={i}
+          className="shrink-0 rounded-[8px] bg-muted px-3 py-2 text-sm"
+        >
+          Scheda {i + 1}
+        </div>
+      ))}
+    </div>
+  </ScrollBox>
+</Preview>
+
+<Warning title="La barra è anche un'informazione">
+  Nascosta, niente dice più che c'è altro contenuto oltre il bordo. Va usata
+  dove lo si capisce comunque — una fila di schede tagliata a metà si legge da
+  sé — e non su una lista verticale, dove l'unico indizio sarebbe sparito.
+</Warning>
+
+## Props
+
+| Prop            | Tipo                          | Default      |
+| --------------- | ----------------------------- | ------------ |
+| `children`      | `ReactNode`                   | —            |
+| `direction`     | `"vertical"` `"horizontal"`   | `"vertical"` |
+| `hideScrollBar` | `boolean`                     | `false`      |
+| `className`     | `string`                      | —            |

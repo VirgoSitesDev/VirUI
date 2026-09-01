@@ -1,0 +1,56 @@
+import { MarqueeText } from "@virgositesdev/ui/components/marquee-text"
+
+export const meta = {
+  title: "Marquee Text",
+  description:
+    "Testo che scorre avanti e indietro quando non ci sta, e resta fermo quando ci sta.",
+}
+
+<Preview>
+  <div className="w-56 rounded-[12px] border p-3 dark:!text-white">
+    <MarqueeText>Relazione tecnica impianto fotovoltaico 2026.pdf</MarqueeText>
+  </div>
+</Preview>
+
+## Scorre solo se serve
+
+È la proprietà che lo rende usabile ovunque: il componente misura il proprio
+contenuto e si muove **solo** quando eccede lo spazio disponibile. Un testo che
+ci sta resta immobile, quindi non serve decidere in anticipo quale etichetta
+sarà lunga.
+
+<Variants columns={2}>
+  <Variant label="ci sta: fermo">
+    <div className="w-56 rounded-[12px] border p-3">
+      <MarqueeText>Contratto.pdf</MarqueeText>
+    </div>
+  </Variant>
+  <Variant label="non ci sta: scorre">
+    <div className="w-56 rounded-[12px] border p-3">
+      <MarqueeText>
+        Relazione tecnica impianto fotovoltaico 2026.pdf
+      </MarqueeText>
+    </div>
+  </Variant>
+</Variants>
+
+La velocità è costante — 40 px/s — non la durata: due etichette di lunghezza
+diversa scorrono allo stesso ritmo invece di impiegare lo stesso tempo. La
+durata risultante è comunque limitata fra 4 e 24 secondi, e ai due capi c'è una
+sosta perché il testo si possa leggere fermo.
+
+<Note>
+  Il testo per intero finisce sempre nel `title` del contenitore: resta
+  raggiungibile al passaggio del puntatore anche quando l'animazione è spenta da
+  `prefers-reduced-motion`.
+</Note>
+
+## Props
+
+| Prop        | Tipo     | Default |
+| ----------- | -------- | ------- |
+| `children`  | `string` | —       |
+| `className` | `string` | —       |
+
+`children` è una `string` e non un `ReactNode` perché finisce anche
+nell'attributo `title`, e da un nodo React non si ricava un testo.

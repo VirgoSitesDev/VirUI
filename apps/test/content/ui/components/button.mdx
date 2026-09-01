@@ -1,0 +1,114 @@
+import { Button } from "@virgositesdev/ui/components/button"
+import { CustomSendIcon, Modify, Profile } from "@virgositesdev/icons/icon"
+
+export const meta = {
+  title: "Button",
+  description:
+    "Il bottone del design system: otto varianti visive e una conferma a doppio click per le azioni irreversibili.",
+}
+
+<Preview>
+  <Button variant="primary">Salva</Button>
+</Preview>
+
+## Varianti
+
+`variant` sceglie lo stile visivo, `primary` se non si dice altro.
+
+<Variants columns={3}>
+  <Variant label="primary">
+    <Button variant="primary">Salva</Button>
+  </Variant>
+  <Variant label="secondary">
+    <Button variant="secondary">Salva</Button>
+  </Variant>
+  <Variant label="destructive">
+    <Button variant="destructive">
+      Elimina
+    </Button>
+  </Variant>
+  <Variant label="ghost">
+    <Button variant="ghost">Salva</Button>
+  </Variant>
+  <Variant label="generic">
+    <Button variant="generic">Salva</Button>
+  </Variant>
+  <Variant label="generic-black">
+    <Button variant="generic-black">Salva</Button>
+  </Variant>
+  <Variant label="icon">
+    <Button variant="icon">
+      <CustomSendIcon />
+    </Button>
+  </Variant>
+  <Variant label="icon-square">
+    <Button variant="icon-square">
+      <CustomSendIcon />
+    </Button>
+  </Variant>
+</Variants>
+
+## Conferma a doppio click
+
+Con `requireConfirmation` il primo click non chiama `onClick`: arma il bottone,
+che passa all'etichetta di conferma; il secondo esegue. Il default è `true` per
+`destructive` e `false` per tutte le altre varianti — è una protezione, quindi
+si toglie solo dicendolo.
+
+<Variants columns={3}>
+  <Variant label="destructive (default)">
+    <Button variant="destructive">Elimina</Button>
+  </Variant>
+  <Variant label="requireConfirmation">
+    <Button variant="primary" requireConfirmation>
+      Pubblica
+    </Button>
+  </Variant>
+  <Variant label="confirmationText">
+    <Button variant="ghost" requireConfirmation confirmationText="Sicuro?">
+      Revoca accesso
+    </Button>
+  </Variant>
+</Variants>
+
+## Icone, descrizione, allineamento
+
+A tutti i bottoni possiamo aggiungere icone con `startIcon` e `endIcon`:
+
+<Preview>
+  <Button
+    variant="primary"
+    startIcon={<Modify color="#3C3C3C" />}
+    endIcon={<Profile active={false} />}
+    textSide="left"
+  >
+    Rinomina progetto
+  </Button>
+</Preview>
+
+Possiamo anche aggiungere una descrizione:
+
+<Preview>
+  <Button
+    variant="primary"
+    startIcon={<Modify />}
+    description="Ultima modifica 2 ore fa"
+    textSide="left"
+  >
+    Rinomina progetto
+  </Button>
+</Preview>
+
+## Props
+
+| Prop                 | Tipo                                                                                          | Default                      |
+| -------------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
+| `variant`            | `primary` `secondary` `destructive` `generic` `generic-black` `icon` `icon-square` `ghost`      | `primary`                    |
+| `requireConfirmation`| `boolean`                                                                                       | `variant === "destructive"`  |
+| `confirmationText`   | `string`                                                                                        | `"Conferma"`                 |
+| `startIcon`          | `ReactNode`                                                                                     | —                            |
+| `endIcon`            | `ReactNode`                                                                                     | —                            |
+| `description`        | `string`                                                                                        | —                            |
+| `textSide`           | `left` `center` `right`                                                                         | `center`                     |
+
+Tutto il resto (`onClick`, `disabled`, `type`, …) arriva dritto al `<button>`.

@@ -1,0 +1,84 @@
+import { NotificationProviderDemo } from "@/components/docs/demos"
+
+export const meta = {
+  title: "Notification Provider",
+  description:
+    "Lo slot in cui le notifiche compaiono: si monta una volta, poi si chiama notify() da qualsiasi punto dell'app.",
+}
+
+<Preview
+  code={`// una volta sola, nel layout
+<NotificationProvider className="fixed right-4 bottom-4 w-80" />
+
+// da qualsiasi punto dell'app
+notify({ title: "Documento caricato", duration: 3000 })`}
+>
+  <NotificationProviderDemo />
+</Preview>
+
+## Come si usa
+
+Due passi, e nessun contesto da avvolgere:
+
+1. si monta `<NotificationProvider>` una volta, dove si vogliono vedere le
+   notifiche;
+2. si chiama `notify()` da dove serve.
+
+```tsx
+import { NotificationProvider } from "@virgositesdev/ui/components/notification-provider"
+import { notify, dismiss } from "@virgositesdev/ui/lib/notifications"
+
+notify({ title: "Documento caricato", duration: 3000 })
+```
+
+`notify()` restituisce l'id della notifica, che si può passare a `dismiss(id)`
+per chiuderla prima della scadenza.
+
+<Note title="«Provider» senza Context">
+  Il nome dice il ruolo — si monta una volta in cima e rende la funzionalità
+  disponibile a tutto il resto — ma sotto non c'è un `createContext`: c'è uno
+  store a livello di modulo. Per questo `notify()` funziona anche da dove un
+  Context non si potrebbe leggere, e per questo il componente **non prende
+  `children`**: non avvolge l'albero, sta nello slot dove vuoi le notifiche.
+</Note>
+
+## Posizione
+
+`className` è la posizione e la larghezza dello slot: il componente non ne
+impone una. In un'app di solito è `fixed`, ancorato a un angolo.
+
+```tsx
+<NotificationProvider className="fixed right-4 bottom-4 w-80" />
+```
+
+<Note>
+  L'anteprima qui sopra usa `absolute` dentro il riquadro invece di `fixed`, per
+  non coprire questa pagina. In un'app reale va `fixed`.
+</Note>
+
+## Cosa fa da sé
+
+Le notifiche si impilano, e quando una se ne va le altre **scivolano** al suo
+posto invece di saltarci: il riassestamento passa da `animate()` e ogni riquadro
+è un [Animated](/ui/components/animated), perché la View Transition API muove
+con continuità solo ciò che ha un `view-transition-name`.
+
+Ogni notifica è un montaggio nuovo — la `key` è l'id dello store — quindi due
+notifiche di fila si animano entrambe in entrata, senza che chi chiama debba
+ricordarsi di passare una key diversa.
+
+## Props
+
+| Prop        | Tipo     | Default |
+| ----------- | -------- | ------- |
+| `className` | `string` | —       |
+
+## Funzioni
+
+Da `@virgositesdev/ui/lib/notifications`:
+
+| Funzione            | Firma                                | Cosa fa                                  |
+| ------------------- | ------------------------------------ | ---------------------------------------- |
+| `notify`            | `(item: NotificationProps) => string` | Accoda una notifica, restituisce l'id.   |
+| `dismiss`           | `(id: string) => void`               | Chiude quella notifica.                  |
+| `useNotifications`  | `() => NotificationItem[]`           | La lista corrente; la usa il provider.   |

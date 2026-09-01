@@ -1,0 +1,112 @@
+import { FileIconGrid } from "@/components/docs/file-icon-grid"
+
+export const meta = {
+  title: "file",
+  description:
+    "Come si sceglie l'icona di un file: vince il tipo, il provider è il fallback.",
+}
+
+Le altre pagine di questa sezione sono cataloghi: si guarda, si legge il nome,
+si importa. Qui no. `file-icon` non esporta icone — esporta la **decisione** su
+quale icona spetti a un file, ed è quella che va importata al posto di scegliere
+a mano.
+
+La regola è una sola:
+
+> Vince il **tipo** del file; il **provider** è il fallback.
+
+Il provider risponde a «dove sta il file», che è l'informazione meno utile
+proprio quando il file lo si sta già guardando; il tipo risponde a «che cosa
+è». Il provider resta l'unica risposta possibile per i formati nativi Google,
+che un tipo locale non ce l'hanno.
+
+<Note>
+  Questa scelta è nata dentro le righe della sidebar ed è stata estratta perché
+  i chiamanti non erano più solo quelle: l'intestazione della preview mostrava
+  un'icona hardcodata a OneDrive per **qualsiasi** file, PDF interni compresi.
+  Chiamare `fileIcon` è il modo di non riaprire quel caso.
+</Note>
+
+## `fileIcon`
+
+Il punto d'ingresso normale: prende il file com'è, con il `provider` nella
+forma stringa in cui arriva dal server, e restituisce un **componente** —
+non un elemento — da montare con la misura che serve.
+
+```tsx
+import { fileIcon } from "@virgositesdev/icons/file-icon"
+
+const Icon = fileIcon(file)
+
+<Icon size={24} />
+```
+
+L'unica prop garantita è `size`: il tipo di ritorno è
+`ComponentType<{ size?: number }>`, perché fra le icone che possono uscirne ci
+sono i marchi, e quelli [non si ricolorano](/icons/branding).
+
+## Che icona esce
+
+<FileIconGrid />
+
+La griglia è calcolata da `fileIcon` sul momento: quello che si vede è quello
+che si ottiene.
+
+Il tipo si deduce nell'ordine `mimeType` dichiarato → estensione del titolo. Ma
+il set di icone copre solo **Word** ed **Excel**: per pdf, immagini, testo,
+markdown e slide un'icona di tipo non esiste ancora, e mettere quella di Google
+Slides su un `.pptx` locale sarebbe sbagliato quanto disegnare Word su un
+`.xlsx` — quei marchi dicono dove sta il file, non che cosa è. Finché non
+vengono disegnate, quei formati restano sul segnaposto del provider.
+
+<Warning title="Icone ancora da disegnare">
+  Mancano in `icon.tsx`: PDF, immagine, testo/markdown, slide, e una generica
+  «file» per il ramo sconosciuto. Quando ci saranno basta aggiungerle allo
+  switch dei tipi: i chiamanti che passano da `fileIcon` le prendono senza
+  cambiare una riga.
+</Warning>
+
+## `fileIconByProvider`
+
+Stessa regola, per chi ha già l'enum in mano invece della stringa del server —
+tipicamente le righe di elenco, dove il provider è una prop tipizzata.
+
+```tsx
+import { fileIconByProvider } from "@virgositesdev/icons/file-icon"
+import { FileProviderEnum } from "@virgositesdev/ui/lib/types"
+
+const Icon = fileIconByProvider(FileProviderEnum.googleDrive, {
+  title: file.title,
+  mimeType: file.mimeType,
+})
+```
+
+Il secondo argomento non è opzionale per comodità: senza `title` e `mimeType`
+non c'è un tipo da far vincere, e la funzione degrada a «icona del provider».
+
+## `providerIcon`
+
+Traduce la stringa del provider — il valore dell'enum Prisma `FileProvider`
+così com'è sul wire, che la UI non importa — nell'enum locale.
+
+```tsx
+import { providerIcon } from "@virgositesdev/icons/file-icon"
+
+providerIcon("googleDrive") // FileProviderEnum.googleDrive
+providerIcon(undefined) // FileProviderEnum.pdf
+```
+
+Serve solo se il provider va tenuto in mano per altro (un'etichetta, un
+filtro): per l'icona ci sono già le due funzioni sopra, che lo chiamano da sé.
+
+Il default è `pdf`, e non è un ripiego arbitrario: ci ricadono i file che un
+provider esterno non ce l'hanno — quelli generati internamente e gli allegati
+delle mail — che sono tutto il bucket interno, non un caso limite.
+
+## Props
+
+| Funzione                            | Argomenti                                                       | Ritorna                              |
+| ----------------------------------- | --------------------------------------------------------------- | ------------------------------------ |
+| `fileIcon(file)`                    | `{ provider?: string \| null; title?: string; mimeType?: string \| null }` | `ComponentType<{ size?: number }>` |
+| `fileIconByProvider(provider, meta)` | `FileProviderEnum`, `{ title?: string; mimeType?: string \| null }` | `ComponentType<{ size?: number }>` |
+| `providerIcon(provider)`            | `string \| undefined \| null`                                     | `FileProviderEnum`                   |

@@ -1,0 +1,203 @@
+import { NotchedButton, NotchSide } from "@virgositesdev/ui/components/notched-button"
+
+export const meta = {
+  title: "Notched Button",
+  description:
+    "Una scheda-immagine con un angolo scavato, dove si annida il bottone che porta al link.",
+}
+
+<Preview>
+  <div className="p-5 size-full">
+    <NotchedButton 
+      className="relative h-40 w-64" 
+      href="#" 
+      src="https://i.ytimg.com/vi/2MghhQGq0Ws/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AH-CYAC0AWKAgwIABABGH8gPSgYMA8=&rs=AOn4CLA0Vp2MaDV83ZsfnwQNMkveFug5_Q"
+      notchHover={70}
+      >
+      <span className="absolute bottom-2 left-2 text-sm font-semibold">Progetto fotovoltaico</span>
+    </NotchedButton>
+  </div>
+</Preview>
+
+## La tacca a riposo
+
+L'angolo non è ritagliato da un bordo: è una maschera SVG generata a runtime,
+ed è per questo che può **crescere al passaggio del puntatore** invece di
+restare fissa. `notch` è il raggio a riposo.
+
+<Variants columns={2}>
+  <Variant label="32">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" notch={32}>
+    </NotchedButton>
+    </div>
+  </Variant>
+  <Variant label="50">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" notch={50}>
+    </NotchedButton>
+    </div>
+  </Variant>
+</Variants>
+
+## La tacca in hover
+
+`notchHover` controlla il raggio durante l'hover.
+
+<Variants columns={2}>
+  <Variant label="70">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" notchHover={70}>
+    </NotchedButton>
+    </div>
+  </Variant>
+  <Variant label="100">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" notchHover={100}>
+    </NotchedButton>
+    </div>
+  </Variant>
+</Variants>
+
+## Angolo della tacca
+
+`notchSides` controlla l'angolo su cui viene posizionata la tacca.
+
+Possiamo usare più di questi valori:
+
+- `notchSide={[NotchSide.tr]}`
+- `notchSide={[NotchSide.tl]}`
+- `notchSide={[NotchSide.br]}`
+- `notchSide={[NotchSide.bl]}`
+
+combinati: `notchSide={[NotchSide.tr, NotchSide.bl]}`
+
+## Arrotondamento del bottone
+
+`radius` controlla l'arrotondamento.
+
+<Variants columns={2}>
+  <Variant label="1">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" radius={1}>
+    </NotchedButton>
+    </div>
+  </Variant>
+  <Variant label="24">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" radius={24}>
+    </NotchedButton>
+    </div>
+  </Variant>
+</Variants>
+
+## Durata dell'animazione
+
+La durata dell'animazione è controllata da `animationMs`, come dice il nome, in millisecondi.
+
+<Variants columns={2}>
+  <Variant label="200">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" animationMs={200}>
+    </NotchedButton>
+    </div>
+  </Variant>
+  <Variant label="1000">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" animationMs={1000}>
+    </NotchedButton>
+    </div>
+  </Variant>
+</Variants>
+
+## Dimensione del bordo in hover
+
+Possiamo controllarlo con `hoverBorderWidth`. Notare che il bordo è una shadow, quindi non ci 
+dobbiamo preoccupare dell'aumento delle dimensioni in hover.
+
+<Variants columns={2}>
+  <Variant label="1">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" hoverBorderWidth={1}>
+    </NotchedButton>
+    </div>
+  </Variant>
+  <Variant label="5">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" hoverBorderWidth={5}>
+    </NotchedButton>
+    </div>
+  </Variant>
+</Variants>
+
+## Colore del bordo in hover
+
+`hoverBorderColor` controlla questa proprietà:
+
+<Variants columns={2}>
+  <Variant label="#FFF">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" hoverBorderColor="#FFF">
+    </NotchedButton>
+    </div>
+  </Variant>
+  <Variant label="hsl(270, 100%, 50%)">
+    <div className="size-80">
+    <NotchedButton className="size-full" href="#" hoverBorderColor="hsl(270, 100%, 50%)">
+    </NotchedButton>
+    </div>
+  </Variant>
+</Variants>
+
+## Dove sta l'angolo
+
+`notchSides` prende uno o più angoli dall'enum `NotchSide` (`tl`, `tr`, `bl`,
+`br`). `arrowSide` decide invece in quale angolo compare la freccia.
+
+```tsx
+import { NotchedButton, NotchSide } from "@virgositesdev/ui/components/notched-button"
+
+<NotchedButton
+  notchSides={[NotchSide.tr]}
+  arrowSide={NotchSide.tr}
+  href="/progetti/12"
+>
+  …
+</NotchedButton>
+```
+
+<Note>
+  La freccia punta verso l'esterno dell'angolo in cui si trova: la traduzione
+  fra i due enum (`NotchSide` e `IconDirection`, che hanno ordinamenti diversi)
+  la fa il componente. Passare l'uno per l'altro puntava la freccia dalla parte
+  sbagliata, ed è il motivo per cui la mappa è esplicita.
+</Note>
+
+## Il link
+
+`href` è la destinazione e `blank` decide se aprirla in una scheda nuova
+(`true` di default, perché la scheda porta quasi sempre fuori dall'app).
+
+## Props
+
+| Prop               | Tipo          | Default            |
+| ------------------ | ------------- | ------------------ |
+| `src`              | `string`      | immagine di prova  |
+| `children`         | `ReactNode`   | —                  |
+| `href`             | `string`      | `"#"`              |
+| `blank`            | `boolean`     | `true`             |
+| `notch`            | `number`      | `48.19`            |
+| `notchHover`       | `number`      | `100.38`           |
+| `notchSides`       | `NotchSide[]` | `[NotchSide.tr]`   |
+| `arrowSide`        | `NotchSide`   | —                  |
+| `radius`           | `number`      | `10`               |
+| `animationMs`      | `number`      | `400`              |
+| `hoverBorderWidth` | `number`      | `2`                |
+| `hoverBorderColor` | `string`      | `"#f20050"`        |
+| `fitChildren`      | `boolean`     | `false`            |
+| `className`        | `string`      | —                  |
+
+<Warning title="`src` ha un default esterno">
+  Il valore predefinito di `src` è un URL remoto di prova: va sempre passato
+  esplicitamente, o la scheda dipende da un'immagine di terzi che può sparire.
+</Warning>

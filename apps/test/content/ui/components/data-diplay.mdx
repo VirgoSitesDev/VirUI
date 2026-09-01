@@ -1,0 +1,55 @@
+import { DataDisplay } from "@virgositesdev/ui/components/data-diplay"
+
+export const meta = {
+  title: "Data Display",
+  description: "Una coppia etichetta/valore, in colonna o in linea.",
+}
+
+<Preview>
+  <DataDisplay label="Potenza installata" className="dark:**:!text-white" data="12,4 kW" />
+</Preview>
+
+## Disposizione
+
+`type` decide come stanno etichetta e valore. `columned` (default) impila, ed è
+la scelta per le schede di dettaglio; `inline` li affianca, e serve nelle righe
+dense dove lo spazio verticale conta.
+
+<Variants columns={2}>
+  <Variant label="columned (default)">
+    <DataDisplay label="Potenza installata" className="dark:**:!text-white" data="12,4 kW" />
+  </Variant>
+  <Variant label="inline">
+    <DataDisplay label="Potenza installata" className="dark:**:!text-white" data="12,4 kW" type="inline" />
+  </Variant>
+</Variants>
+
+## Più valori insieme
+
+<Preview>
+  <div className="flex flex-col gap-4 rounded-[12px] border p-4">
+    <DataDisplay type="inline" className="dark:**:!text-white" label="Cliente" data="Comune di Prato" />
+    <DataDisplay type="inline" className="dark:**:!text-white" label="Potenza installata" data="12,4 kW" />
+    <DataDisplay type="inline" className="dark:**:!text-white" label="Moduli" data={32} />
+  </div>
+</Preview>
+
+<Note>
+  `data` accetta anche un `number`: i valori numerici si passano come sono,
+  senza convertirli a stringa nel punto d'uso.
+</Note>
+
+## Props
+
+| Prop        | Tipo                        | Default      |
+| ----------- | --------------------------- | ------------ |
+| `label`     | `string`                    | —            |
+| `data`      | `string` `number`           | —            |
+| `type`      | `"inline"` `"columned"`     | `"columned"` |
+| `className` | `string`                    | —            |
+
+<Warning title="Il nome del file ha un refuso">
+  Il modulo è `components/data-diplay` — manca una `s`. È il percorso reale da
+  usare nell'import; correggerlo sarebbe un cambiamento con rottura per chi già
+  lo importa, quindi va fatto con un rilascio maggiore.
+</Warning>

@@ -1,0 +1,67 @@
+import { SocialAccessDemo } from "@/components/docs/demos"
+
+export const meta = {
+  title: "Social Access",
+  description:
+    "Il bottone di accesso con un provider esterno: icona del marchio, nome del provider, un click.",
+}
+
+<Preview
+  code={`<SocialAccess
+  providerName="Google"
+  icon={<Google />}
+  onClick={signInWithGoogle}
+/>`}
+>
+  <SocialAccessDemo provider="Google" />
+</Preview>
+
+## I provider
+
+L'icona si passa dallo slot `icon` e viene da
+[`@virgositesdev/icons`](/icons/branding), gruppo `branding`: sono marchi altrui
+e si usano come sono, senza ricolorarli.
+
+<Variants columns={3}>
+  <Variant label="Google">
+    <SocialAccessDemo provider="Google" />
+  </Variant>
+  <Variant label="Microsoft">
+    <SocialAccessDemo provider="Microsoft" />
+  </Variant>
+  <Variant label="Apple">
+    <SocialAccessDemo provider="Apple" />
+  </Variant>
+</Variants>
+
+## In una schermata di accesso
+
+<Preview
+  code={`<div className="flex w-64 flex-col gap-2">
+  <SocialAccess providerName="Google" icon={<Google />} onClick={signInWithGoogle} />
+  <SocialAccess providerName="Microsoft" icon={<Microsoft />} onClick={signInWithMicrosoft} />
+</div>`}
+>
+  <div className="flex w-64 flex-col gap-2">
+    <SocialAccessDemo provider="Google" />
+    <SocialAccessDemo provider="Microsoft" />
+  </div>
+</Preview>
+
+<Note>
+  `providerName` è il nome mostrato: va scritto come lo scrive il proprietario
+  del marchio — «Google», non «google» — perché è parte del marchio quanto
+  l'icona.
+</Note>
+
+## Props
+
+| Prop           | Tipo                  | Default |
+| -------------- | --------------------- | ------- |
+| `providerName` | `string`              | —       |
+| `icon`         | `ReactElement`        | —       |
+| `onClick`      | `MouseEventHandler`   | —       |
+| `className`    | `string`              | —       |
+
+`onClick` è obbligatoria: il componente non sa nulla di autenticazione, si
+limita a inoltrare il click a chi la gestisce.

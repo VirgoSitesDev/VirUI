@@ -1,0 +1,33 @@
+export const meta = {
+  title: "nome del gruppo",
+  description: "Come si usano le icone di questo gruppo, in una riga.",
+}
+
+{/*
+  Le icone si documentano per GRUPPO, non una per una: c'è un .mdx per ognuno
+  dei gruppi di packages/icons/src/catalog.ts (gui, branding, misc), e il nome
+  del file è il gruppo stesso.
+
+  Il catalogo delle icone lo aggiunge la route in fondo alla pagina, leggendo
+  il pacchetto: qui si scrive solo il testo che lo precede — l'import, le
+  misure, le regole di colore, cioè le cose vere per TUTTE le icone del gruppo.
+  Quello che vale per una sola icona va detto in una riga accanto alle altre,
+  non in una sezione sua.
+
+  Un gruppo nuovo si aggiunge al catalogo del pacchetto; la pagina, la voce di
+  sidebar e la griglia vengono da sole.
+
+  I file che iniziano con "_" non compaiono in navigazione.
+*/}
+
+Cosa sono le icone di questo gruppo e cosa le distingue dagli altri due.
+
+## Import
+
+```tsx
+import { Nome } from "@virgositesdev/icons/icon"
+
+<Nome size={24} />
+```
+
+## Catalogo

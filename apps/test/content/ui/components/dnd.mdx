@@ -1,0 +1,114 @@
+import { DnDDemo } from "@/components/docs/demos"
+
+export const meta = {
+  title: "Drag & Drop",
+  description:
+    "Trascinare qualcosa da qualche parte: sorgenti, destinazioni, e l'anteprima che segue il puntatore.",
+}
+
+<Preview
+  code={`<DnDOverlayProvider >
+  <Draggable id="documento" type="demo">
+    <div>Trascinami</div>
+  </Draggable>
+
+  <Droppable id="cartella" accept="demo" onDrop={(id) => move(id)}>
+    Rilascia qui
+  </Droppable>
+
+  <DnDOverlay />
+</DnDOverlayProvider>`}
+>
+  <DnDDemo />
+</Preview>
+
+## Le quattro parti
+
+- **`DnDOverlayProvider`** avvolge l'area in cui si trascina.
+- **`Draggable`** è ciò che si prende.
+- **`Droppable`** è dove si lascia.
+- **`DnDOverlay`** disegna l'anteprima che segue il puntatore; va montato una
+  volta dentro il provider.
+
+## Tipi: cosa può finire dove
+
+`type` sul trascinabile e `accept` sulla destinazione formano una coppia: una
+destinazione si illumina **solo** per i tipi che accetta. È ciò che impedisce di
+lasciar cadere un file in un posto che non saprebbe cosa farne.
+
+Il pacchetto ne esporta tre già usati nell'app:
+
+| Costante              | Valore            | Cosa trascina                  |
+| --------------------- | ----------------- | ------------------------------ |
+| `DRAG_REFERENCE`      | `"reference"`     | Un riferimento                 |
+| `DRAG_PROVIDER_FILE`  | `"provider-file"` | Un file da un provider esterno |
+| `DRAG_MESSAGE_FILE`   | `"message-file"`  | Un file allegato a un messaggio |
+
+`accept` prende un tipo o un elenco:
+
+```tsx
+<Droppable
+  id="cartella"
+  accept={[DRAG_PROVIDER_FILE, DRAG_MESSAGE_FILE]}
+  onDrop={(id, data) => attach(id, data)}
+>
+```
+
+## I due stati della destinazione
+
+Sono classi distinte perché rispondono a due domande diverse:
+
+| Prop                      | Quando                                                    |
+| ------------------------- | --------------------------------------------------------- |
+| `possibleTargetClassName` | C'è un trascinamento in corso **compatibile** con questa destinazione. |
+| `targetClassName`         | Il puntatore è **sopra** questa destinazione.              |
+
+La prima risponde a «dove posso lasciarlo?» e si accende su tutte le
+destinazioni valide appena parte il trascinamento; la seconda a «cosa succede se
+mollo adesso?».
+
+## Portarsi dietro dei dati
+
+`data` viaggia col trascinabile e riemerge in `onDrop`, così la destinazione sa
+cosa ha ricevuto senza doverlo ricercare per id:
+
+```tsx
+<Draggable id={file.id} type={DRAG_PROVIDER_FILE} data={{ mimeType: file.mimeType }}>
+  …
+</Draggable>
+
+<Droppable onDrop={(id, data) => attach(id, data?.mimeType)}>…</Droppable>
+```
+
+<Note>
+  `useIsDragging()` dice se un trascinamento è in corso: serve ai componenti che
+  devono cambiare aspetto durante l'operazione senza essere né sorgenti né
+  destinazioni.
+</Note>
+
+## Props
+
+### Draggable
+
+| Prop        | Tipo                          | Default |
+| ----------- | ----------------------------- | ------- |
+| `id`        | `string`                      | —       |
+| `children`  | `ReactNode`                   | —       |
+| `type`      | `string`                      | —       |
+| `data`      | `Record<string, unknown>`     | —       |
+| `className` | `string`                      | —       |
+
+### Droppable
+
+| Prop                      | Tipo                                                     | Default |
+| ------------------------- | -------------------------------------------------------- | ------- |
+| `id`                      | `string`                                                 | —       |
+| `children`                | `ReactNode`                                              | —       |
+| `accept`                  | `string` \| `string[]`                                   | —       |
+| `onDrop`                  | `(draggableId: string, data?: Record<string, unknown>) => void` | — |
+| `targetClassName`         | `string`                                                 | —       |
+| `possibleTargetClassName` | `string`                                                 | —       |
+| `className`               | `string`                                                 | —       |
+
+`id` dev'essere unico nella pagina: è ciò che `onDrop` riceve per sapere cosa è
+stato lasciato.

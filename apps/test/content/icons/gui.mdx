@@ -1,0 +1,77 @@
+import { Modify, Search } from "@virgositesdev/icons/icon"
+
+export const meta = {
+  title: "gui",
+  description:
+    "Icone dell'interfaccia: ereditano dimensione e colore dal contesto e si ricolorano liberamente.",
+}
+
+Sono le icone disegnate sulla griglia del design system: quelle dei pulsanti,
+dei menu, degli stati di un controllo. Si comportano come testo — prendono la
+misura e il colore di chi le contiene — quindi non c'è quasi mai bisogno di
+dirgli qualcosa.
+
+## Import
+
+Arrivano tutte dallo stesso modulo, una per nome. Il nome è quello scritto
+sotto ogni icona nel catalogo qui in fondo.
+
+```tsx
+import { Search, Check, Menu } from "@virgositesdev/icons/icon"
+
+<Search />
+```
+
+## Dimensione
+
+`size` è il lato in pixel, e vale sia in larghezza sia in altezza: le icone
+sono quadrate, non esiste il caso di deformarle.
+
+<Preview
+  code={`<Search size={16} />
+<Search size={24} />
+<Search size={40} />`}
+  className="gap-10"
+>
+  <div className="flex flex-row items-end gap-10">
+    <div className="flex flex-col items-center gap-3">
+      <Search size={16} />
+      <span className="font-mono text-[11px] text-muted-foreground">16</span>
+    </div>
+    <div className="flex flex-col items-center gap-3">
+      <Search size={24} />
+      <span className="font-mono text-[11px] text-muted-foreground">24</span>
+    </div>
+    <div className="flex flex-col items-center gap-3">
+      <Search size={40} />
+      <span className="font-mono text-[11px] text-muted-foreground">40</span>
+    </div>
+  </div>
+</Preview>
+
+Le tre misure d'uso sono **16** (dentro una riga di testo o un pulsante
+piccolo), **24** (il default, per i controlli normali) e **40** (per gli stati
+vuoti e le intestazioni). Fuori da queste il disegno perde l'allineamento alla
+griglia e i tratti non cadono più sul pixel.
+
+## Colore
+
+Il colore si eredita dal contesto: basta colorare chi le contiene, e l'icona
+segue. È il modo da preferire, perché un'icona dentro un pulsante deve cambiare
+colore insieme al pulsante — al passaggio del mouse, da disabilitata, in un
+tema scuro — e ereditandolo lo fa da sola.
+
+<Preview>
+  <div className="flex flex-row items-center gap-8">
+      <Modify size={24} />
+      <Modify size={24} color="#F20050" />
+  </div>
+</Preview>
+
+<Note>
+  `className` è la strada normale, così il colore resta una classe del tema.
+  Esiste anche una prop `color` per i casi in cui il valore arriva a runtime e
+  non è una classe.
+</Note>
+
+## Catalogo

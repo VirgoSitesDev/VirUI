@@ -1,0 +1,94 @@
+import { EditableTextDemo } from "@/components/docs/demos"
+
+export const meta = {
+  title: "Editable Text",
+  description:
+    "Testo che si modifica dove sta: nessun campo, nessuna modale — si fa click e si scrive.",
+}
+
+<Preview
+  code={`const [value, setValue] = useState("Titolo del progetto")
+
+<EditableText value={value} onChange={setValue} />`}
+>
+  <EditableTextDemo initial="Fai click e scrivi" />
+</Preview>
+
+## È controllato
+
+`value` e `onChange` sono obbligatori: il testo vive nello stato di chi lo usa,
+non dentro il componente. `onCommit`, opzionale, scatta invece solo alla fine
+della modifica — è l'aggancio giusto per salvare, così non si scrive a ogni
+tasto premuto.
+
+```tsx
+<EditableText
+  value={title}
+  onChange={setTitle}
+  onCommit={(value) => saveTitle(value)}
+/>
+```
+
+## Il tag renderizzato
+
+`as` decide l'elemento, così il testo modificabile resta l'intestazione che
+sarebbe stata comunque: cambia la semantica, non solo la dimensione.
+
+<Variants columns={2}>
+  <Variant label='as="h2"'>
+    <EditableTextDemo as="h2" initial="Titolo sezione" />
+  </Variant>
+  <Variant label='as="p" (default)'>
+    <EditableTextDemo initial="Testo normale" />
+  </Variant>
+</Variants>
+
+## Su più righe
+
+<Variants columns={2}>
+  <Variant label="una riga (default)">
+    <EditableTextDemo initial="Una riga sola" />
+  </Variant>
+  <Variant label="multiline">
+    <EditableTextDemo
+      multiline
+      initial="Un testo che può andare a capo e continuare su più righe"
+    />
+  </Variant>
+</Variants>
+
+## Quando è vuoto
+
+`placeholder` compare al posto del testo quando `value` è vuoto — è anche
+l'unico modo di dire che quell'area è modificabile, quando non c'è niente da
+leggere.
+
+<Preview
+  code={`<EditableText
+  value={value}
+  onChange={setValue}
+  placeholder="Aggiungi una descrizione"
+/>`}
+>
+  <EditableTextDemo initial="" placeholder="Aggiungi una descrizione" />
+</Preview>
+
+## Props
+
+| Prop                   | Tipo                                | Default      |
+| ---------------------- | ----------------------------------- | ------------ |
+| `value`                | `string`                            | —            |
+| `onChange`             | `(value: string) => void`           | —            |
+| `onCommit`             | `(value: string) => void`           | —            |
+| `as`                   | `h1` `h2` `h3` `h4` `p` `span`      | `"p"`        |
+| `placeholder`          | `string`                            | —            |
+| `placeholderClassName` | `string`                            | —            |
+| `overflow`             | `"ellipsis"` `"wrap"`               | —            |
+| `multiline`            | `boolean`                           | `false`      |
+| `editable`             | `boolean`                           | `true`       |
+| `ariaLabel`            | `string`                            | —            |
+| `title`                | `string`                            | —            |
+| `className`            | `string`                            | —            |
+
+`editable={false}` lo rende testo normale senza cambiare markup: utile quando i
+permessi decidono chi può modificare.

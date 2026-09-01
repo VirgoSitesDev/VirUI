@@ -1,0 +1,75 @@
+import { AccordionDemo } from "@/components/docs/demos"
+
+export const meta = {
+  title: "Accordion",
+  description:
+    "Una sezione che si apre e si chiude, con l'altezza animata dalla View Transition API.",
+}
+
+<Preview
+  code={`<Accordion name="Documenti" Icon={ChevronRight}>
+  <p>Relazione tecnica.pdf</p>
+  <p>Computo metrico.xlsx</p>
+</Accordion>`}
+>
+  <AccordionDemo />
+</Preview>
+
+## `Icon` è un componente, non un elemento
+
+Si passa `Icon={ChevronRight}`, non `Icon={<ChevronRight />}`: l'Accordion la
+istanzia da sé per poterle dare la misura giusta e la classe che la fa ruotare
+quando è aperto.
+
+## Aperto per forza
+
+`forceOpen` toglie l'interazione e lascia la sezione sempre aperta: serve dove
+la sezione è l'unica presente, o dove il contenuto non va nascosto.
+
+<Variants columns={2}>
+  <Variant label="normale">
+    <AccordionDemo />
+  </Variant>
+  <Variant label="forceOpen">
+    <AccordionDemo forceOpen />
+  </Variant>
+</Variants>
+
+## Controllato dall'esterno
+
+Passando `open` l'accordion diventa **completamente controllato**: riflette
+sempre quel valore invece del proprio stato interno, e avvisa dei cambiamenti
+con `onOpenChange`. Serve quando l'apertura dipende da qualcosa fuori — una
+sezione sola aperta per volta, un'apertura che arriva dall'URL.
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<Accordion
+  name="Documenti"
+  Icon={ChevronRight}
+  open={open}
+  onOpenChange={setOpen}
+>
+  …
+</Accordion>
+```
+
+<Note title="Il nome dev'essere unico in pagina">
+  L'animazione di altezza passa dalla View Transition API, che identifica gli
+  elementi per nome: due accordion con lo stesso `name` montati insieme fanno
+  abortire l'intera transizione. La sidebar ne monta più d'uno, ed è il motivo
+  per cui il nome è per istanza.
+</Note>
+
+## Props
+
+| Prop           | Tipo                             | Default |
+| -------------- | -------------------------------- | ------- |
+| `name`         | `string`                         | —       |
+| `children`     | `ReactNode`                      | —       |
+| `Icon`         | `ComponentType<{ size, className }>` | —   |
+| `forceOpen`    | `boolean`                        | `false` |
+| `open`         | `boolean`                        | —       |
+| `onOpenChange` | `(open: boolean) => void`        | —       |
+| `className`    | `string`                         | —       |

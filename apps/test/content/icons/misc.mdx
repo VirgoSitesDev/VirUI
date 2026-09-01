@@ -1,0 +1,38 @@
+export const meta = {
+  title: "misc",
+  description:
+    "Stati, ruoli e illustrazioni di ripiego: hanno varianti proprie invece di un colore libero.",
+}
+
+Quello che non è né interfaccia né marchio. Sono due famiglie, che stanno qui
+per la stessa ragione: nessuna delle due si comporta come un'icona `gui`.
+
+**Stati e ruoli** (`PersonalAccess`, `Team`, `Project`…) descrivono una
+condizione, non un'azione. Hanno una variante attiva e una inattiva invece di
+un colore libero: il colore lo decide lo stato, non il contesto, quindi
+ricolorarli dall'esterno vuol dire dire una cosa falsa.
+
+**Illustrazioni di ripiego** (`Profile`, `Company`, `Work`…) disegnano il
+proprio sfondo — il cerchio di un avatar, per esempio — e non sono trasparenti
+come un glifo. Vanno usate alla misura in cui sono disegnate: ingrandirle molto
+mostra che sono illustrazioni, non icone.
+
+<Note>
+  L'import e la prop `size` sono gli stessi delle [icone gui](/icons/gui). Ciò
+  che cambia è il colore: qui non si eredita, perché ogni icona porta il
+  proprio.
+</Note>
+
+```tsx
+import { Team, Profile } from "@virgositesdev/icons/icon"
+
+<Team size={24} />
+<Profile size={40} />
+```
+
+`misc` è anche il gruppo predefinito: un'icona nuova che nessuno ha ancora
+classificato compare qui. Se non è né uno stato né un'illustrazione, va
+classificata in `packages/icons/src/catalog.ts` e si sposta da sola nel gruppo
+giusto.
+
+## Catalogo

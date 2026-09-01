@@ -1,0 +1,57 @@
+import { Skeleton } from "@virgositesdev/ui/components/skeleton"
+
+export const meta = {
+  title: "Skeleton",
+  description:
+    "Il segnaposto che tiene lo spazio mentre il contenuto arriva: la forma è quella che avrà il contenuto vero.",
+}
+
+<Preview>
+  <Skeleton className="h-4 w-48" />
+</Preview>
+
+## Come si usa
+
+Lo Skeleton non ha una forma propria: la prende dalle classi che gli si passano.
+Il punto è proprio quello — deve occupare lo **stesso spazio** del contenuto che
+sta sostituendo, altrimenti al suo arrivo la pagina salta.
+
+<Variants columns={3}>
+  <Variant label="riga di testo">
+    <Skeleton className="h-4 w-40" />
+  </Variant>
+  <Variant label="avatar">
+    <Skeleton className="size-15 rounded-full" />
+  </Variant>
+  <Variant label="anteprima">
+    <Skeleton className="h-20 w-32 rounded-[12px]" />
+  </Variant>
+</Variants>
+
+## Un blocco di contenuto
+
+Più skeleton insieme ricostruiscono la struttura di ciò che si sta aspettando.
+
+<Preview>
+  <div className="flex w-72 flex-row items-center gap-3">
+    <Skeleton className="size-12 shrink-0 rounded-full" />
+    <div className="flex flex-1 flex-col gap-2">
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-3 w-2/3" />
+    </div>
+  </div>
+</Preview>
+
+<Note>
+  Le larghezze diverse fra le righe non sono un vezzo: un blocco di righe tutte
+  uguali si legge come una tabella vuota, mentre righe disuguali si leggono come
+  testo che deve ancora arrivare.
+</Note>
+
+## Props
+
+| Prop        | Tipo     | Default |
+| ----------- | -------- | ------- |
+| `className` | `string` | —       |
+
+Il resto delle prop di `<div>` passa dritto all'elemento.
