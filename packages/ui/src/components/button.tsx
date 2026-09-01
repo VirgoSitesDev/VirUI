@@ -69,7 +69,7 @@ const variants = {
     generic:              "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-white text-virgo-gray",
     "generic-black":      "font-ibm-plex-sans font-semibold justify-start rounded-[12px] px-[20px] py-[12px] gap-[8px] bg-virgo-gray text-virgo-gray-100 inset-ring-1 inset-ring-virgo-gray-720",
     icon:                 "font-ibm-plex-sans font-semibold justify-center px-[12px] py-[12px] gap-[8px] rounded-full p-[12px] w-fit h-fit aspect-square bg-virgo text-virgo-gray-100",
-    "icon-square":        "font-ibm-plex-sans font-semibold justify-center rounded-[12px] px-[10px] py-[12px] gap-[8px] w-fit h-fit aspect-square bg-virgo-gray text-virgo-gray-100 inset-ring-1 inset-ring-virgo-gray",
+    "icon-square":        "font-ibm-plex-sans font-semibold justify-center rounded-[12px] p-[12px] gap-[8px] h-fit aspect-square bg-virgo-gray text-virgo-gray-100 inset-ring-1 inset-ring-virgo-gray",
     ghost:                "font-ibm-plex-sans font-semibold justify-center bg-transparent text-virgo-gray border-none",
 } satisfies VariantTable;
 
@@ -338,7 +338,7 @@ export function Button({
     return (
         <button ref={buttonRef} className={cl(base, variantClass, "justify-between px-[14px]", className)} {...handlers} {...rest}>
             {startIcon && <span className="relative z-10 flex flex-row h-full w-fit items-center">{startIcon}</span>}
-            <span className={cl("relative z-10 flex flex-col w-full", side.items)}> // * questo? py-[7px] ps-[4px] pe-0
+            <span className={cl("relative z-10 flex flex-col w-full", side.items)}>
                 <span className={cl(childText, side.text)}>{label}</span>
                 {description && <span className={cl(descText, side.text)}>{description}</span>}
             </span>
