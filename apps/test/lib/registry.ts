@@ -37,7 +37,6 @@ export type IconEntry = {
 
 export type Registry = {
   icons: IconEntry[]
-  blocks: string[]
   components: string[]
 }
 
@@ -107,13 +106,12 @@ export const getRegistry = cache(async (): Promise<Registry> => {
   const root = await workspaceRoot()
   const uiSrc = path.join(root, "packages", "ui", "src")
 
-  const [icons, blocks, components] = await Promise.all([
+  const [icons, components] = await Promise.all([
     exportedIcons(path.join(root, "packages", "icons", "src")),
-    filesIn(path.join(uiSrc, "blocks"), ".tsx"),
     filesIn(path.join(uiSrc, "components"), ".tsx"),
   ])
 
-  return { icons, blocks, components }
+  return { icons, components }
 })
 
 /** Gli slug che hanno un .mdx in `content/<area>`. */
@@ -125,11 +123,8 @@ export const documentedSlugs = cache(
 export const getNavigation = cache(async (): Promise<NavItem[]> => {
   // Le icone non si leggono più qui: la sidebar ne elenca i tre GRUPPI, che
   // sono fissi, e a riempirli ci pensa la pagina di ciascuno.
-  const { blocks, components } = await getRegistry()
-  const [blockDocs, componentDocs] = await Promise.all([
-    documentedSlugs("ui/blocks"),
-    documentedSlugs("ui/components"),
-  ])
+  const { components } = await getRegistry()
+  const componentDocs = await documentedSlugs("ui/components")
 
   return [
     { title: "Installation", href: "/installation", documented: true },
@@ -168,14 +163,6 @@ export const getNavigation = cache(async (): Promise<NavItem[]> => {
     {
       title: "ui",
       items: [
-        {
-          title: "blocks",
-          items: blocks.map((slug) => ({
-            title: titleize(slug),
-            href: `/ui/blocks/${slug}`,
-            documented: blockDocs.has(slug),
-          })),
-        },
         {
           title: "components",
           items: components.map((slug) => ({
