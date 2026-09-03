@@ -88,5 +88,11 @@ jobs:
             exit 1
           fi
 
+          # `pnpm publish` (a differenza di `npm publish`) riscrive le
+          # dipendenze con protocollo "workspace:" nella version reale del
+          # package prima di includere il package.json nel tarball: senza
+          # questo, "@virgositesdev/icons": "workspace:^" resterebbe letterale
+          # nel pacchetto pubblicato e ne romperebbe l'installazione fuori dal
+          # monorepo.
           echo "Pubblico $PKG_NAME@$version su $REGISTRY"
-          npm publish --registry="$REGISTRY" ./"$PKG_DIR"
+          pnpm publish --registry="$REGISTRY" --no-git-checks ./"$PKG_DIR"

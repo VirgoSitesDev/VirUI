@@ -44,6 +44,25 @@ jobs:
       - name: Installa la CLI di Vercel
         run: npm install --global vercel@latest
 
+      # `vercel pull` riporta ogni fallimento come "Could not retrieve Project
+      # Settings", che non distingue fra token senza accesso al team e id
+      # sbagliato: qui si interroga l'API per dirlo esplicitamente.
+      - name: Verifica l'accesso al progetto
+        run: |
+          status=$(curl -sS -o /tmp/vercel-project.json -w '%{http_code}' \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")
+          case "$status" in
+            200) echo "Progetto raggiungibile: $(python3 -c 'import json;print(json.load(open("/tmp/vercel-project.json"))["name"])')" ;;
+            401|403)
+              echo "::error::Il token non ha accesso a $VERCEL_ORG_ID. Rigenera VERCEL_TOKEN scegliendo come Scope il team, non il Personal Account."
+              cat /tmp/vercel-project.json; exit 1 ;;
+            404)
+              echo "::error::VERCEL_PROJECT_ID ($VERCEL_PROJECT_ID) non esiste in $VERCEL_ORG_ID. Ricontrolla i due id in .vercel/project.json dopo un 'vercel link'."
+              cat /tmp/vercel-project.json; exit 1 ;;
+            *) echo "::error::Risposta inattesa dall'API Vercel (HTTP $status)."; cat /tmp/vercel-project.json; exit 1 ;;
+          esac
+
       - name: Scarica le impostazioni del progetto
         run: vercel pull --yes --environment=production
 
