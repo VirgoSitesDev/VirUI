@@ -47,12 +47,18 @@ export interface HoverGroupProps {
     children: React.ReactNode
     id?: string
     className?: string
+    /** Stato del gruppo tenuto da fuori: se presente comanda lui, l'hover interno smette di decidere. */
+    active?: boolean
+    /** Setter di quello stato: riceve le accensioni e gli spegnimenti dell'hover interno. */
+    setActive?: (active: boolean) => void
 }
 
 /**
  * @param children React.ReactNode - `HoverTrigger` e `HoverContent` del gruppo, in qualsiasi ordine e a qualsiasi profondità
  * @param id string? - identificativo del gruppo, finisce sul `id` del div e sui `data-hover-group`; se omesso ne viene generato uno stabile
  * @param className string? - classNames for the external div, default `relative w-fit h-fit`
+ * @param active boolean? - stato controllato dall'esterno; se omesso il gruppo usa il proprio stato interno
+ * @param setActive `(active: boolean) => void`? - setter dello stato esterno, chiamato quando l'hover interno si accende o si spegne
  * @returns `React.ReactNode`
  *
  * @example
@@ -67,8 +73,14 @@ export interface HoverGroupProps {
  *      </HoverTrigger>
  *
  *  </HoverGroup>
+ *
+ * @example
+ *  // Stato tenuto fuori: si legge (e si forza) il gruppo da qualsiasi altro punto della pagina.
+ *  const [open, setOpen] = useState(false)
+ *
+ *  <HoverGroup active={open} setActive={setOpen}>...</HoverGroup>
  */
-export function HoverGroup({ children, id, className }: HoverGroupProps) {
+export function HoverGroup({ children, id, className, active, setActive }: HoverGroupProps) {
     const generatedId = useId();
     const groupId = id ?? generatedId;
 
@@ -83,9 +95,25 @@ export function HoverGroup({ children, id, className }: HoverGroupProps) {
     const open = useCallback(() => setActiveCount((count) => count + 1), []);
     const close = useCallback(() => setActiveCount((count) => Math.max(0, count - 1)), []);
 
+    /** L'hover interno continua a contare anche da controllati: è lui a muovere il setter esterno. */
+    const hoverActive = activeCount > 0;
+    const isActive = active ?? hoverActive;
+
+    /**
+     * Il setter esterno va chiamato solo quando l'hover CAMBIA davvero: al primo
+     * render sarebbe uno spegnimento gratuito, che riporterebbe a `false` uno
+     * stato che il genitore aveva magari già acceso di suo.
+     */
+    const lastNotified = useRef(hoverActive);
+    useEffect(() => {
+        if (!setActive || lastNotified.current === hoverActive) return;
+        lastNotified.current = hoverActive;
+        setActive(hoverActive);
+    }, [hoverActive, setActive]);
+
     const value = useMemo<HoverGroupContextValue>(
-        () => ({ id: groupId, active: activeCount > 0, open, close }),
-        [groupId, activeCount, open, close]
+        () => ({ id: groupId, active: isActive, open, close }),
+        [groupId, isActive, open, close]
     );
 
     return (
@@ -93,7 +121,7 @@ export function HoverGroup({ children, id, className }: HoverGroupProps) {
             <div
                 id={groupId}
                 data-hover-group={groupId}
-                data-hover-active={activeCount > 0 ? "true" : "false"}
+                data-hover-active={isActive ? "true" : "false"}
                 className={cl("relative w-fit h-fit", className)}
             >
                 {children}
