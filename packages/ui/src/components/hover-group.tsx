@@ -43,10 +43,8 @@ const HoverGroupContext = createContext<HoverGroupContextValue | null>(null);
  */
 const HoverContentContext = createContext<((delta: number) => void) | null>(null);
 
-export interface HoverGroupProps {
+export interface HoverGroupProps extends Omit<React.ComponentProps<"div">, "children"> {
     children: React.ReactNode
-    id?: string
-    className?: string
     /** Stato del gruppo tenuto da fuori: se presente comanda lui, l'hover interno smette di decidere. */
     active?: boolean
     /** Setter di quello stato: riceve le accensioni e gli spegnimenti dell'hover interno. */
@@ -57,6 +55,7 @@ export interface HoverGroupProps {
  * @param children React.ReactNode - `HoverTrigger` e `HoverContent` del gruppo, in qualsiasi ordine e a qualsiasi profondità
  * @param id string? - identificativo del gruppo, finisce sul `id` del div e sui `data-hover-group`; se omesso ne viene generato uno stabile
  * @param className string? - classNames for the external div, default `relative w-fit h-fit`
+ * @param props - il resto delle prop di un `div` (`style`, `onClick`, `aria-*`, ...) finisce sul div esterno
  * @param active boolean? - stato controllato dall'esterno; se omesso il gruppo usa il proprio stato interno
  * @param setActive `(active: boolean) => void`? - setter dello stato esterno, chiamato quando l'hover interno si accende o si spegne
  * @returns `React.ReactNode`
@@ -80,7 +79,7 @@ export interface HoverGroupProps {
  *
  *  <HoverGroup active={open} setActive={setOpen}>...</HoverGroup>
  */
-export function HoverGroup({ children, id, className, active, setActive }: HoverGroupProps) {
+export function HoverGroup({ children, id, className, active, setActive, ...props }: HoverGroupProps) {
     const generatedId = useId();
     const groupId = id ?? generatedId;
 
@@ -119,6 +118,7 @@ export function HoverGroup({ children, id, className, active, setActive }: Hover
     return (
         <HoverGroupContext.Provider value={value}>
             <div
+                {...props}
                 id={groupId}
                 data-hover-group={groupId}
                 data-hover-active={isActive ? "true" : "false"}
@@ -130,7 +130,7 @@ export function HoverGroup({ children, id, className, active, setActive }: Hover
     );
 }
 
-export interface HoverTriggerProps {
+export interface HoverTriggerProps extends Omit<React.ComponentProps<"div">, "children"> {
     children: React.ReactNode
     className?: string
     disabled?: boolean
@@ -140,6 +140,7 @@ export interface HoverTriggerProps {
  * @param children React.ReactNode - the element to hover
  * @param className string? - classNames for the wrapper div, default `w-fit h-fit`
  * @param disabled boolean? - when `true` the trigger stops reacting (and releases the group if it was holding it)
+ * @param props other props compatible with any generic <div>
  * @returns `React.ReactNode`
  *
  * @example
@@ -147,7 +148,7 @@ export interface HoverTriggerProps {
  *      <button>Hover qui per mostrare l&apos;elemento</button>
  *  </HoverTrigger>
  */
-export function HoverTrigger({ children, className, disabled = false }: HoverTriggerProps) {
+export function HoverTrigger({ children, className, disabled = false, ...props }: HoverTriggerProps) {
     const group = useContext(HoverGroupContext);
     if (!group) throw new Error("<HoverTrigger> has to be inside an <HoverGroup>");
 
@@ -200,6 +201,7 @@ export function HoverTrigger({ children, className, disabled = false }: HoverTri
             onFocus={activate}
             onBlur={deactivate}
             className={cl("w-fit h-fit", className)}
+            {...props}
         >
             {children}
         </div>
@@ -221,7 +223,7 @@ export function HoverTrigger({ children, className, disabled = false }: HoverTri
  */
 export type HoverAction = "make-visible" | "make-invisible" | "mount" | "unmount";
 
-export interface HoverContentProps {
+export interface HoverContentProps extends Omit<React.ComponentProps<"div">, "children"> {
     children: React.ReactNode
     action?: HoverAction
     className?: string
@@ -233,6 +235,7 @@ export interface HoverContentProps {
  * @param action `"make-visible" | "make-invisible" | "mount" | "unmount"`? - how the content reacts, default `"make-visible"`
  * @param className string? - classNames for the content div, default `w-fit h-fit transition-opacity duration-150`
  * @param activeClassName string? - classNames applied only while the group is active, on top of `className`
+ * @param props any other props compatible with any generic <div>
  * @returns `React.ReactNode`
  *
  * @example
@@ -249,7 +252,7 @@ export interface HoverContentProps {
  *      </HoverContent>
  *  </HoverTrigger>
  */
-export function HoverContent({ children, action = "make-visible", className, activeClassName }: HoverContentProps) {
+export function HoverContent({ children, action = "make-visible", className, activeClassName, ...props }: HoverContentProps) {
     const group = useContext(HoverGroupContext);
     if (!group) throw new Error("<HoverContent> has to be used within an <HoverGroup>");
 
@@ -292,6 +295,7 @@ export function HoverContent({ children, action = "make-visible", className, act
                     className,
                     active && activeClassName
                 )}
+                {...props}
             >
                 {children}
             </div>
