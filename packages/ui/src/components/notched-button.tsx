@@ -12,7 +12,7 @@
 "use client";
 
 import { useLayoutEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { External } from "../../../icons/src/icon";
+import { External } from "@virgositesdev/icons/icon";
 /**
  * @review - 2026-07-30
  * `NotchSide` e `NotchSizes` sono nel file unico dei tipi (lib/types.ts);

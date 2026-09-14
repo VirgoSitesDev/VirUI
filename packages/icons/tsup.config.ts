@@ -1,11 +1,13 @@
-import { defineConfig } from "tsup";
+import { defineConfig } from 'tsup'
+import { glob } from 'glob'
 
-export default defineConfig((options) => ({
-  // Anche i `.ts`: `catalog.ts` non disegna icone ma le classifica, ed è
-  // importato dai consumatori come gli altri moduli del pacchetto.
-  entryPoints: ["src/*.tsx", "src/*.ts"],
-  format: ["cjs", "esm"],
+export default defineConfig({
+  entry: glob.sync('src/**/*.{ts,tsx}', { ignore: ['**/*.test.*', '**/*.stories.*'] }),
+  format: ['esm'],
   dts: true,
-  external: ["react"],
-  ...options,
-}));
+  splitting: false,
+  sourcemap: true,
+  clean: true,
+  external: ['react', 'react-dom', 'next'],
+  outDir: 'dist',
+})

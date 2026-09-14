@@ -1,7 +1,8 @@
 {
   "name": "@virgositesdev/ui",
-  "version": "26.2.7",
-  "license": "UNLICENSED",
+  "version": "26.2.8",
+  "license": "PROPRIETARY",
+  "sideEffects": false,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/VirgoSitesDev/cui.git",
@@ -12,21 +13,40 @@
     "registry": "https://npm.pkg.github.com"
   },
   "files": [
-    "src",
+    "dist",
     "components.json",
     "README.md"
   ],
   "exports": {
-    "./components/kibo-ui/*": "./src/components/kibo-ui/*/index.tsx",
-    "./components/*": "./src/components/*.tsx",
-    "./blocks/*": "./src/blocks/*.tsx",
-    "./stylesheets/*": "./src/stylesheets/*",
-    "./lib/*": "./src/lib/*.ts"
+    "./components/kibo-ui/*": {
+      "types": "./dist/components/kibo-ui/*/index.d.ts",
+      "import": "./dist/components/kibo-ui/*/index.mjs",
+      "require": "./dist/components/kibo-ui/*/index.js"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.mjs",
+      "require": "./dist/components/*.js"
+    },
+    "./blocks/*": {
+      "types": "./dist/blocks/*.d.ts",
+      "import": "./dist/blocks/*.mjs",
+      "require": "./dist/blocks/*.js"
+    },
+    "./stylesheets/*": "./dist/stylesheets/*",
+    "./lib/*": {
+      "types": "./dist/lib/*.d.ts",
+      "import": "./dist/lib/*.mjs",
+      "require": "./dist/lib/*.js"
+    }
   },
   "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
     "lint": "eslint . --max-warnings 0",
     "generate:component": "turbo gen react-component",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "clean": "rm -rf .turbo node_modules dist"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -36,13 +56,19 @@
     "eslint": "^9.39.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "glob": "^13.0.6",
     "next": "16.2.7",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "tailwindcss": "^4.3.0",
+    "tsup": "^8.0.2",
     "typescript": "5.9.2",
     "typescript-eslint": "^8.68.0"
   },
   "peerDependencies": {
-    "next": ">=14"
+    "next": ">=14",
+    "react": ">=18",
+    "react-dom": ">=18"
   },
   "dependencies": {
     "@ai-sdk/react": "^3.0.208",
@@ -60,8 +86,6 @@
     "pdfjs-dist": "^6.1.200",
     "pptx-preview": "1.0.7",
     "radix-ui": "^1.6.7",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
     "react-markdown": "^10.1.0",
     "react-pdf": "^10.4.1",
     "rehype-highlight": "^7.0.2",
