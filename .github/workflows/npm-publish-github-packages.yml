@@ -63,7 +63,11 @@ jobs:
 
       - name: Build
         if: matrix.build != ''
-        run: pnpm --filter ${{ matrix.name }} run ${{ matrix.build }}
+        # turbo (non `pnpm --filter`) perché il suffisso `...` compila PRIMA le
+        # dipendenze del workspace: @virgositesdev/ui importa i tipi da
+        # @virgositesdev/icons, e senza il suo dist/ la build dts fallisce con
+        # TS2307. In locale il dist/ di icons c'è già, quindi si vede solo in CI.
+        run: pnpm turbo run ${{ matrix.build }} --filter=${{ matrix.name }}...
 
       - name: Publish
         env:
