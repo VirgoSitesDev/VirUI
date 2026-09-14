@@ -33,9 +33,9 @@ jobs:
         include:
           - name: "@virgositesdev/ui"
             dir: packages/ui
-            # Nessun build: gli exports puntano ai sorgenti .tsx, che vengono
-            # bundlati dall'app consumer (Next/Turbopack).
-            build: ""
+            # Build obbligatorio: gli exports puntano a ./dist/*, quindi senza
+            # tsup il tarball verrebbe pubblicato senza componenti.
+            build: "build"
           - name: "@virgositesdev/icons"
             dir: packages/icons
             build: "build"
