@@ -9,7 +9,7 @@
  * @author @Riky04-theSwagOne
  */
 
-import { cn } from "../lib/utils";
+import { cn } from "../lib/utils"
 
 /**
  * @review - 2026-08-04
@@ -29,8 +29,8 @@ import { cn } from "../lib/utils";
  * dove ha senso annunciarlo una volta sola invece che una per blocco.
  */
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** Classi di dimensione/forma: è il chiamante a conoscere l'ingombro finale. */
-    className?: string;
+  /** Classi di dimensione/forma: è il chiamante a conoscere l'ingombro finale. */
+  className?: string
 }
 
 /**
@@ -39,14 +39,11 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
  * @returns `React.ReactNode`
  */
 export function Skeleton({ className, ...other }: SkeletonProps) {
-    return (
-        <div
-            aria-hidden="true"
-            className={cn(
-                "animate-pulse select-none rounded-[10px] bg-virgo-gray/[10%]",
-                className,
-            )}
-            {...other}
-        />
-    );
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("animate-pulse select-none rounded-[10px] bg-virgo-gray/[10%]", className)}
+      {...other}
+    />
+  )
 }

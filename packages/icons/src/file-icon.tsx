@@ -5,7 +5,7 @@
  * Unauthorized copying, distribution, modification, or use of this
  * file, via any medium, is strictly prohibited without the express
  * written permission of VIRGO Srl.
- * 
+ *
  * @author @Riky04-theSwagOne
  */
 
@@ -23,9 +23,20 @@
  * per i formati nativi Google, che un tipo locale non ce l'hanno.
  */
 
-import { fileKindOf } from "../../ui/src/lib/file-kind";
-import { FileProviderEnum, type FileKind } from "../../ui/src/lib/types";
-import { Dropbox, Excel, GoogleDocs, GoogleDrive, GoogleForms, GoogleSheets, GoogleSlides, Onedrive, Pdf, Word } from "./icon";
+import { fileKindOf } from "../../ui/src/lib/file-kind"
+import { FileProviderEnum, type FileKind } from "../../ui/src/lib/types"
+import {
+  Dropbox,
+  Excel,
+  GoogleDocs,
+  GoogleDrive,
+  GoogleForms,
+  GoogleSheets,
+  GoogleSlides,
+  Onedrive,
+  Pdf,
+  Word,
+} from "./icon"
 
 /** Firma comune di tutte le icone di icon.tsx usate qui. */
 export type FileIconComponent = React.ComponentType<{ size?: number }>
@@ -44,16 +55,24 @@ export type FileIconComponent = React.ComponentType<{ size?: number }>
  * @returns `FileProviderEnum`
  */
 export function providerIcon(provider: string | undefined | null): FileProviderEnum {
-    switch (provider) {
-        case "googleDrive": return FileProviderEnum.googleDrive;
-        case "googleDocs": return FileProviderEnum.googleDocs;
-        case "googleSheets": return FileProviderEnum.googleSheets;
-        case "googleSlides": return FileProviderEnum.googleSlides;
-        case "googleForms": return FileProviderEnum.googleForms;
-        case "onedrive": return FileProviderEnum.oneDrive;
-        case "dropbox": return FileProviderEnum.dropbox;
-        default: return FileProviderEnum.pdf;
-    }
+  switch (provider) {
+    case "googleDrive":
+      return FileProviderEnum.googleDrive
+    case "googleDocs":
+      return FileProviderEnum.googleDocs
+    case "googleSheets":
+      return FileProviderEnum.googleSheets
+    case "googleSlides":
+      return FileProviderEnum.googleSlides
+    case "googleForms":
+      return FileProviderEnum.googleForms
+    case "onedrive":
+      return FileProviderEnum.oneDrive
+    case "dropbox":
+      return FileProviderEnum.dropbox
+    default:
+      return FileProviderEnum.pdf
+  }
 }
 
 /**
@@ -65,22 +84,31 @@ export function providerIcon(provider: string | undefined | null): FileProviderE
  * l'icona PDF sarà pronta basta sostituirla nel ramo `pdf`.
  */
 function iconForProvider(provider: FileProviderEnum | undefined): FileIconComponent {
-    switch (provider) {
-        case FileProviderEnum.googleDrive: return GoogleDrive;
-        case FileProviderEnum.googleDocs: return GoogleDocs;
-        case FileProviderEnum.googleSheets: return GoogleSheets;
-        case FileProviderEnum.googleSlides: return GoogleSlides;
-        case FileProviderEnum.googleForms: return GoogleForms;
-        case FileProviderEnum.dropbox: return Dropbox;
-        case FileProviderEnum.oneDrive: return Onedrive;
-        /**
-         * @review - 2026-08-04
-         * Il ramo `pdf` non è più solo "il PDF di un preventivo": è quello di
-         * OGNI file senza provider esterno, cioè tutto il bucket `wezy`.
-         */
-        case FileProviderEnum.pdf: return Pdf;
-        default: return Onedrive;
-    }
+  switch (provider) {
+    case FileProviderEnum.googleDrive:
+      return GoogleDrive
+    case FileProviderEnum.googleDocs:
+      return GoogleDocs
+    case FileProviderEnum.googleSheets:
+      return GoogleSheets
+    case FileProviderEnum.googleSlides:
+      return GoogleSlides
+    case FileProviderEnum.googleForms:
+      return GoogleForms
+    case FileProviderEnum.dropbox:
+      return Dropbox
+    case FileProviderEnum.oneDrive:
+      return Onedrive
+    /**
+     * @review - 2026-08-04
+     * Il ramo `pdf` non è più solo "il PDF di un preventivo": è quello di
+     * OGNI file senza provider esterno, cioè tutto il bucket `wezy`.
+     */
+    case FileProviderEnum.pdf:
+      return Pdf
+    default:
+      return Onedrive
+  }
 }
 
 /**
@@ -98,11 +126,14 @@ function iconForProvider(provider: FileProviderEnum | undefined): FileIconCompon
  * più una generica "file" per il ramo sconosciuto.
  */
 function iconForKind(kind: FileKind | undefined): FileIconComponent | undefined {
-    switch (kind) {
-        case "docx": return Word;
-        case "sheet": return Excel;
-        default: return undefined;
-    }
+  switch (kind) {
+    case "docx":
+      return Word
+    case "sheet":
+      return Excel
+    default:
+      return undefined
+  }
 }
 
 /**
@@ -114,8 +145,12 @@ function iconForKind(kind: FileKind | undefined): FileIconComponent | undefined 
  * @param file `{ provider?: string | null; title?: string; mimeType?: string | null }`
  * @returns `FileIconComponent`
  */
-export function fileIcon(file: { provider?: string | null; title?: string; mimeType?: string | null }): FileIconComponent {
-    return iconForKind(fileKindOf(file)) ?? iconForProvider(providerIcon(file.provider));
+export function fileIcon(file: {
+  provider?: string | null
+  title?: string
+  mimeType?: string | null
+}): FileIconComponent {
+  return iconForKind(fileKindOf(file)) ?? iconForProvider(providerIcon(file.provider))
 }
 
 /**
@@ -126,6 +161,9 @@ export function fileIcon(file: { provider?: string | null; title?: string; mimeT
  * @param meta `{ title?: string; mimeType?: string | null }`
  * @returns `FileIconComponent`
  */
-export function fileIconByProvider(provider: FileProviderEnum, meta: { title?: string; mimeType?: string | null }): FileIconComponent {
-    return iconForKind(fileKindOf(meta)) ?? iconForProvider(provider);
+export function fileIconByProvider(
+  provider: FileProviderEnum,
+  meta: { title?: string; mimeType?: string | null },
+): FileIconComponent {
+  return iconForKind(fileKindOf(meta)) ?? iconForProvider(provider)
 }

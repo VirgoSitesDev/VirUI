@@ -8,16 +8,16 @@ export const meta = {
 
 <Preview
   code={`<DnDOverlayProvider >
-  <Draggable id="documento" type="demo">
-    <div>Trascinami</div>
-  </Draggable>
+    <Draggable id="documento" type="demo">
+      <div>Trascinami</div>
+    </Draggable>
 
-  <Droppable id="cartella" accept="demo" onDrop={(id) => move(id)}>
-    Rilascia qui
-  </Droppable>
+    <Droppable id="cartella" accept="demo" onDrop={(id) => move(id)}>
+      Rilascia qui
+    </Droppable>
 
-  <DnDOverlay />
-</DnDOverlayProvider>`}
+    <DnDOverlay />
+  </DnDOverlayProvider>`}
 >
   <DnDDemo />
 </Preview>

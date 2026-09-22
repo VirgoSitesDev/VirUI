@@ -1,0 +1,12 @@
+# @review - 2026-09-22
+# Percorsi che Prettier non deve toccare: artefatti di build, output generati
+# e file gestiti da altri strumenti. Senza questo elenco `pnpm format`
+# (prettier --write "**/*.{ts,tsx,md}") entrerebbe anche in .next e .turbo,
+# riscrivendo file rigenerati a ogni build. Allineato a Wezy.
+node_modules
+.next
+.turbo
+dist
+build
+coverage
+pnpm-lock.yaml

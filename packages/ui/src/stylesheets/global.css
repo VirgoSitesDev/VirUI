@@ -8,16 +8,17 @@
  * 
  * Author @Riky04-theSwagOne
  */
- 
+
 @import url("https://use.typekit.net/ygg0ubw.css");
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
 @import "highlight.js/styles/github.css";
 @import "tailwindcss";
 /**
- * @review - 2026-08-07
- * Animazioni dell'app (View Transition API): stanno in un file a parte perché
- * sono un sistema chiuso — durata, easing e categorie si leggono tutte insieme
- * — e perché qui dentro si perderebbero fra palette e tipografia.
+ * @review - 2026-09-22
+ * Carattere delle animazioni dell'app (motore CSS-only `Motion`, vedi
+ * components/motion.tsx e lib/transition.ts): stanno in un file a parte perché
+ * sono un sistema chiuso — durata, easing e classi `motion-*` si leggono
+ * insieme — e perché qui dentro si perderebbero fra palette e tipografia.
  */
 @import "./transitions.css";
 
@@ -168,8 +169,12 @@
 }
 
 @keyframes wezy-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: 0% 0; }
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
 }
 
 /**
@@ -186,8 +191,13 @@
 }
 
 @keyframes wezy-ellipsis {
-  0%, 100% { opacity: 0.15; }
-  40% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 1;
+  }
 }
 
 /**
@@ -216,8 +226,14 @@
 }
 
 @keyframes wezy-marquee {
-  0%, 20% { transform: translateX(0); }
-  80%, 100% { transform: translateX(var(--marquee-shift, 0px)); }
+  0%,
+  20% {
+    transform: translateX(0);
+  }
+  80%,
+  100% {
+    transform: translateX(var(--marquee-shift, 0px));
+  }
 }
 
 /**
@@ -253,9 +269,14 @@
  * `--notification-duration` è la vita COMPLETA della notifica, entrata e uscita
  * comprese: la barra parte quando l'entrata è finita (`animation-delay`) e deve
  * finire quando l'uscita comincia, quindi le va tolto due volte il tempo di uno
- * scorrimento. Il conto lo fa il CSS leggendo `--vt-duration`, invece di
+ * scorrimento. Il conto lo fa il CSS leggendo `--motion-duration`, invece di
  * arrivare già fatto da JS: così cambiare il carattere delle animazioni resta
  * una modifica in un punto solo (transitions.css) e le notifiche si adeguano.
+ *
+ * @review - 2026-09-22
+ * Rinominata la variabile letta da `--vt-duration` a `--motion-duration`,
+ * insieme all'import del nuovo transitions.css (motore CSS-only `Motion`, ex
+ * View Transition API): è la stessa durata di entrata/uscita della notifica.
  *
  * `max(0ms, …)` per le durate più corte di due scorrimenti: una durata negativa
  * è un valore non valido e farebbe cadere l'intera dichiarazione — cioè barra
@@ -275,15 +296,22 @@
   transform-origin: left;
   will-change: transform;
   animation-name: wezy-notification-progress;
-  animation-duration: max(0ms, var(--notification-duration, 3000ms) - 2 * var(--vt-duration, 600ms));
-  animation-delay: var(--vt-duration, 600ms);
+  animation-duration: max(
+    0ms,
+    var(--notification-duration, 3000ms) - 2 * var(--motion-duration, 600ms)
+  );
+  animation-delay: var(--motion-duration, 600ms);
   animation-timing-function: linear;
   animation-fill-mode: both;
 }
 
 @keyframes wezy-notification-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -324,33 +352,33 @@
   --font-ibm-plex-sans: "ibm-plex-sans", "IBM Plex Sans", sans-serif;
   --font-inter: "Inter", sans-serif;
   --color-virgo: var(--color-virgo-500);
-  --color-virgo-200: #F4DFEC;
-  --color-virgo-240: #E7CFD7;
-  --color-virgo-300: #F39AB8;
-  --color-virgo-500: #F20050;
-  --color-virgo-540: #EA014E;
-  --color-virgo-580: #E0014B;
-  --color-virgo-620: #D70248;
-  --color-virgo-660: #D20247;
-  --color-virgo-740: #C50243;
+  --color-virgo-200: #f4dfec;
+  --color-virgo-240: #e7cfd7;
+  --color-virgo-300: #f39ab8;
+  --color-virgo-500: #f20050;
+  --color-virgo-540: #ea014e;
+  --color-virgo-580: #e0014b;
+  --color-virgo-620: #d70248;
+  --color-virgo-660: #d20247;
+  --color-virgo-740: #c50243;
 
   --color-virgo-gray: var(--color-virgo-gray-700);
-  --color-virgo-gray-100: #FDFDFD;
-  --color-virgo-gray-120: #FAFAFA;
-  --color-virgo-gray-125: #FBFBFB; 
-  --color-virgo-gray-140: #F7F7F7;
-  --color-virgo-gray-160: #F5F5F5;
-  --color-virgo-gray-200: #EDE9E8;
-  --color-virgo-gray-240: #D8D2D0;
-  --color-virgo-gray-280: #D3D3D3;
-  --color-virgo-gray-300: #D1D3D5;
+  --color-virgo-gray-100: #fdfdfd;
+  --color-virgo-gray-120: #fafafa;
+  --color-virgo-gray-125: #fbfbfb;
+  --color-virgo-gray-140: #f7f7f7;
+  --color-virgo-gray-160: #f5f5f5;
+  --color-virgo-gray-200: #ede9e8;
+  --color-virgo-gray-240: #d8d2d0;
+  --color-virgo-gray-280: #d3d3d3;
+  --color-virgo-gray-300: #d1d3d5;
   --color-virgo-gray-620: #878787;
   --color-virgo-gray-660: #858585;
   --color-virgo-gray-680: #5e5e5e;
-  --color-virgo-gray-700: #3C3C3C;
+  --color-virgo-gray-700: #3c3c3c;
   --color-virgo-gray-720: #373737;
   --color-virgo-gray-740: #323232;
-  --color-virgo-gray-760: #2F2F2F;
+  --color-virgo-gray-760: #2f2f2f;
   --color-virgo-gray-900: #111111;
 
   --color-destructive: var(--color-destructive-500);
@@ -359,10 +387,10 @@
   --color-destructive-200: oklch(0.863 0.074 18.71);
   --color-destructive-300: oklch(0.791 0.121 19.52);
   --color-destructive-400: oklch(0.719 0.175 21.69);
-  --color-destructive-500: #FF383C;
-  --color-destructive-520: #EB383C;
-  --color-destructive-540: #D33236;
-  --color-destructive-560: #C62F33;
+  --color-destructive-500: #ff383c;
+  --color-destructive-520: #eb383c;
+  --color-destructive-540: #d33236;
+  --color-destructive-560: #c62f33;
   --color-destructive-600: oklch(0.553 0.226 28.17);
   --color-destructive-700: oklch(0.454 0.186 28.22);
   --color-destructive-800: oklch(0.353 0.145 28.31);
@@ -370,7 +398,6 @@
   --color-destructive-950: oklch(0.197 0.08 27.47);
 
   --transition-duration-default: 300ms;
-
 }
 
 /**
@@ -401,10 +428,10 @@
   --background: var(--color-virgo-gray-100);
   --foreground: var(--color-virgo-gray-700);
 
-  --card: #FFFFFF;
+  --card: #ffffff;
   --card-foreground: var(--color-virgo-gray-700);
 
-  --popover: #FFFFFF;
+  --popover: #ffffff;
   --popover-foreground: var(--color-virgo-gray-700);
 
   --primary: var(--color-virgo-500);

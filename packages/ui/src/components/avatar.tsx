@@ -23,6 +23,7 @@ export interface AvatarProps {
     className?: string
     canEdit?: boolean
     fallBack?: React.ReactElement
+    notRounded?: boolean
     /**
      * @review - 2026-08-10
      * Riceve l'immagine scelta dall'utente, GIÀ ritagliata a quadrato centrato.
@@ -51,10 +52,11 @@ export interface AvatarProps {
  * @param className string?
  * @param canEdit boolean? - mostra il controllo per cambiare foto, default `false`
  * @param fallBack React.ReactElement? - icona clonata con `size` quando `imageUrl` è assente
+ * @param notRounded boolean? - disabilita `rounded-full` sul cerchio, default `false`
  * @param onPicChange `(file: File) => void`? - chiamata con l'immagine già ritagliata scelta dall'utente, vedi `AvatarProps.onPicChange` sopra
  * @returns `React.ReactNode`
  */
-export function Avatar({imageUrl, name, size = 60, className, canEdit = false, fallBack, onPicChange, ...other}: AvatarProps & React.HTMLAttributes<HTMLDivElement>) {
+export function Avatar({imageUrl, name, size = 60, className, canEdit = false, fallBack, notRounded = false, onPicChange, ...other}: AvatarProps & React.HTMLAttributes<HTMLDivElement>) {
     const sizedFallBack = isValidElement<{ size?: number }>(fallBack)
         ? cloneElement(fallBack, { size: fallBack.props.size ?? size })
         : fallBack
@@ -91,7 +93,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
      */
     return(
         <div className="relative shrink-0">
-            <div style={{width: size, height: size, minWidth: size}} className={`rounded-full overflow-hidden ${className ?? ""}`} {...other}>
+            <div style={{width: size, height: size, minWidth: size}} className={`${notRounded ? "" : "rounded-full"} overflow-hidden ${className ?? ""}`} {...other}>
                 {imageUrl ?
                     <img className="w-full h-full object-cover" src={imageUrl} />
                 : sizedFallBack ?
@@ -139,7 +141,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
                     type="button"
                     aria-label="Cambia immagine"
                     onClick={(e) => { e.stopPropagation(); pickerRef.current?.click() }}
-                    className="absolute z-2 right-0 bottom-0 flex bg-virgo-gray-125 rounded-full p-[2px] cursor-pointer"
+                    className="absolute z-200 right-0 bottom-0 flex bg-virgo-gray-125 rounded-full p-[2px] cursor-pointer"
                 >
                     <ModifyPic />
                 </button>

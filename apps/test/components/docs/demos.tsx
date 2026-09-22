@@ -11,6 +11,8 @@ import {
   Droppable,
 } from "@virgositesdev/ui/components/dnd"
 import { EditableText } from "@virgositesdev/ui/components/editable-text"
+import { fileIcon } from "@virgositesdev/ui/components/file-icon"
+import { Motion, Swap } from "@virgositesdev/ui/components/motion"
 import { Notification } from "@virgositesdev/ui/components/notification"
 import { NotificationProvider } from "@virgositesdev/ui/components/notification-provider"
 import { SocialAccess } from "@virgositesdev/ui/components/social-access"
@@ -175,5 +177,66 @@ export function DnDDemo() {
       </div>
       <DnDOverlay />
     </DnDOverlayProvider>
+  )
+}
+
+/**
+ * Il demo di FileIcon ragiona al rovescio delle pagine: parte dal file (tipo
+ * e/o provider) e mostra l'icona che la regola — il tipo vince sul provider —
+ * sceglierebbe.
+ */
+export function FileIconDemo({
+  file,
+  label,
+}: {
+  file: { provider?: string; title?: string; mimeType?: string }
+  label: string
+}) {
+  const Icon = fileIcon(file)
+
+  return (
+    <span className="inline-flex items-center gap-2 text-sm">
+      <Icon size={20} />
+      <span className="text-muted-foreground">{label}</span>
+    </span>
+  )
+}
+export function MotionDemo() {
+  const [open, setOpen] = React.useState(true)
+
+  return (
+    <div className="flex w-full flex-col items-stretch gap-3 dark:**:!text-white">
+      <Button onClick={() => setOpen((v) => !v)} variant="primary">
+        {open ? "Chiudi" : "Apri"}
+      </Button>
+      <Motion space="y" open={open} entry="slide-down" gap={12}>
+        <div className="rounded-[12px] border bg-background p-4">
+          <p className="text-sm font-semibold">Lo spazio si apre da chiuso</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Questo contenuto resta montato: è `Motion` a scoprirlo e a
+            nasconderlo, quindi anche l'uscita si anima.
+          </p>
+        </div>
+      </Motion>
+    </div>
+  )
+}
+
+/** Swap non ha stato: la `key` che fa scorrere la cambia il bottone. */
+export function SwapDemo() {
+  const [turn, setTurn] = React.useState(0)
+  const forward = turn % 2 === 0
+
+  return (
+    <div className="flex w-full flex-col items-stretch gap-3 dark:**:!text-white">
+      <Button onClick={() => setTurn((n) => n + 1)} variant="primary">
+        Scorri
+      </Button>
+      <Swap swapKey={turn} direction={forward ? "forward" : "back"} className="rounded-[12px] border">
+        <div className="flex h-24 items-center justify-center px-4 text-lg font-semibold">
+          Giro n. {turn + 1} — {forward ? "in avanti" : "all'indietro"}
+        </div>
+      </Swap>
+    </div>
   )
 }

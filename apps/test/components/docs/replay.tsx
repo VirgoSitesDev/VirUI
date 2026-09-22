@@ -12,22 +12,22 @@ import { Button } from "@virgositesdev/ui/components/button"
  * invece che come prop.
  */
 /**
- * Marca la tela che sta animando, per la sola durata del replay: è ciò che
- * riaccende i `view-transition-name` al suo interno.
+ * Marca la tela che sta animando, per la sola durata del replay. Con il motore
+ * attuale (Motion, CSS-only) il marcatore non serve a nulla — Motion non usa
+ * `view-transition-name` — ma il codice lo tocca ancora per i demo legacy che
+ * dentro la tela hanno `.vt`.
  */
 const REPLAYING_ATTRIBUTE = "data-replaying"
 
 /**
- * Marca OGNI tela, sempre. Dentro un'anteprima i nomi di transizione sono
- * spenti di default, e solo la tela che rianima li riaccende: senza questo
- * marcatore la regola non saprebbe dove smettere di valere, e spegnerebbe le
- * animazioni del resto dell'applicazione. Le due regole stanno in
- * app/globals.css.
+ * Marca OGNI tela, sempre. È il perimetro dentro cui un replay può agire: il
+ * marcatore riaccende (o spegne) soltanto ciò che è qui dentro, senza toccare
+ * le animazioni del resto della pagina. La regola vera sta in app/globals.css.
  */
 const STAGE_ATTRIBUTE = "data-preview-stage"
 
 /**
- * Quanto dura un replay dall'avvio alla fine: `--vt-duration` di
+ * Quanto dura un replay dall'avvio alla fine: `--motion-duration` di
  * transitions.css è 600ms, più un margine per l'avvio. Serve a due cose — per
  * quanto tenere il marcatore (va tolto, o resterebbe spento il resto della
  * pagina) e da quanto tempo un giro occupa, per calcolare il ritmo di un loop.
@@ -111,15 +111,16 @@ export function ReplayBeat({
 /**
  * Il tasto "replay" delle anteprime animate.
  *
- * `Animated` non anima al mount: usa la View Transition API, che anima il
- * passaggio FRA due stati del DOM (vedi packages/ui/src/lib/transition.ts).
- * Rimontare e basta farebbe ricomparire il contenuto di scatto — quindi il
- * replay smonta i figli e li rimonta dentro `animate()`, che è la stessa
- * funzione con cui l'app vera avvia le sue transizioni. Quello che si vede
- * qui è quindi il movimento vero, non una sua imitazione.
+ * Con il motore attuale (Motion, CSS-only) non c'è nessuna transizione di
+ * documento: ogni elemento anima per conto proprio, e il replay è un semplice
+ * rimontaggio (cambia la `key` dei figli e il componente riparte da capo).
+ * Quello che si vede qui è quindi il movimento vero, non una sua imitazione.
  *
- * I due passaggi sono separati da un frame: dentro una sola view transition
- * smontare e rimontare si annullerebbe (per il browser nulla è cambiato).
+ * Il codice sotto conserva ancora la strada della View Transition API per i
+ * demo che usano la vecchia classe `.vt`: li si riconosce leggendo il DOM
+ * prima di smontare, e li si riavvolge con `animate()`. È un retaggio: il
+ * motore attuale non ne ha bisogno, ma una tela legacy che lo rivuole deve
+ * poterlo usare.
  */
 /**
  * Il provider avvolge TUTTO il riquadro, non solo la tela: il tasto sta
@@ -136,23 +137,17 @@ export function ReplayScope({
   /**
    * Rianima quando il puntatore entra nella tela. Il puntatore è uno solo,
    * quindi non fa mai partire due animazioni insieme: è l'unico modo sicuro di
-   * rianimare più celle che usano `engine="view-transition"`.
+   * rianimare più celle che fanno replay contemporaneamente.
    */
   replayOnHover?: boolean
   /**
    * Millisecondi fra un replay e il successivo; `0` (default) = nessun loop.
    *
    * @review
-   * Il loop è tornato possibile solo grazie a `engine="css"`. Con il motore
-   * View Transition non poteva funzionare: di transizione ne esiste UNA per
-   * documento, quindi fra più celle in loop la prima apriva la transizione e le
-   * altre — per la guardia `running` di animate() — rimontavano di scatto,
-   * oppure venivano fuse dal batching e si vedevano troncate. Da fuori: "se ne
-   * anima una a caso" e "durano meno del tempo indicato".
-   *
-   * Con il motore CSS ogni elemento anima per conto proprio, senza risorse
-   * condivise, e più loop simultanei convivono senza interferenze. Su una cella
-   * `engine="view-transition"` il difetto tornerebbe: lì si usa `replayOnHover`.
+   * Il loop convive con tante celle grazie al motore attuale: CSS-only, ogni
+   * elemento anima per conto proprio, senza risorse condivise, e più loop
+   * simultanei non si toccano. L'unica risorsa contesa qui è il `busy` della
+   * singola tela.
    */
   autoReplay?: number
 }) {
@@ -164,51 +159,39 @@ export function ReplayScope({
 
   /**
    * @review
-   * Perché serve marcare la tela prima di animare.
+   * Perché serviva marcare la tela prima di animare.
    *
-   * `startViewTransition` fotografa l'INTERO documento, e ogni `Animated` della
-   * pagina tiene il proprio `view-transition-name` sempre acceso (`.vt` in
-   * transitions.css). Senza precauzioni, il replay di una cella animava anche
-   * tutti gli altri `Animated` in pagina — il `<Preview>` in cima si rigiocava
-   * a ogni ciclo della griglia sotto.
+   * Con la View Transition API il replay isolava la tela dalla pagina: senza
+   * la marcatura, `startViewTransition` fotografava TUTTO il documento e ogni
+   * `Animated` in pagina con un `view-transition-name` acceso (`.vt` in
+   * transitions.css) si rigiocava a ogni giro della griglia.
    *
-   * Peggiorato dal batching di `animate()`: gli aggiornamenti che cadono nello
-   * stesso microtask si fondono in una transizione sola, quindi più celle in
-   * loop finivano per animarsi insieme.
-   *
-   * Il rimedio è quello che il design system usa già per `carousel`: un
-   * attributo sul <html> per la durata della transizione, e una regola CSS che
-   * spegne i nomi di tutto ciò che non sta dentro la tela marcata. Si spegne
-   * per esclusione (`:not()`) invece di accendere per inclusione, perché i nomi
-   * sono accesi di default e vanno tolti a chi non partecipa.
+   * Con il motore attuale (Motion, CSS-only) non c'è nessuna transizione di
+   * documento da cui isolarsi: il marcatore resta solo come perimetro dei
+   * demo legacy che usano `.vt`, ed è il motivo per cui il codice qui sotto
+   * lo tocca ancora. Il motore nuovo non ne ha bisogno.
    */
   const replay = React.useCallback(() => {
     // Un replay già in corso non si interrompe: riaprirne uno lo farebbe
-    // saltare a metà movimento (è la stessa ragione della guardia `running`
-    // dentro animate()). Rientrare con l'hover mentre l'animazione gira è
-    // normale, e va semplicemente ignorato.
+    // saltare a metà movimento. Rientrare con l'hover mentre l'animazione
+    // gira è normale, e va semplicemente ignorato.
     if (busy.current) return
     busy.current = true
 
     /**
      * @review
      * Il motore lo si legge dal DOM PRIMA di smontare, perché dopo non c'è più
-     * niente da leggere. `engine="css"` mette `.vt-css` sull'elemento e NON gli
-     * dà un `view-transition-name`; `engine="view-transition"` mette `.vt`.
+     * niente da leggere. La vecchia classe `.vt` segnala i demo della View
+     * Transition API; chi la porta anima al rimontaggio con `animate()`, il
+     * resto — il motore attuale — rimonta e basta.
      *
-     * Serve saperlo perché i due motori si rianimano in modi diversi, e
-     * confonderli è il bug per cui questa distinzione esiste: una tela `css` in
-     * `autoReplay` chiamava `animate()` — cioè apriva una view transition di
-     * DOCUMENTO — pur non avendone alcun bisogno, e quella transizione
-     * fotografava anche le altre anteprime della pagina. Una `<Preview>` con il
-     * tasto replay, ferma in cima, si rigiocava da sola a ogni giro della
-     * griglia sotto, e a volte tronca a metà perché la transizione seguente
-     * saltava quella in corso.
-     *
-     * Il marcatore `data-replaying` non poteva bastare: spegne i nomi degli
-     * ALTRI, ma la transizione veniva comunque aperta, e mentre `busy` è alzato
-     * su una tela le altre restano libere di aprirne di proprie, sovrapposte.
-     * La cura è non aprirla affatto quando non serve.
+     * La distinzione esiste perché i due mondi si rianimano in modo diverso, e
+     * confonderli era il bug: una tela del motore nuovo in `autoReplay` apriva
+     * una view transition di DOCUMENTO pur non avendone alcun bisogno, e quella
+     * transizione fotografava anche le altre anteprime della pagina. Una
+     * `<Preview>` con il tasto replay, ferma in cima, si rigiocava da sola a
+     * ogni giro della griglia sotto. La cura è non aprire la transizione quando
+     * non serve: oggi non serve quasi mai.
      */
     const usesViewTransition = !!stage.current?.querySelector(".vt")
 
@@ -216,10 +199,9 @@ export function ReplayScope({
 
     requestAnimationFrame(() => {
       /**
-       * Con il motore CSS il replay è il semplice rimontaggio: `.vt-css` anima
-       * al mount, ogni elemento per conto proprio. Niente `animate()`, niente
-       * marcatore — non c'è nessuna transizione condivisa da cui isolarsi, e
-       * più tele in loop convivono senza toccarsi.
+       * Con il motore attuale il replay è il semplice rimontaggio: `Motion`
+       * anima le sue classi e la `key` nuova lo fa ripartire da capo, senza
+       * niente di condiviso — più tele in loop convivono senza toccarsi.
        */
       if (!usesViewTransition) {
         setRun((previous) => previous + 1)
@@ -231,10 +213,10 @@ export function ReplayScope({
         return
       }
 
-      // Solo la tela: i nomi dentro un'anteprima sono spenti di default, e
-      // questo marcatore è ciò che riaccende i PROPRI per la durata del giro.
-      // Niente marcatore su <html> — non c'è più niente da spegnere per
-      // esclusione, ci pensa il default.
+      // Solo la tela (demo legacy `.vt`): il marcatore è ciò che riaccende i
+      // propri nomi di transizione per la durata del giro. Per il motore
+      // attuale non serve, ed è il motivo per cui qui `busy` si riabbassa e
+      // basta.
       stage.current?.setAttribute(REPLAYING_ATTRIBUTE, "")
 
       animate(() => {
@@ -258,8 +240,8 @@ export function ReplayScope({
    *
    * `autoReplay` è la PAUSA fra un giro e il successivo, non il periodo totale:
    * l'intervallo la somma alla durata dell'animazione. Altrimenti un valore più
-   * corto dei 600ms di `--vt-duration` — `autoReplay={200}` — ritenterebbe il
-   * replay mentre l'animazione è ancora in corso, la guardia `busy` lo
+   * corto dei 600ms di `--motion-duration` — `autoReplay={200}` — ritenterebbe
+   * il replay mentre l'animazione è ancora in corso, la guardia `busy` lo
    * scarterebbe, e il loop si vedrebbe a scatti invece che a ritmo.
    */
   React.useEffect(() => {

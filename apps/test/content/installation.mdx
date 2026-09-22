@@ -10,7 +10,6 @@ Nella root del progetto, creare un file `.npmrc` che punta lo scope a GitHub Pac
 
 ```npmrc
 @virgositesdev:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 ```
 
 Andare su [GitHub](https://github.com), accedere con l'account `virgositesdev`.
@@ -29,20 +28,13 @@ GITHUB_TOKEN=token_qui
 pnpm add @virgositesdev/ui @virgositesdev/icons
 ```
 
-## 3. Transpile dei sorgenti
+## 3. Configurazione Next.js
 
-`@virgositesdev/ui` pubblica i `.tsx` sorgenti, non un bundle: vanno dichiarati
-in `next.config.ts`.
+`@virgositesdev/ui` è già compilato (pubblica dist/*.js + .d.ts) e non richiede
+`transpilePackages`. Non serve aggiungerlo a `next.config.ts`.
 
-```ts
-import type { NextConfig } from "next"
-
-const nextConfig: NextConfig = {
-  transpilePackages: ["@virgositesdev/ui"],
-}
-
-export default nextConfig
-```
+Se dovesse servire per altri pacchetti workspace interni, si può abilitare
+`transpilePackages` — qui NON è necessario.
 
 ## 4. Stylesheet
 

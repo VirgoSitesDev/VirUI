@@ -3,6 +3,10 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // In dev @virgositesdev/icons risolve la condizione "development" delle
+  // export → compila lo src/ direttamente (Turbopack) e le modifiche si
+  // vedono live. In build risolve dist/, già compilato da tsup.
+  transpilePackages: ["@virgositesdev/icons"],
   // Le pagine di documentazione sono file .mdx sotto content/, caricati dalle
   // route dinamiche: l'estensione va comunque dichiarata perché la pipeline MDX
   // si attivi anche sugli import.

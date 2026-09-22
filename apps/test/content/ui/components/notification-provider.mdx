@@ -58,14 +58,16 @@ impone una. In un'app di solito è `fixed`, ancorato a un angolo.
 
 ## Cosa fa da sé
 
-Le notifiche si impilano, e quando una se ne va le altre **scivolano** al suo
-posto invece di saltarci: il riassestamento passa da `animate()` e ogni riquadro
-è un [Animated](/ui/components/animated), perché la View Transition API muove
-con continuità solo ciò che ha un `view-transition-name`.
+Le notifiche si impilano nello slot, e lo slot vive in un `Motion` (`space="x"`,
+`span={2}`): quando la lista è vuota si richiude e non occupa più né spazio né
+larghezza, quando arriva una notifica si riapre e il resto della riga gli cede
+il posto con continuità.
 
 Ogni notifica è un montaggio nuovo — la `key` è l'id dello store — quindi due
-notifiche di fila si animano entrambe in entrata, senza che chi chiama debba
-ricordarsi di passare una key diversa.
+notifiche di fila si animano entrambe in entrata (`entry="slide-down"`). In
+uscita il riquadro scivola via (`exit="slide-up"`) e si toglie dalla lista solo
+a fine animazione (`onEnd` → `dismiss`): chi sta sotto non salta al suo posto
+prima che il riquadro sia uscito.
 
 ## Props
 

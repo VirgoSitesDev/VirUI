@@ -39,6 +39,29 @@ dense dove lo spazio verticale conta.
   senza convertirli a stringa nel punto d'uso.
 </Note>
 
+## Opzionale
+
+Con `optional` la coppia si rende solo se c'è davvero un dato da mostrare. Il
+test è sul **valore** («stringa vuota o di soli spazi », arrivano così dai form e
+da VIES) e non sulla presenza dell'argomento: una riga col valore invisibile è
+peggio di una riga assente. Un dato numerico `0` invece è un dato presente, e
+viene mostrato.
+
+<Variants columns={3}>
+  <Variant label="presente">
+    <DataDisplay className="dark:**:!text-white" label="Cliente" data="Comune di Prato" optional />
+  </Variant>
+  <Variant label="stringa vuota">
+    <DataDisplay className="dark:**:!text-white" label="Cliente" data="" optional />
+  </Variant>
+  <Variant label="soli spazi">
+    <DataDisplay className="dark:**:!text-white" label="Cliente" data="   " optional />
+  </Variant>
+</Variants>
+
+Senza `optional` la riga appare comunque (vuota elegante) quando il dato manca:
+la prop è la scelta di silenziare la coppia, non il comportamento standard.
+
 ## Props
 
 | Prop        | Tipo                        | Default      |
@@ -46,10 +69,5 @@ dense dove lo spazio verticale conta.
 | `label`     | `string`                    | —            |
 | `data`      | `string` `number`           | —            |
 | `type`      | `"inline"` `"columned"`     | `"columned"` |
+| `optional`  | `boolean`                   | `false`      |
 | `className` | `string`                    | —            |
-
-<Warning title="Il nome del file ha un refuso">
-  Il modulo è `components/data-diplay` — manca una `s`. È il percorso reale da
-  usare nell'import; correggerlo sarebbe un cambiamento con rottura per chi già
-  lo importa, quindi va fatto con un rilascio maggiore.
-</Warning>

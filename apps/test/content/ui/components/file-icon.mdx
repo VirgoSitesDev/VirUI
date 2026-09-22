@@ -1,0 +1,64 @@
+import { FileIconDemo } from "@/components/docs/demos"
+
+export const meta = {
+  title: "FileIcon",
+  description:
+    "L'icona di un file: dal provider o dal tipo. Una regola sola — il tipo comanda — e nessuna logica copiata in giro.",
+}
+
+`FileIcon` è il modulo che traduce un file nella sua icona. Si usa sempre
+attraverso una delle due funzioni; l'icona che ottieni è un componente (accetta
+`size`), quindi puoi disegnarla dove vuoi:
+
+```tsx
+const Icon = fileIcon({ provider: "googleDrive", title: "Budget.xlsx", mimeType: "xlsx" })
+return <Icon size={24} />
+```
+
+## Le tre domande, in ordine
+
+L'icona giusta si sceglie cosí: prima il **tipo** (l'estensione), poi, se il
+tipo non dà una risposta, il **provider**. È la stessa regola di
+[`SidebarItem`](/ui/components/sidebar-item): il tipo del file vince sulla casa
+che lo ospita.
+
+<Variants columns={3}>
+  <Variant label="per tipo document">
+    <FileIconDemo file={{ title: "Budget.xlsx", mimeType: "xlsx" }} label="Word / document" />
+  </Variant>
+  <Variant label="per tipo sheet">
+    <FileIconDemo file={{ title: "Stime.xlsx", mimeType: "sheet" }} label="Excel / sheet" />
+  </Variant>
+  <Variant label="provider googleDocs">
+    <FileIconDemo file={{ provider: "googleDocs", title: "Verbale" }} label="Google Docs" />
+  </Variant>
+</Variants>
+
+- `iconForKind` conosce i tipi document e sheet: `.docx` → Word, sheet → Excel.
+  Non è una lista esaustiva — è la risposta per i tipi che hanno un'icona.
+- `iconForProvider` disegna il marchio del provider: Google Drive / Docs /
+  Sheets / Slides / Forms, OneDrive, Dropbox. Con un provider sconosciuto cade
+  sul pdf, e il pdf su OneDrive (il placeholder di default).
+- `providerIcon` traduce una stringa (quella che arriva da un'API) in un
+  `FileProviderEnum`, la chiave che i casi conoscono.
+
+## Le funzioni
+
+| Funzione                                    | Ritorna          |
+| ------------------------------------------- | ---------------- |
+| `providerIcon(provider?: string)`           | `FileProviderEnum` |
+| `fileIcon({ provider?, title?, mimeType? })`| `FileIconComponent` |
+| `fileIconByProvider(provider, { title?, mimeType? })` | `FileIconComponent` |
+| `iconForKind(kind)`                         | `FileIconComponent` \| `undefined` |
+| `iconForProvider(provider)`                 | `FileIconComponent` |
+
+```tsx
+import { fileIcon, fileIconByProvider, providerIcon } from "@virgositesdev/ui/components/file-icon"
+import { FileProviderEnum } from "@virgositesdev/ui/lib/types"
+```
+
+## Dove trovare il catalogo
+
+La galleria grafica delle icone vive nella sezione
+[Icons › files](/icons/files): lì si confrontano tutte a colpo d'occhio, con i
+nomi per importarle. Questa pagina è la logica che le sceglie.

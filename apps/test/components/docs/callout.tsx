@@ -84,9 +84,9 @@ export function Callout({
         className
       )}
     >
-      <Icon className={cn("mt-0.5 size-4 shrink-0", iconClassName)} />
+      <Icon className={cn("mt-[4px] size-4 shrink-0", iconClassName)} />
       <div className="min-w-0 flex-1">
-        {title ? <p className="mb-1 font-medium">{title}</p> : null}
+        {title ? <p className="mb-1 font-semibold">{title}</p> : null}
         {/*
           Stesso motivo del `PreviewBoundary` in un'anteprima: MDX avvolge in un
           `<p>` il testo scritto su una riga a sé, e il paragrafo stilato della

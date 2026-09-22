@@ -12,8 +12,8 @@ importers:
         specifier: ^2.27.1
         version: 2.27.2
       prettier:
-        specifier: ^3.2.5
-        version: 3.2.5
+        specifier: ^3.7.4
+        version: 3.9.8
       turbo:
         specifier: ^2.10.11
         version: 2.10.12
@@ -9963,11 +9963,13 @@ packages:
   /prettier@2.8.8:
     resolution: {integrity: sha512-tdN8qQGvNjw4CHbY+XXk0JgCXn9QiF21a55rBe5LJAU+kDyC4WQn4+awm2Xfk2lQMk5fKup9XgzTZtGkjBdP9Q==}
     engines: {node: '>=10.13.0'}
+    hasBin: true
     dev: true
 
-  /prettier@3.2.5:
-    resolution: {integrity: sha512-3/GWa9aOC0YeD7LUfvOG2NiDyhOWRvt1k+rcKhOuYnMY24iiCphgneUfJDyFXd6rZCAnuLBv6UeAULtrhT/F4A==}
+  /prettier@3.9.8:
+    resolution: {integrity: sha512-WRFq3Wn3WId7LLROfMLdH7xaFr2jR62wU8nLO6rQUOLOxNZUviyJQs1M0iIhLexSFy+L+w0ch66wtoO2jRjG0A==}
     engines: {node: '>=14'}
+    hasBin: true
     dev: true
 
   /pretty-ms@9.3.1:

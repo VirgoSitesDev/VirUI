@@ -39,11 +39,12 @@ const ENCODABLE = new Set(["image/jpeg", "image/png", "image/webp"])
  */
 const MAX_SIDE = 200
 
-const extensionFor = (mimeType: string) => ({
+const extensionFor = (mimeType: string) =>
+  ({
     "image/jpeg": "jpg",
     "image/png": "png",
     "image/webp": "webp",
-}[mimeType] ?? "png")
+  })[mimeType] ?? "png"
 
 /**
  * Ricava dal file scelto un quadrato centrato, riscalato a `maxSide`.
@@ -54,46 +55,46 @@ const extensionFor = (mimeType: string) => ({
  * ritaglia comunque a cerchio con object-cover.
  */
 export async function cropToSquare(file: File, maxSide: number = MAX_SIDE): Promise<File> {
-    /**
-     * `imageOrientation: "from-image"` applica l'EXIF: senza, le foto scattate
-     * col telefono in verticale arrivano ruotate di 90°, perché l'orientamento
-     * è un tag dei metadati e il canvas disegna i pixel così come sono.
-     */
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null)
-    if (!bitmap) return file
+  /**
+   * `imageOrientation: "from-image"` applica l'EXIF: senza, le foto scattate
+   * col telefono in verticale arrivano ruotate di 90°, perché l'orientamento
+   * è un tag dei metadati e il canvas disegna i pixel così come sono.
+   */
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null)
+  if (!bitmap) return file
 
-    try {
-        const side = Math.min(bitmap.width, bitmap.height)
-        if (side === 0) return file
+  try {
+    const side = Math.min(bitmap.width, bitmap.height)
+    if (side === 0) return file
 
-        const target = Math.min(side, maxSide)
+    const target = Math.min(side, maxSide)
 
-        const canvas = document.createElement("canvas")
-        canvas.width = target
-        canvas.height = target
+    const canvas = document.createElement("canvas")
+    canvas.width = target
+    canvas.height = target
 
-        const context = canvas.getContext("2d")
-        if (!context) return file
+    const context = canvas.getContext("2d")
+    if (!context) return file
 
-        context.drawImage(
-            bitmap,
-            (bitmap.width - side) / 2,
-            (bitmap.height - side) / 2,
-            side,
-            side,
-            0,
-            0,
-            target,
-            target,
-        )
+    context.drawImage(
+      bitmap,
+      (bitmap.width - side) / 2,
+      (bitmap.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      target,
+      target,
+    )
 
-        const mimeType = ENCODABLE.has(file.type) ? file.type : "image/png"
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, 0.92))
-        if (!blob) return file
+    const mimeType = ENCODABLE.has(file.type) ? file.type : "image/png"
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, 0.92))
+    if (!blob) return file
 
-        const base = file.name.replace(/\.[^.]+$/, "") || "propic"
-        return new File([blob], `${base}.${extensionFor(mimeType)}`, { type: mimeType })
-    } finally {
-        bitmap.close()
-    }
+    const base = file.name.replace(/\.[^.]+$/, "") || "propic"
+    return new File([blob], `${base}.${extensionFor(mimeType)}`, { type: mimeType })
+  } finally {
+    bitmap.close()
+  }
 }

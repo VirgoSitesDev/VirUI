@@ -13,11 +13,25 @@
     "src"
   ],
   "exports": {
-    "./*": {
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.mjs",
-      "require": "./dist/*.js"
-    }
+    "./icon": {
+      "types": "./dist/icon.d.ts",
+      "development": "./src/icon.tsx",
+      "import": "./dist/icon.mjs",
+      "require": "./dist/icon.js"
+    },
+    "./file-icon": {
+      "types": "./dist/file-icon.d.ts",
+      "development": "./src/file-icon.tsx",
+      "import": "./dist/file-icon.mjs",
+      "require": "./dist/file-icon.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "development": "./src/catalog.ts",
+      "import": "./dist/catalog.mjs",
+      "require": "./dist/catalog.js"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "build": "tsup",

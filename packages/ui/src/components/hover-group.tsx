@@ -9,10 +9,19 @@
  * @author @Riky04-theSwagOne
  */
 
-"use client";
+"use client"
 
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import { cl } from "../lib/utils";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
+import { cl } from "../lib/utils"
 
 /**
  * Lo stato del gruppo passa da un context e NON da `group-hover` di Tailwind:
@@ -22,17 +31,17 @@ import { cl } from "../lib/utils";
  * scatena e chi reagisce si parlano attraverso l'albero React.
  */
 interface HoverGroupContextValue {
-    /** Id del gruppo, riportato sui `data-hover-group` di trigger e contenuti. */
-    id: string
-    /** `true` mentre almeno un trigger del gruppo è sotto il puntatore o ha il focus. */
-    active: boolean
-    /** Chiamata da un trigger che si accende: i trigger attivi si contano, non si sovrascrivono. */
-    open: () => void
-    /** Chiamata dallo stesso trigger quando si spegne (o quando si smonta mentre è acceso). */
-    close: () => void
+  /** Id del gruppo, riportato sui `data-hover-group` di trigger e contenuti. */
+  id: string
+  /** `true` mentre almeno un trigger del gruppo è sotto il puntatore o ha il focus. */
+  active: boolean
+  /** Chiamata da un trigger che si accende: i trigger attivi si contano, non si sovrascrivono. */
+  open: () => void
+  /** Chiamata dallo stesso trigger quando si spegne (o quando si smonta mentre è acceso). */
+  close: () => void
 }
 
-const HoverGroupContext = createContext<HoverGroupContextValue | null>(null);
+const HoverGroupContext = createContext<HoverGroupContextValue | null>(null)
 
 /**
  * Un `HoverContent` che si ritrova un trigger DENTRO non può spegnere i
@@ -41,14 +50,14 @@ const HoverGroupContext = createContext<HoverGroupContextValue | null>(null);
  * annuncia quindi al contenuto che lo contiene (e quel contenuto lo rigira al
  * proprio genitore, così il conteggio è giusto anche a più livelli di nidificazione).
  */
-const HoverContentContext = createContext<((delta: number) => void) | null>(null);
+const HoverContentContext = createContext<((delta: number) => void) | null>(null)
 
 export interface HoverGroupProps extends Omit<React.ComponentProps<"div">, "children"> {
-    children: React.ReactNode
-    /** Stato del gruppo tenuto da fuori: se presente comanda lui, l'hover interno smette di decidere. */
-    active?: boolean
-    /** Setter di quello stato: riceve le accensioni e gli spegnimenti dell'hover interno. */
-    setActive?: (active: boolean) => void
+  children: React.ReactNode
+  /** Stato del gruppo tenuto da fuori: se presente comanda lui, l'hover interno smette di decidere. */
+  active?: boolean
+  /** Setter di quello stato: riceve le accensioni e gli spegnimenti dell'hover interno. */
+  setActive?: (active: boolean) => void
 }
 
 /**
@@ -79,61 +88,68 @@ export interface HoverGroupProps extends Omit<React.ComponentProps<"div">, "chil
  *
  *  <HoverGroup active={open} setActive={setOpen}>...</HoverGroup>
  */
-export function HoverGroup({ children, id, className, active, setActive, ...props }: HoverGroupProps) {
-    const generatedId = useId();
-    const groupId = id ?? generatedId;
+export function HoverGroup({
+  children,
+  id,
+  className,
+  active,
+  setActive,
+  ...props
+}: HoverGroupProps) {
+  const generatedId = useId()
+  const groupId = id ?? generatedId
 
-    /**
-     * Un contatore e non un booleano: con più trigger nello stesso gruppo,
-     * passare da uno all'altro fa arrivare l'`enter` del secondo prima del
-     * `leave` del primo, e un booleano si spegnerebbe a contenuto ancora sotto
-     * il puntatore. Anche mouse e focus sullo stesso trigger si sommano qui.
-     */
-    const [activeCount, setActiveCount] = useState(0);
+  /**
+   * Un contatore e non un booleano: con più trigger nello stesso gruppo,
+   * passare da uno all'altro fa arrivare l'`enter` del secondo prima del
+   * `leave` del primo, e un booleano si spegnerebbe a contenuto ancora sotto
+   * il puntatore. Anche mouse e focus sullo stesso trigger si sommano qui.
+   */
+  const [activeCount, setActiveCount] = useState(0)
 
-    const open = useCallback(() => setActiveCount((count) => count + 1), []);
-    const close = useCallback(() => setActiveCount((count) => Math.max(0, count - 1)), []);
+  const open = useCallback(() => setActiveCount((count) => count + 1), [])
+  const close = useCallback(() => setActiveCount((count) => Math.max(0, count - 1)), [])
 
-    /** L'hover interno continua a contare anche da controllati: è lui a muovere il setter esterno. */
-    const hoverActive = activeCount > 0;
-    const isActive = active ?? hoverActive;
+  /** L'hover interno continua a contare anche da controllati: è lui a muovere il setter esterno. */
+  const hoverActive = activeCount > 0
+  const isActive = active ?? hoverActive
 
-    /**
-     * Il setter esterno va chiamato solo quando l'hover CAMBIA davvero: al primo
-     * render sarebbe uno spegnimento gratuito, che riporterebbe a `false` uno
-     * stato che il genitore aveva magari già acceso di suo.
-     */
-    const lastNotified = useRef(hoverActive);
-    useEffect(() => {
-        if (!setActive || lastNotified.current === hoverActive) return;
-        lastNotified.current = hoverActive;
-        setActive(hoverActive);
-    }, [hoverActive, setActive]);
+  /**
+   * Il setter esterno va chiamato solo quando l'hover CAMBIA davvero: al primo
+   * render sarebbe uno spegnimento gratuito, che riporterebbe a `false` uno
+   * stato che il genitore aveva magari già acceso di suo.
+   */
+  const lastNotified = useRef(hoverActive)
+  useEffect(() => {
+    if (!setActive || lastNotified.current === hoverActive) return
+    lastNotified.current = hoverActive
+    setActive(hoverActive)
+  }, [hoverActive, setActive])
 
-    const value = useMemo<HoverGroupContextValue>(
-        () => ({ id: groupId, active: isActive, open, close }),
-        [groupId, isActive, open, close]
-    );
+  const value = useMemo<HoverGroupContextValue>(
+    () => ({ id: groupId, active: isActive, open, close }),
+    [groupId, isActive, open, close],
+  )
 
-    return (
-        <HoverGroupContext.Provider value={value}>
-            <div
-                {...props}
-                id={groupId}
-                data-hover-group={groupId}
-                data-hover-active={isActive ? "true" : "false"}
-                className={cl("relative w-fit h-fit", className)}
-            >
-                {children}
-            </div>
-        </HoverGroupContext.Provider>
-    );
+  return (
+    <HoverGroupContext.Provider value={value}>
+      <div
+        {...props}
+        id={groupId}
+        data-hover-group={groupId}
+        data-hover-active={isActive ? "true" : "false"}
+        className={cl("relative w-fit h-fit", className)}
+      >
+        {children}
+      </div>
+    </HoverGroupContext.Provider>
+  )
 }
 
 export interface HoverTriggerProps extends Omit<React.ComponentProps<"div">, "children"> {
-    children: React.ReactNode
-    className?: string
-    disabled?: boolean
+  children: React.ReactNode
+  className?: string
+  disabled?: boolean
 }
 
 /**
@@ -148,64 +164,69 @@ export interface HoverTriggerProps extends Omit<React.ComponentProps<"div">, "ch
  *      <button>Hover qui per mostrare l&apos;elemento</button>
  *  </HoverTrigger>
  */
-export function HoverTrigger({ children, className, disabled = false, ...props }: HoverTriggerProps) {
-    const group = useContext(HoverGroupContext);
-    if (!group) throw new Error("<HoverTrigger> has to be inside an <HoverGroup>");
+export function HoverTrigger({
+  children,
+  className,
+  disabled = false,
+  ...props
+}: HoverTriggerProps) {
+  const group = useContext(HoverGroupContext)
+  if (!group) throw new Error("<HoverTrigger> has to be inside an <HoverGroup>")
 
-    const registerInContent = useContext(HoverContentContext);
+  const registerInContent = useContext(HoverContentContext)
 
-    /**
-     * Il gruppo conta le accensioni, quindi ogni trigger deve spegnersi
-     * esattamente una volta: questo ref ricorda se il conteggio è già stato
-     * incrementato da QUESTO trigger, così un secondo `enter` senza `leave`
-     * (o un `leave` senza `enter`) non sbilancia il contatore e lo smontaggio
-     * a puntatore sopra — il caso tipico: il trigger vive in un contenuto che
-     * l'hover stesso rimuove — non lascia il gruppo acceso per sempre.
-     */
-    const holding = useRef(false);
+  /**
+   * Il gruppo conta le accensioni, quindi ogni trigger deve spegnersi
+   * esattamente una volta: questo ref ricorda se il conteggio è già stato
+   * incrementato da QUESTO trigger, così un secondo `enter` senza `leave`
+   * (o un `leave` senza `enter`) non sbilancia il contatore e lo smontaggio
+   * a puntatore sopra — il caso tipico: il trigger vive in un contenuto che
+   * l'hover stesso rimuove — non lascia il gruppo acceso per sempre.
+   */
+  const holding = useRef(false)
 
-    const { open, close } = group;
+  const { open, close } = group
 
-    const activate = useCallback(() => {
-        if (disabled || holding.current) return;
-        holding.current = true;
-        open();
-    }, [disabled, open]);
+  const activate = useCallback(() => {
+    if (disabled || holding.current) return
+    holding.current = true
+    open()
+  }, [disabled, open])
 
-    const deactivate = useCallback(() => {
-        if (!holding.current) return;
-        holding.current = false;
-        close();
-    }, [close]);
+  const deactivate = useCallback(() => {
+    if (!holding.current) return
+    holding.current = false
+    close()
+  }, [close])
 
-    /** Trigger disattivato o smontato mentre teneva acceso il gruppo: si rilascia. */
-    useEffect(() => {
-        if (disabled) deactivate();
-    }, [disabled, deactivate]);
-    useEffect(() => deactivate, [deactivate]);
+  /** Trigger disattivato o smontato mentre teneva acceso il gruppo: si rilascia. */
+  useEffect(() => {
+    if (disabled) deactivate()
+  }, [disabled, deactivate])
+  useEffect(() => deactivate, [deactivate])
 
-    /** Il contenuto che contiene questo trigger deve saperlo: vedi `HoverContentContext`. */
-    useEffect(() => {
-        if (!registerInContent) return;
-        registerInContent(1);
-        return () => registerInContent(-1);
-    }, [registerInContent]);
+  /** Il contenuto che contiene questo trigger deve saperlo: vedi `HoverContentContext`. */
+  useEffect(() => {
+    if (!registerInContent) return
+    registerInContent(1)
+    return () => registerInContent(-1)
+  }, [registerInContent])
 
-    return (
-        <div
-            data-hover-group={group.id}
-            data-hover-trigger=""
-            onMouseEnter={activate}
-            onMouseLeave={deactivate}
-            /** Tastiera: il focus dentro al trigger vale come hover (`focus`/`blur` in React risalgono). */
-            onFocus={activate}
-            onBlur={deactivate}
-            className={cl("w-fit h-fit", className)}
-            {...props}
-        >
-            {children}
-        </div>
-    );
+  return (
+    <div
+      data-hover-group={group.id}
+      data-hover-trigger=""
+      onMouseEnter={activate}
+      onMouseLeave={deactivate}
+      /** Tastiera: il focus dentro al trigger vale come hover (`focus`/`blur` in React risalgono). */
+      onFocus={activate}
+      onBlur={deactivate}
+      className={cl("w-fit h-fit", className)}
+      {...props}
+    >
+      {children}
+    </div>
+  )
 }
 
 /**
@@ -221,13 +242,13 @@ export function HoverTrigger({ children, className, disabled = false, ...props }
  * contenuto è pesante o non deve stare nel DOM da spento; lì un trigger dentro
  * al contenuto sparirebbe con lui, quindi il trigger va tenuto fuori.
  */
-export type HoverAction = "make-visible" | "make-invisible" | "mount" | "unmount";
+export type HoverAction = "make-visible" | "make-invisible" | "mount" | "unmount"
 
 export interface HoverContentProps extends Omit<React.ComponentProps<"div">, "children"> {
-    children: React.ReactNode
-    action?: HoverAction
-    className?: string
-    activeClassName?: string
+  children: React.ReactNode
+  action?: HoverAction
+  className?: string
+  activeClassName?: string
 }
 
 /**
@@ -252,55 +273,64 @@ export interface HoverContentProps extends Omit<React.ComponentProps<"div">, "ch
  *      </HoverContent>
  *  </HoverTrigger>
  */
-export function HoverContent({ children, action = "make-visible", className, activeClassName, ...props }: HoverContentProps) {
-    const group = useContext(HoverGroupContext);
-    if (!group) throw new Error("<HoverContent> has to be used within an <HoverGroup>");
+export function HoverContent({
+  children,
+  action = "make-visible",
+  className,
+  activeClassName,
+  ...props
+}: HoverContentProps) {
+  const group = useContext(HoverGroupContext)
+  if (!group) throw new Error("<HoverContent> has to be used within an <HoverGroup>")
 
-    const parentRegister = useContext(HoverContentContext);
-    const [triggersInside, setTriggersInside] = useState(0);
+  const parentRegister = useContext(HoverContentContext)
+  const [triggersInside, setTriggersInside] = useState(0)
 
-    /** Registrazione di un trigger interno, girata anche al contenuto genitore. */
-    const register = useCallback((delta: number) => {
-        setTriggersInside((count) => Math.max(0, count + delta));
-        parentRegister?.(delta);
-    }, [parentRegister]);
+  /** Registrazione di un trigger interno, girata anche al contenuto genitore. */
+  const register = useCallback(
+    (delta: number) => {
+      setTriggersInside((count) => Math.max(0, count + delta))
+      parentRegister?.(delta)
+    },
+    [parentRegister],
+  )
 
-    const { active, id } = group;
+  const { active, id } = group
 
-    if (action === "mount" && !active) return null;
-    if (action === "unmount" && active) return null;
+  if (action === "mount" && !active) return null
+  if (action === "unmount" && active) return null
 
-    /** Solo le due azioni `make-*` hanno uno stato "c'è ma non si vede". */
-    const hidden = (action === "make-visible" && !active) || (action === "make-invisible" && active);
+  /** Solo le due azioni `make-*` hanno uno stato "c'è ma non si vede". */
+  const hidden = (action === "make-visible" && !active) || (action === "make-invisible" && active)
 
-    /**
-     * Da nascosto niente click e niente focus, altrimenti la tastiera finisce
-     * su roba che nessuno vede — a meno che il contenuto non custodisca un
-     * trigger, che deve restare raggiungibile per riaccendere il gruppo.
-     */
-    const inertWhileHidden = hidden && triggersInside === 0;
+  /**
+   * Da nascosto niente click e niente focus, altrimenti la tastiera finisce
+   * su roba che nessuno vede — a meno che il contenuto non custodisca un
+   * trigger, che deve restare raggiungibile per riaccendere il gruppo.
+   */
+  const inertWhileHidden = hidden && triggersInside === 0
 
-    return (
-        <HoverContentContext.Provider value={register}>
-            <div
-                data-hover-group={id}
-                data-hover-content={action}
-                data-hover-active={active ? "true" : "false"}
-                aria-hidden={inertWhileHidden || undefined}
-                inert={inertWhileHidden || undefined}
-                className={cl(
-                    "w-fit h-fit transition-opacity duration-150",
-                    hidden ? "opacity-0" : "opacity-100",
-                    inertWhileHidden && "pointer-events-none",
-                    className,
-                    active && activeClassName
-                )}
-                {...props}
-            >
-                {children}
-            </div>
-        </HoverContentContext.Provider>
-    );
+  return (
+    <HoverContentContext.Provider value={register}>
+      <div
+        data-hover-group={id}
+        data-hover-content={action}
+        data-hover-active={active ? "true" : "false"}
+        aria-hidden={inertWhileHidden || undefined}
+        inert={inertWhileHidden || undefined}
+        className={cl(
+          "w-fit h-fit transition-opacity duration-150",
+          hidden ? "opacity-0" : "opacity-100",
+          inertWhileHidden && "pointer-events-none",
+          className,
+          active && activeClassName,
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    </HoverContentContext.Provider>
+  )
 }
 
 /**
@@ -316,7 +346,7 @@ export function HoverContent({ children, action = "make-visible", className, act
  *  }
  */
 export function useHoverGroup() {
-    const group = useContext(HoverGroupContext);
-    if (!group) throw new Error("useHoverGroup() has to be used within an <HoverGroup>");
-    return { id: group.id, active: group.active };
+  const group = useContext(HoverGroupContext)
+  if (!group) throw new Error("useHoverGroup() has to be used within an <HoverGroup>")
+  return { id: group.id, active: group.active }
 }

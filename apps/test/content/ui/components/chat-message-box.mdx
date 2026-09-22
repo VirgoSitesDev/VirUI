@@ -1,0 +1,71 @@
+import { ChatMessageBox } from "@virgositesdev/ui/components/chat-message-box"
+import { MessageDirection } from "@virgositesdev/ui/lib/types"
+
+export const meta = {
+  title: "ChatMessageBox",
+  description:
+    "La conversazione dell'agente: bolle sent/received con Markdown, riga di stato e allegati trascinabili.",
+}
+
+`ChatMessageBox` è la lista delle righe di una conversazione: ogni riga ha una
+direzione, un contenuto Markdown, e i file che l'agente ha prodotto (disegnati
+con la stessa riga della sidebar e trascinabili). Fluido: la lista, gli allegati
+e i testi live scorrono dentro uno `ScrollBox`.
+
+<Preview
+  code={`<ChatMessageBox
+  messages={[
+    {
+      contents: { text: "Buongiorno, ho bisogno dei dati del mese." },
+      direction: MessageDirection.sent,
+    },
+    {
+      contents: { text: "Certo, **ti preparo il riepilogo**." },
+      direction: MessageDirection.received,
+    },
+  ]}
+/>`}
+>
+  <ChatMessageBox
+    messages={[
+      {
+        contents: { text: "Buongiorno, ho bisogno dei dati del mese." },
+        direction: MessageDirection.sent,
+      },
+      {
+        contents: { text: "Certo, ti preparo il riepilogo." },
+        direction: MessageDirection.received,
+      },
+    ]}
+  />
+</Preview>
+
+La riga di testo è **Markdown** (GFM — tabelle, liste, highlight del codice)
+renderizzata da `react-markdown` e sanificata: niente HTML arbitrario da un
+messaggio dell'agente finisce nel documento.
+
+## Le direzioni
+
+Ogni riga è `sent` (la domanda, a destra) o `received` (la risposta, a sinistra).
+Mentre l'agente sta scrivendo, `isAsking` mostra la riga di stato: il testo con
+lo shimmer e il bottone "Ferma" (`onStop`), che appare solo se il chiamante sa
+davvero che c'è qualcosa da fermare.
+
+## Props
+
+| Prop       | Tipo                                                                 | Default |
+| ---------- | -------------------------------------------------------------------- | ------- |
+| `messages` | `{ contents?, direction, isAsking?, files? }[]`                      | —       |
+| `status`   | `string`                                                             | —       |
+| `onStop`   | `() => void`                                                         | —       |
+| `className`| `string`                                                             | —       |
+
+- `contents` è `{ text?, attachment? }`: testo Markdown e/o un nodo React. Almeno
+  uno dei due.
+- `files` sono gli allegati (`{ provider?, title?, mimeType? }[]`): si mostrano
+  con [`SidebarItem`](/ui/components/sidebar-item) in fondo alla riga e sono
+  trascinabili nella preview.
+- `status` è la riga di stato con shimmer di chi sta arrivando.
+
+Chi possiede lo stato della conversazione decide il messaggio successivo: il
+box è una vite, il chiamante è il motore.

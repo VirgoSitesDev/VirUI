@@ -7,12 +7,12 @@ export const meta = {
 
 ## Regole rapide
 
-- [ ] La repository è una monorepo di **Turborepo**, quindi ci sono 3 pacchetti: la documentazione 
+- La repository è una monorepo di **Turborepo**, quindi ci sono 3 pacchetti: la documentazione 
 (`apps/test`, quella che stai guardando), pacchetto UI (`packages/ui`) e pacchetto icone (`packages/icons`).
-- [ ] L'intera repository è gestita con `pnpm`, e bisogna continuare ad usare quello.
-- [ ] La build dei pacchetti e la pubblicazione è effettuata in automatico tramite
+- L'intera repository è gestita con `pnpm`, e bisogna continuare ad usare quello.
+- La build dei pacchetti e la pubblicazione è effettuata in automatico tramite
 GitHub Actions, non deve **MAI** essere effettuata al di fuori.
-- [ ] Perché il pacchetto buildi correttamente, è necessario (se ci sono modifiche ai due packages) 
+- Perché il pacchetto buildi correttamente, è necessario (se ci sono modifiche ai due packages) 
 modificare la versione in `package.json` INTERNO DEL PACCHETTO **NON QUELLO DELLA MONOREPO**.
 
 ### 1. Retro-compatibilità dei componenti

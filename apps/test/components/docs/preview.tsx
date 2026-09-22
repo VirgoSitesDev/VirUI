@@ -49,7 +49,7 @@ export function Preview({
   className?: string
   /**
    * Aggiunge un tasto replay a destra nell'header. Serve per i componenti che
-   * si vedono solo mentre si muovono (`Animated` e simili): senza, l'anteprima
+   * si vedono solo mentre si muovono (animazioni e simili): senza, l'anteprima
    * mostra il risultato finale e l'animazione si è già persa al primo render.
    */
   showReplay?: boolean
@@ -84,15 +84,12 @@ export function Preview({
           </SandboxTabsContent>
           <SandboxTabsContent value="preview">
             {/*
-              `data-preview-stage` anche senza replay: dice al CSS che qui
-              dentro si è in un'anteprima, e lì i `view-transition-name` sono
-              spenti se non è questa a rianimare (vedi app/globals.css). Senza,
-              un'anteprima senza tasto resterebbe nominata e verrebbe animata
-              da qualunque transizione aperta ALTROVE nella pagina — che è
-              esattamente ciò che non deve succedere. Con lo scope attivo il
-              marcatore c'è già, ma ripeterlo non cambia nulla: la regola che
-              riaccende i nomi chiede anche `data-replaying`, e quello lo mette
-              solo la tela che sta animando davvero.
+              `data-preview-stage` anche senza replay: delimita il perimetro di
+              un'anteprima. La regola in app/globals.css ci guarda sopra per
+              almeno due motivi: come base di scoping dei demo che si
+              riavvolgono, e come confine per la tela — senza, un replay
+              potrebbe toccare ciò che sta fuori. Con lo scope attivo il
+              marcatore c'è già, ma ripeterlo non cambia nulla.
             */}
             <div
               data-preview-stage=""
@@ -133,16 +130,12 @@ export function Variants({
   children: React.ReactNode
   columns?: 1 | 2 | 3 | 4
   className?: string
-  /**
+/**
    * Pausa in millisecondi fra un giro e il successivo; `0` (default) = nessun
    * loop. Messo qui invece che su ogni cella, tutte le celle si rianimano sullo
    * STESSO battito: un timer per cella non le terrebbe allineate, perché
    * ognuna partirebbe con un piccolo scarto e deriverebbe per conto suo,
    * lasciando la griglia sfilacciata dopo qualche giro.
-   *
-   * Da usare con celle `engine="css"`: con `engine="view-transition"` esiste
-   * una sola transizione per documento, quindi celle sincronizzate si
-   * troncherebbero a vicenda (vedi ReplayScope).
    */
   autoReplay?: number
 }) {
@@ -188,9 +181,8 @@ export function Variant({
   children: React.ReactNode
   className?: string
   /**
-   * Rianima al passaggio del puntatore. È il modo sicuro per le celle che usano
-   * `engine="view-transition"`: il puntatore è uno solo, quindi non fa mai
-   * partire due animazioni insieme (vedi ReplayScope).
+   * Rianima al passaggio del puntatore. Il puntatore è uno solo, quindi non
+   * fa mai partire due animazioni insieme (vedi ReplayScope).
    */
   replayOnHover?: boolean
   /**

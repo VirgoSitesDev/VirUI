@@ -3,7 +3,7 @@ import { AccordionDemo } from "@/components/docs/demos"
 export const meta = {
   title: "Accordion",
   description:
-    "Una sezione che si apre e si chiude, con l'altezza animata dalla View Transition API.",
+    "Una sezione che si apre e si chiude, con l'altezza che scorre sul motore CSS-only (`Motion`, space=\"y\").",
 }
 
 <Preview
@@ -55,11 +55,13 @@ const [open, setOpen] = useState(false)
 </Accordion>
 ```
 
-<Note title="Il nome dev'essere unico in pagina">
-  L'animazione di altezza passa dalla View Transition API, che identifica gli
-  elementi per nome: due accordion con lo stesso `name` montati insieme fanno
-  abortire l'intera transizione. La sidebar ne monta più d'uno, ed è il motivo
-  per cui il nome è per istanza.
+<Note title="Il contenuto resta montato">
+  La sezione non si anima sostituendo contenuto e vuoto: gira sempre dentro un
+  `Motion` (`space="y"`), e a decidere se è aperta o chiusa è solo `open`.
+  Così anche l'uscita si muove davvero — React non stacca mai i figli, il
+  ritaglio scopre e nasconde il contenuto pigiando sulla classi di
+  `transitions.css`. Da chiuso l'accordion riassorbe anche il `gap` della
+  colonna (`gap={12}`): non resta la spaziatura di una sezione che non c'è.
 </Note>
 
 ## Props

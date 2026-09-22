@@ -107,6 +107,22 @@ senza un gestore il controllo non farebbe nulla.
   azienda — e ha il client per l'upload.
 </Warning>
 
+## Senza cerchio
+
+`notRounded` toglie il `rounded-full`: l'Avatar diventa un quadrato. Serve dove
+il cerchio scomoda già il contenitore — una foto affiancata a del testo in una
+riga, un riquadro che è già ritagliato — o quando l'immagine ha già un angolo
+dentro cui non serve un secondo ritaglio.
+
+<Variants columns={2}>
+  <Variant label="default">
+    <Avatar name="Riccardo" />
+  </Variant>
+  <Variant label="notRounded">
+    <Avatar name="Riccardo" notRounded />
+  </Variant>
+</Variants>
+
 ## Props
 
 | Prop           | Tipo                      | Default |
@@ -116,6 +132,7 @@ senza un gestore il controllo non farebbe nulla.
 | `size`         | `number`                  | `60`    |
 | `canEdit`      | `boolean`                 | `false` |
 | `fallBack`     | `ReactElement`            | —       |
+| `notRounded`   | `boolean`                 | `false` |
 | `onPicChange`  | `(file: File) => void`    | —       |
 | `className`    | `string`                  | —       |
 

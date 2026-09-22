@@ -31,94 +31,94 @@
  * (lib/types.ts); qui resta solo la logica di risoluzione.
  */
 
-import type { FileKind, PreviewSource, ResolvedPreview } from "./types";
+import type { FileKind, PreviewSource, ResolvedPreview } from "./types"
 
 /**
  * Host di cui accettiamo di costruire un embed. Qualsiasi altro dominio non
  * finisce mai in un iframe: al massimo diventa un link "apri il file".
  */
-const GOOGLE_EMBED_HOSTS = new Set(["docs.google.com", "drive.google.com"]);
+const GOOGLE_EMBED_HOSTS = new Set(["docs.google.com", "drive.google.com"])
 
 /** App Google con viewer /preview: Forms è escluso (usa /viewform, non richiesto). */
-const GOOGLE_APPS = new Set(["document", "spreadsheets", "presentation"]);
+const GOOGLE_APPS = new Set(["document", "spreadsheets", "presentation"])
 
 /** Gli id Drive sono base64url; il minimo di 8 caratteri scarta segmenti come "e" di /d/e/<id>/pub. */
-const GOOGLE_FILE_ID = /^[A-Za-z0-9_-]{8,256}$/;
+const GOOGLE_FILE_ID = /^[A-Za-z0-9_-]{8,256}$/
 
 const MIME_KINDS: Record<string, FileKind> = {
-    "application/pdf": "pdf",
+  "application/pdf": "pdf",
 
-    "image/png": "image",
-    "image/jpeg": "image",
-    "image/jpg": "image",
-    "image/webp": "image",
-    "image/gif": "image",
-    "image/avif": "image",
-    "image/bmp": "image",
-    // Vedi nota di sicurezza in testa: l'SVG non passa dal viewer immagini.
-    "image/svg+xml": "unsupported",
+  "image/png": "image",
+  "image/jpeg": "image",
+  "image/jpg": "image",
+  "image/webp": "image",
+  "image/gif": "image",
+  "image/avif": "image",
+  "image/bmp": "image",
+  // Vedi nota di sicurezza in testa: l'SVG non passa dal viewer immagini.
+  "image/svg+xml": "unsupported",
 
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
-    // .doc legacy (BIFF): nessun renderer client-side, resta il download.
-    "application/msword": "unsupported",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  // .doc legacy (BIFF): nessun renderer client-side, resta il download.
+  "application/msword": "unsupported",
 
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "sheet",
-    "application/vnd.ms-excel": "sheet",
-    "application/vnd.ms-excel.sheet.macroenabled.12": "sheet",
-    "application/vnd.oasis.opendocument.spreadsheet": "sheet",
-    "text/csv": "sheet",
-    "text/tab-separated-values": "sheet",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "sheet",
+  "application/vnd.ms-excel": "sheet",
+  "application/vnd.ms-excel.sheet.macroenabled.12": "sheet",
+  "application/vnd.oasis.opendocument.spreadsheet": "sheet",
+  "text/csv": "sheet",
+  "text/tab-separated-values": "sheet",
 
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "slides",
-    "application/vnd.ms-powerpoint": "unsupported",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "slides",
+  "application/vnd.ms-powerpoint": "unsupported",
 
-    "text/markdown": "markdown",
-    "text/x-markdown": "markdown",
+  "text/markdown": "markdown",
+  "text/x-markdown": "markdown",
 
-    "text/plain": "text",
-    "text/xml": "text",
-    "application/xml": "text",
-    "application/json": "text",
-    "text/yaml": "text",
-    "application/yaml": "text",
-};
+  "text/plain": "text",
+  "text/xml": "text",
+  "application/xml": "text",
+  "application/json": "text",
+  "text/yaml": "text",
+  "application/yaml": "text",
+}
 
 const EXTENSION_KINDS: Record<string, FileKind> = {
-    pdf: "pdf",
+  pdf: "pdf",
 
-    png: "image",
-    jpg: "image",
-    jpeg: "image",
-    webp: "image",
-    gif: "image",
-    avif: "image",
-    bmp: "image",
-    svg: "unsupported",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  webp: "image",
+  gif: "image",
+  avif: "image",
+  bmp: "image",
+  svg: "unsupported",
 
-    docx: "docx",
-    doc: "unsupported",
+  docx: "docx",
+  doc: "unsupported",
 
-    xlsx: "sheet",
-    xlsm: "sheet",
-    xls: "sheet",
-    ods: "sheet",
-    csv: "sheet",
-    tsv: "sheet",
+  xlsx: "sheet",
+  xlsm: "sheet",
+  xls: "sheet",
+  ods: "sheet",
+  csv: "sheet",
+  tsv: "sheet",
 
-    pptx: "slides",
-    ppt: "unsupported",
+  pptx: "slides",
+  ppt: "unsupported",
 
-    md: "markdown",
-    markdown: "markdown",
+  md: "markdown",
+  markdown: "markdown",
 
-    txt: "text",
-    log: "text",
-    json: "text",
-    xml: "text",
-    yaml: "text",
-    yml: "text",
-    ini: "text",
-};
+  txt: "text",
+  log: "text",
+  json: "text",
+  xml: "text",
+  yaml: "text",
+  yml: "text",
+  ini: "text",
+}
 
 /**
  * Ricostruisce l'URL di anteprima ufficiale di un documento Google a partire da
@@ -126,52 +126,52 @@ const EXTENSION_KINDS: Record<string, FileKind> = {
  * allowlist, se lo schema non è https o se non si riconosce un file id valido.
  */
 export function googleEmbedUrl(rawUrl: string): string | null {
-    let parsed: URL;
-    try {
-        parsed = new URL(rawUrl);
-    } catch {
-        return null; // URL relativo o malformato: non è un documento Google
+  let parsed: URL
+  try {
+    parsed = new URL(rawUrl)
+  } catch {
+    return null // URL relativo o malformato: non è un documento Google
+  }
+
+  if (parsed.protocol !== "https:") return null
+  if (!GOOGLE_EMBED_HOSTS.has(parsed.hostname)) return null
+
+  const segments = parsed.pathname.split("/").filter(Boolean)
+
+  // https://docs.google.com/<app>/d/<id>/edit → .../preview
+  const [app, marker, id] = segments
+  if (app && GOOGLE_APPS.has(app) && marker === "d" && id && GOOGLE_FILE_ID.test(id)) {
+    return `https://docs.google.com/${app}/d/${id}/preview`
+  }
+
+  // https://drive.google.com/file/d/<id>/view → .../preview
+  if (app === "file" && marker === "d" && id && GOOGLE_FILE_ID.test(id)) {
+    return `https://drive.google.com/file/d/${id}/preview`
+  }
+
+  // https://drive.google.com/open?id=<id>
+  if (app === "open") {
+    const openId = parsed.searchParams.get("id")
+    if (openId && GOOGLE_FILE_ID.test(openId)) {
+      return `https://drive.google.com/file/d/${openId}/preview`
     }
+  }
 
-    if (parsed.protocol !== "https:") return null;
-    if (!GOOGLE_EMBED_HOSTS.has(parsed.hostname)) return null;
-
-    const segments = parsed.pathname.split("/").filter(Boolean);
-
-    // https://docs.google.com/<app>/d/<id>/edit → .../preview
-    const [app, marker, id] = segments;
-    if (app && GOOGLE_APPS.has(app) && marker === "d" && id && GOOGLE_FILE_ID.test(id)) {
-        return `https://docs.google.com/${app}/d/${id}/preview`;
-    }
-
-    // https://drive.google.com/file/d/<id>/view → .../preview
-    if (app === "file" && marker === "d" && id && GOOGLE_FILE_ID.test(id)) {
-        return `https://drive.google.com/file/d/${id}/preview`;
-    }
-
-    // https://drive.google.com/open?id=<id>
-    if (app === "open") {
-        const openId = parsed.searchParams.get("id");
-        if (openId && GOOGLE_FILE_ID.test(openId)) {
-            return `https://drive.google.com/file/d/${openId}/preview`;
-        }
-    }
-
-    return null;
+  return null
 }
 
 /** Estensione in minuscolo, senza punto, da un nome file o da un path. */
 function extensionOf(value: string | undefined): string | undefined {
-    if (!value) return undefined;
-    const match = /\.([A-Za-z0-9]{1,8})$/.exec(value);
-    return match?.[1]?.toLowerCase();
+  if (!value) return undefined
+  const match = /\.([A-Za-z0-9]{1,8})$/.exec(value)
+  return match?.[1]?.toLowerCase()
 }
 
 /** Il mimeType può arrivare con i parametri (`text/plain; charset=utf-8`). */
 function normalizeMime(mimeType: string | null | undefined): string | undefined {
-    if (!mimeType) return undefined;
-    const bare = mimeType.split(";")[0]?.trim().toLowerCase();
-    return bare || undefined;
+  if (!mimeType) return undefined
+  const bare = mimeType.split(";")[0]?.trim().toLowerCase()
+  return bare || undefined
 }
 
 /**
@@ -186,15 +186,18 @@ function normalizeMime(mimeType: string | null | undefined): string | undefined 
  * resta in resolvePreview, dove è il rendering a dipenderne. Un'icona non
  * cambia perché il file è su Drive.
  */
-export function fileKindOf(meta: { title?: string; mimeType?: string | null }): FileKind | undefined {
-    // Il Content-Type dichiarato dal server è più affidabile del nome file.
-    const mime = normalizeMime(meta.mimeType);
-    if (mime && MIME_KINDS[mime]) return MIME_KINDS[mime];
+export function fileKindOf(meta: {
+  title?: string
+  mimeType?: string | null
+}): FileKind | undefined {
+  // Il Content-Type dichiarato dal server è più affidabile del nome file.
+  const mime = normalizeMime(meta.mimeType)
+  if (mime && MIME_KINDS[mime]) return MIME_KINDS[mime]
 
-    const extension = extensionOf(meta.title);
-    if (extension && EXTENSION_KINDS[extension]) return EXTENSION_KINDS[extension];
+  const extension = extensionOf(meta.title)
+  if (extension && EXTENSION_KINDS[extension]) return EXTENSION_KINDS[extension]
 
-    return undefined;
+  return undefined
 }
 
 /**
@@ -202,11 +205,11 @@ export function fileKindOf(meta: { title?: string; mimeType?: string | null }): 
  * serve solo a rendere parsabili gli URL relativi (es. `/api/files/<id>`).
  */
 function urlExtension(url: string): string | undefined {
-    try {
-        return extensionOf(new URL(url, "https://preview.invalid").pathname);
-    } catch {
-        return undefined;
-    }
+  try {
+    return extensionOf(new URL(url, "https://preview.invalid").pathname)
+  } catch {
+    return undefined
+  }
 }
 
 /**
@@ -224,22 +227,22 @@ function urlExtension(url: string): string | undefined {
  * PDF dei preventivi, serviti da una route senza estensione nell'URL.
  */
 const KIND_LABELS: Record<FileKind, string> = {
-    pdf: "PDF",
-    image: "Immagine",
-    docx: "Documento",
-    sheet: "Foglio di calcolo",
-    slides: "Presentazione",
-    markdown: "Markdown",
-    text: "Testo",
-    embed: "Documento Google",
-    unsupported: "File",
-};
+  pdf: "PDF",
+  image: "Immagine",
+  docx: "Documento",
+  sheet: "Foglio di calcolo",
+  slides: "Presentazione",
+  markdown: "Markdown",
+  text: "Testo",
+  embed: "Documento Google",
+  unsupported: "File",
+}
 
 export function fileTypeLabel(source: PreviewSource): string {
-    const extension = extensionOf(source.title) ?? urlExtension(source.url);
-    if (extension) return extension.toUpperCase();
+  const extension = extensionOf(source.title) ?? urlExtension(source.url)
+  if (extension) return extension.toUpperCase()
 
-    return KIND_LABELS[resolvePreview(source).kind];
+  return KIND_LABELS[resolvePreview(source).kind]
 }
 
 /**
@@ -250,39 +253,39 @@ export function fileTypeLabel(source: PreviewSource): string {
  * file scaricato, quindi copre i tipi che sappiamo nominare e tace sugli altri.
  */
 const MIME_EXTENSIONS: Record<string, string> = {
-    "application/pdf": "pdf",
+  "application/pdf": "pdf",
 
-    "image/png": "png",
-    "image/jpeg": "jpg",
-    "image/webp": "webp",
-    "image/gif": "gif",
-    "image/avif": "avif",
-    "image/bmp": "bmp",
-    "image/svg+xml": "svg",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+  "image/bmp": "bmp",
+  "image/svg+xml": "svg",
 
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
-    "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/msword": "doc",
 
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
-    "application/vnd.ms-excel": "xls",
-    "application/vnd.ms-excel.sheet.macroenabled.12": "xlsm",
-    "application/vnd.oasis.opendocument.spreadsheet": "ods",
-    "text/csv": "csv",
-    "text/tab-separated-values": "tsv",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.ms-excel": "xls",
+  "application/vnd.ms-excel.sheet.macroenabled.12": "xlsm",
+  "application/vnd.oasis.opendocument.spreadsheet": "ods",
+  "text/csv": "csv",
+  "text/tab-separated-values": "tsv",
 
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
-    "application/vnd.ms-powerpoint": "ppt",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+  "application/vnd.ms-powerpoint": "ppt",
 
-    "text/markdown": "md",
-    "text/x-markdown": "md",
+  "text/markdown": "md",
+  "text/x-markdown": "md",
 
-    "text/plain": "txt",
-    "text/xml": "xml",
-    "application/xml": "xml",
-    "application/json": "json",
-    "text/yaml": "yaml",
-    "application/yaml": "yaml",
-};
+  "text/plain": "txt",
+  "text/xml": "xml",
+  "application/xml": "xml",
+  "application/json": "json",
+  "text/yaml": "yaml",
+  "application/yaml": "yaml",
+}
 
 /**
  * @review - 2026-08-10
@@ -295,34 +298,35 @@ const MIME_EXTENSIONS: Record<string, string> = {
  * si aggiunge da mimeType o dal path dell'URL.
  */
 export function downloadName(source: PreviewSource): string {
-    const title = source.title?.trim() || "documento";
-    if (extensionOf(title)) return title;
+  const title = source.title?.trim() || "documento"
+  if (extensionOf(title)) return title
 
-    const mime = normalizeMime(source.mimeType);
-    const extension = (mime ? MIME_EXTENSIONS[mime] : undefined) ?? urlExtension(source.url);
+  const mime = normalizeMime(source.mimeType)
+  const extension = (mime ? MIME_EXTENSIONS[mime] : undefined) ?? urlExtension(source.url)
 
-    return extension ? `${title}.${extension}` : title;
+  return extension ? `${title}.${extension}` : title
 }
 
 export function resolvePreview(source: PreviewSource): ResolvedPreview {
-    // 1. Documenti Google: l'unico rendering possibile è l'embed ufficiale.
-    const embedUrl = googleEmbedUrl(source.url);
-    if (embedUrl) return { kind: "embed", embedUrl };
+  // 1. Documenti Google: l'unico rendering possibile è l'embed ufficiale.
+  const embedUrl = googleEmbedUrl(source.url)
+  if (embedUrl) return { kind: "embed", embedUrl }
 
-    // Il provider dice "documento Google" ma l'URL non è riconoscibile: senza un
-    // id non si costruisce un embed sicuro, quindi resta il link al provider.
-    const provider = source.provider ?? undefined;
-    if (provider && provider.startsWith("google") && provider !== "googleDrive") {
-        return { kind: "unsupported" };
-    }
+  // Il provider dice "documento Google" ma l'URL non è riconoscibile: senza un
+  // id non si costruisce un embed sicuro, quindi resta il link al provider.
+  const provider = source.provider ?? undefined
+  if (provider && provider.startsWith("google") && provider !== "googleDrive") {
+    return { kind: "unsupported" }
+  }
 
-    // 2. mimeType, poi estensione del titolo: la parte che non dipende dall'URL.
-    const byMeta = fileKindOf(source);
-    if (byMeta) return { kind: byMeta, extension: extensionOf(source.title) };
+  // 2. mimeType, poi estensione del titolo: la parte che non dipende dall'URL.
+  const byMeta = fileKindOf(source)
+  if (byMeta) return { kind: byMeta, extension: extensionOf(source.title) }
 
-    // 3. Estensione dal path dell'URL, ultima risorsa quando il titolo non ce l'ha.
-    const extension = urlExtension(source.url);
-    if (extension && EXTENSION_KINDS[extension]) return { kind: EXTENSION_KINDS[extension], extension };
+  // 3. Estensione dal path dell'URL, ultima risorsa quando il titolo non ce l'ha.
+  const extension = urlExtension(source.url)
+  if (extension && EXTENSION_KINDS[extension])
+    return { kind: EXTENSION_KINDS[extension], extension }
 
-    return { kind: "unsupported", extension: extensionOf(source.title) ?? extension };
+  return { kind: "unsupported", extension: extensionOf(source.title) ?? extension }
 }

@@ -1,0 +1,39 @@
+import { Tag } from "@virgositesdev/ui/components/tag"
+
+export const meta = {
+  title: "Tag",
+  description:
+    "Un'etichetta compatta per marcare un valore: nome del file, stato, categoria. Due tipi, uno strato.",
+}
+
+`Tag` è un'etichetta di riga: un riquadro che si chiude sul contenuto (`w-fit`),
+si stira sull'altezza della riga (`!h-full`) e centra il suo testo. Di default è
+grigio; con `type="destructive"` diventa di avviso.
+
+<Variants columns={2}>
+  <Variant label="generic">
+    <div className="flex h-6 items-center">
+      <Tag>PDF</Tag>
+    </div>
+  </Variant>
+  <Variant label="destructive">
+    <div className="flex h-6 items-center">
+      <Tag type="destructive">XLSX</Tag>
+    </div>
+  </Variant>
+</Variants>
+
+Ha una sola misura fissa (il testo, 12px medium) e delega il resto: è pensato
+per stare dentro una riga che gli dà l'altezza, come [`SidebarItem`](/ui/components/sidebar-item),
+che ci mostra l'estensione di un file.
+
+## Props
+
+| Prop              | Tipo                        | Default     |
+| ----------------- | --------------------------- | ----------- |
+| `type`            | `"generic"` \| `"destructive"` | `"generic"`|
+| `children`        | `ReactNode`                 | —           |
+| `contentClassName`| `string`                    | `""`        |
+
+`contentClassName` arriva al testo: è il modo per aggiungere un ritocco al
+contenuto (es. `uppercase`, come nel `SidebarItem`).

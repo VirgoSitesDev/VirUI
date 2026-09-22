@@ -1,0 +1,153 @@
+import { MotionDemo, SwapDemo } from "@/components/docs/demos"
+import { Motion, Reveal, Swap } from "@virgositesdev/ui/components/motion"
+
+export const meta = {
+  title: "Motion",
+  description:
+    "Il pulsante che scopre e nasconde spazio e contenuto con una sola porta: il motore CSS-only che sostituisce Animated.",
+}
+
+<Callout tone="note" title="Sostituisce Animated">
+  Questo componente è nuovo e sostituisce `Animated`, deprecato a causa dei
+  problemi della View Transition API (congelava l'intera pagina durante
+  l'animazione). Qui non c'è nessuna API di browser: solo classi, `transition`,
+  e le variabili di `transitions.css`.
+</Callout>
+
+`Motion` ha una sola cosa da sapere, `open`. Due gli assi che muove, in modo
+indipendente:
+
+- **lo spazio** che il contenuto occupa (asse `space`, che si apre e richiude);
+- **il contenuto** che entra ed esce nel suo ritaglio (asse `entry` / `exit`).
+
+Il primo lo decide la larghezza o l'altezza della traccia, il secondo le
+`animation` (`motion-in-*` / `motion-out-*`). Nei gadget della pagina, `Motion`
+fa anche da base per `Accordion` e `NotificationProvider`.
+
+<Preview
+  code={`<Motion space="y" open={open} entry="slide-down">
+  <div>Il contenuto, vedi demo in fondo alla pagina</div>
+</Motion>`}
+>
+  <MotionDemo />
+</Preview>
+
+## I due assi, separati
+
+Per riaprirsi, `Motion` ha due state machine indipendenti: lo spazio può
+muoversi senza toccare il contenuto, e viceversa.
+
+- `space="x"` apre e chiude una traccia di colonna (`0fr` → `1fr`):
+  il contenuto scopre il suo orizzonte. È il default.
+- `space="y"` fa lo stesso sulle righe: è l'asse giusto per un accordion.
+- `space="none"` non muove lo spazio: il contenuto si sovrappone a ciò che
+  viene dopo (a overlay), ed entra ed esce col suo ritaglio.
+
+<Variants columns={3}>
+  <Variant label="space x">
+    <Motion space="x" open className="min-w-[12ch] max-w-[40ch]">
+      <div className="rounded-[12px] border p-3 text-sm">
+        Una colonna che si apre e si chiude
+      </div>
+    </Motion>
+  </Variant>
+  <Variant label="space y">
+    <Motion space="y" open>
+      <div className="rounded-[12px] border p-3 text-sm">
+        Una riga che si apre e si chiude
+      </div>
+    </Motion>
+  </Variant>
+  <Variant label="space none">
+    <Motion space="none" entry="fade" className="pointer-events-none">
+      <div className="rounded-[12px] border p-3 text-sm">
+        Compare e sparisce al suo posto
+      </div>
+    </Motion>
+  </Variant>
+</Variants>
+
+`entry` dice da dove il contenuto arriva al suo posto; `exit` dice dove va
+quando se ne va. Di default `exit` è l'**opposto** di `entry` (quello che
+viene giù, esce verso il basso, `slide-down` in, `slide-up` out) — si può
+cambiare con `mirror()`, o fornire un `exit` esplicito.
+
+## Il contenuto resta montato
+
+La regola di `Motion` è una: **i figli restano montati**. Non è `Motion` a
+scoprirli o nasconderli (li ritaglia e li sovrappone), quindi anche l'uscita si
+anima davvero. Quando lo spazio è chiuso, i figli che erano visibili con
+l'ultimo `open` restano al loro posto — nascosti, ma sempre nel documento.
+
+## Timing
+
+Tutte le misure di tempo vivono in `transitions.css`, e `Motion` non le ricopia
+mai: `--motion-duration` (600ms) per durata, `--motion-ease` per la curva. Le
+`animation` (contenuto) leggono quelle variabili; i `transitionDelay` dello
+spazio leggono le stesse variabili, così i due assi restano in fase.
+
+<Motion space="y" open className="w-full">
+  <Reveal>
+    <div className="rounded-[12px] border p-4 text-sm dark:**:!text-white">
+      Quando l'ingresso è animato, il contenuto aspetta che lo spazio si apra:
+      la sequenza è spazio → contenuto, e si inverte in uscita (contenuto → spazio).
+    </div>
+  </Reveal>
+</Motion>
+
+## Swap
+
+`Swap` è la sorellina di `Motion` per cambiare **due** contenuti al posto di
+uno: a ogni cambio di `swapKey` quello che se ne va scorre via nella direzione
+data (`direction`), quello che entra arriva dal lato opposto. `swapKey` può
+essere qualsiasi cosa (un numero, una stringa): è solo la firma della versione
+mostrata.
+
+<Preview
+  code={`<Swap swapKey={turn} direction={forward ? "forward" : "back"}>
+  <div>Il contenuto attuale</div>
+</Swap>`}
+>
+  <SwapDemo />
+</Preview>
+
+## Reveal
+
+`Reveal` è il ritaglio: un `div` con `min-w-0 overflow-hidden`. Si usa da solo
+quando serve solo il taglio, senza animazione.
+
+## Props
+
+### Motion
+
+| Prop             | Tipo                                        | Default     |
+| ---------------- | ------------------------------------------- | ----------- |
+| `open`           | `boolean`                                   | —           |
+| `space`          | `"x"` \| `"y"` \| `"none"`                  | `"x"`       |
+| `entry`          | `MotionEffect` \| `"none"`                  | `"none"`    |
+| `exit`           | `MotionEffect` \| `"none"`                  | `mirror()`  |
+| `delay`          | `string`                                    | —           |
+| `span`           | `number` \| `[number, number]`              | —           |
+| `basis`          | `number`                                    | —           |
+| `gap`            | `number`                                    | `20`        |
+| `grow`           | `boolean`                                   | `false`     |
+| `height`         | `string`                                    | —           |
+| `onRest`         | `() => void`                                | —           |
+| `className`      | `string`                                    | —           |
+| `contentClassName` | `string`                                  | —           |
+| `style`          | `CSSProperties`                             | —           |
+| `onClick`        | `(e) => void`                               | —           |
+
+`MotionEffect` è `"fade"` \| `"slide-up"` \| `"slide-down"` \| `"slide-left"`
+\| `"slide-right"`. Lo spazio di `Motion` a `span={2}` occupa due delle cinque
+colonne della griglia: un valore pari è ciò che rende il movimento lineare per i
+vicini.
+
+### Swap
+
+| Prop             | Tipo                                        | Default    |
+| ---------------- | ------------------------------------------- | ---------- |
+| `swapKey`        | `unknown`                                   | —          |
+| `direction`      | `"forward"` \| `"back"`                     | `"forward"`|
+| `className`      | `string`                                    | —          |
+| `contentClassName` | `string`                                  | —          |

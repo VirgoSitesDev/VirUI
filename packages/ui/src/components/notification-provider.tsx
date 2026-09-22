@@ -11,90 +11,59 @@
 
 "use client";
 
+import { Motion } from "./motion";
 import { Notification } from "./notification";
 import { dismiss, useNotifications } from "../lib/notifications";
-import { cl } from "../lib/utils";
 
 /**
- * @review - 2026-08-31
- * Il posto in cui vivono TUTTE le notifiche dell'app: si monta una volta sola
- * nel guscio, e da lì in poi mostrarne una è `notify()` (lib/notifications.ts)
- * da qualunque punto del codice.
+ * @review - 2026-09-03
+ * Il POSTO delle notifiche nella riga dell'Header, e la messa in fila dei due
+ * movimenti che lo riguardano.
  *
- * Esiste per le due cose che la singola notifica non può sapere: chi ha sopra
- * e sotto, e la live region.
+ * La sequenza chiesta, e il motivo per cui è una sequenza e non un movimento
+ * solo: la notifica non ha spazio dove entrare finché il box alla sua sinistra
+ * non gliel'ha lasciato. Quindi
  *
- * ── Perché la live region sta QUI e non sulla notifica ──────────────────────
- * Perché deve essere già nel DOM, e vuota, PRIMA che arrivi il testo. Una
- * region inserita con il contenuto già dentro viene annunciata in modo
- * inaffidabile: gli screen reader leggono le MUTAZIONI di una region che
- * stavano osservando, e una region appena nata non era osservata da nessuno.
- * Montata una volta sola nel guscio, questa è sempre lì: quando `notify()`
- * aggiunge un elemento, per la tecnologia assistiva è un cambiamento dentro
- * una region viva, che è il caso che funziona. Di conseguenza `role="status"`
- * è sparito dalla singola Notification: lasciarcelo darebbe live region
- * annidate, e l'annuncio doppio o perso.
+ *   entrata:  il posto si allarga → poi la notifica scende dall'alto
+ *   uscita:   la notifica risale → poi il posto si richiude
  *
- * È anche il motivo per cui questo componente va montato in una parte del
- * guscio che SOPRAVVIVE alla navigazione. Dentro una pagina la region si
- * smonterebbe e rimonterebbe a ogni cambio di rotta, cioè non sarebbe
- * persistente, cioè saremmo di nuovo al caso che non funziona.
+ * Le due fasi non si sovrappongono mai, e ognuna dura una `--motion-duration`.
  *
- * `polite` e non `assertive` perché una notifica non interrompe: aspetta che
- * chi legge abbia finito la frase in corso.
+ * Come sono messe in fila, che è la parte da non rifare a mano ogni volta:
  *
- * ── Dove compaiono le notifiche lo decide chi monta ─────────────────────────
- * Qui dentro non c'è nessun `fixed`, e non è una dimenticanza. Le notifiche
- * stanno nel FLUSSO: sono un elemento come gli altri dentro il contenitore in
- * cui lo metti, e quando ne entra una i fratelli si spostano per farle posto.
- * Posizione e larghezza arrivano da `className`, come per la singola
- * Notification, che è un box `w-full` che non sa dove si trova. Sfilarle dal
- * flusso qui vorrebbe dire deciderlo per tutta l'app, e nell'app non stanno al
- * centro dello schermo ma in uno slot preciso, in riga con altri componenti.
+ * - in ENTRATA non c'è niente da dichiarare: la notifica sta DENTRO questo
+ *   posto, e `Motion` fa aspettare da sé chi si trova dentro uno spazio che si
+ *   sta ancora aprendo. Ed è una `animation` con fill `both`, quindi durante
+ *   l'attesa sta già sopra il bordo invece di stare ferma al suo posto in
+ *   bella vista;
+ * - in USCITA, di nuovo niente: la notifica
+ *   resta nella lista fino a uscita FINITA (si toglie da sola in `onRest`,
+ *   vedi notification.tsx), quindi `items.length` diventa zero — e il posto
+ *   comincia a chiudersi — esattamente quando lei ha finito di andarsene.
  *
- * Perché i fratelli SCIVOLINO invece di dissolvere devono essere `<Animated>`:
- * il riassestamento avviene dentro `animate()`, ma la View Transition API muove
- * con continuità solo ciò che ha un `view-transition-name` — tutto il resto
- * finisce nella foto della radice.
+ * Il box alla sinistra non deve fare niente: si stringe perché è lui a
+ * prendersi lo spazio libero della riga (`grow`), e il flusso flex lo aggiorna
+ * a ogni fotogramma mentre questa larghezza cresce.
  *
- * ── `empty:absolute`, cioè il gap del genitore ──────────────────────────────
- * Questo nodo c'è sempre, anche senza notifiche, perché la live region deve
- * essere persistente. Ma un figlio vuoto resta comunque un flex item, e in un
- * genitore con `gap` la sua sola presenza raddoppia lo spazio fra i vicini:
- * due gap invece di uno, con il layout che si allarga senza motivo.
+ * `span={2}` non è una scelta estetica ma il motivo per cui quel box si
+ * muove BENE. Uno spazio senza larghezza dichiarata si apre sulla misura
+ * naturale del contenuto, e lì la traccia `0fr → 1fr` non dà ai vicini una
+ * progressione lineare: il grid container è dimensionato sul contenuto, quindi
+ * la traccia prende quasi subito tutta la sua misura e i vicini SCATTANO fino
+ * a un passo dalla fine, per poi finire in scioltezza. Con una larghezza
+ * dichiarata si interpolano due lunghezze — zero e due colonne — e il
+ * movimento è lineare per tutti.
  *
- * Da vuoto lo sfiliamo quindi dal flusso, e un elemento assolutamente
- * posizionato non è un flex item — la spec lo esclude dal flex layout, quindi
- * il genitore torna a vedere due figli adiacenti e un gap solo. `absolute` e
- * non `display: none` perché il nodo deve restare RENDERIZZATO: nascosto
- * sparirebbe dall'albero di accessibilità, la region smetterebbe di essere
- * osservata e torneremmo agli annunci inaffidabili. Senza offset resta al suo
- * posto statico, e comunque non dipinge niente perché è vuoto.
+ * Il contenitore è la LIVE REGION degli annunci: `role="status"` +
+ * `aria-live="polite"` su un nodo che esiste sempre, anche vuoto. Una region
+ * che nasce col testo già dentro non viene osservata da nessuno nel momento in
+ * cui il testo compare, quindi non verrebbe annunciata.
  *
- * `:empty` combacia con quello che fa React qui: con la lista vuota
- * `items.map()` non produce nodi, e JSX non lascia nodi di testo attorno.
- *
- * ── Perché `onEnd` e non l'auto-smontaggio ──────────────────────────────────
- * Quando la barra arriva in fondo la notifica lo DICE invece di sparire da
- * sola, e a toglierla dalla lista è `dismiss`. Così l'uscita animata e la
- * rimozione dallo stato sono un gesto solo — se la notifica si smontasse per
- * conto proprio, il suo elemento resterebbe nella lista per sempre e il
- * contenitore accumulerebbe nodi che non disegnano niente.
- *
- * `key={item.id}` è il pezzo che rende ogni notifica un'istanza NUOVA:
- * l'entrata è un effect che gira una volta, quindi due notifiche di seguito
- * devono essere due montaggi diversi. Con l'id dello store viene gratis, e
- * sparisce il contratto implicito "ricordati di passare un key diverso" che
- * prima era a carico di chi usava il componente.
- *
- * ── Perché "Provider" senza un Context ──────────────────────────────────────
- * Il nome dice il RUOLO, che è quello di un provider: si monta una volta in
- * cima all'app ed è ciò che rende disponibile la funzionalità a tutto il
- * resto. Che sotto non ci sia un `createContext` ma uno store a modulo è un
- * dettaglio di implementazione, ed è anzi un vantaggio (vedi
- * lib/notifications.ts): `notify()` funziona anche dove un Context non si
- * potrebbe leggere. Per la stessa ragione non prende `children`: non avvolge
- * niente, sta nello slot in cui vuoi le notifiche, non attorno all'albero.
+ * @review - 2026-09-22
+ * Portata da Wezy: lo slot passa dal `div` + `empty:absolute` al `Motion` con
+ * `open={items.length > 0}`, che apre e chiude la traccia della griglia con la
+ * stessa animazione del resto (motore CSS-only, vedi lib/transition.ts). La
+ * live region resta sul nodo interno, montato sempre.
  */
 export interface NotificationProviderProps {
     /**
@@ -107,10 +76,10 @@ export interface NotificationProviderProps {
 }
 
 /**
- * `client component` Mounts and owns every notification of the app, see the
- * note above. Mount it ONCE, in the app shell, exactly where notifications
- * should appear: it sits in the normal flow and pushes its siblings. Then show
- * a notification with `notify()` (lib/notifications.ts), from anywhere.
+ * Mounts and owns every notification of the app, see the note above. Mount it
+ * ONCE, in the app shell, exactly where notifications should appear: it sits in
+ * the normal flow and pushes its siblings. Then show a notification with
+ * `notify()` (lib/notifications.ts), from anywhere.
  * @param className string? - position and width of the slot, see `NotificationProviderProps.className` above
  * @example
  *  // in the app shell, once, in the slot where they belong
@@ -128,14 +97,12 @@ export function NotificationProvider({ className }: NotificationProviderProps) {
     const items = useNotifications();
 
     return (
-        <div
-            role="status"
-            aria-live="polite"
-            className={cl("flex flex-col gap-[8px] empty:absolute", className)}
-        >
-            {items.map((item) => (
-                <Notification key={item.id} {...item} onEnd={() => dismiss(item.id)} />
-            ))}
-        </div>
+        <Motion grow space="x" open={items.length > 0} span={2} height="100%" className={className}>
+            <div role="status" aria-live="polite" className="flex flex-col w-full h-full gap-[8px]">
+                {items.map((item) => (
+                    <Notification key={item.id} {...item} onEnd={() => dismiss(item.id)} />
+                ))}
+            </div>
+        </Motion>
     );
 }

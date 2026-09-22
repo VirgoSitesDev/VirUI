@@ -14,7 +14,10 @@
     "skipLibCheck": true,
     "strict": true,
     "jsx": "react-jsx",
-    "lib": ["dom", "ES2015"],
+    // @review - 2026-09-18 — DOM.Iterable necessario: senza, `NodeListOf` non
+    // ha [Symbol.iterator] e fallisce lo spread (`...querySelectorAll`) in
+    // copyScroll (motion.tsx).
+    "lib": ["dom", "DOM.Iterable", "ES2015"],
     "target": "es6",
     // Questo package non emette MAI con tsc (compila tsup, vedi tsup.config.ts):
     // `noEmit` tiene spenti i controlli su rootDir/outDir, che altrimenti

@@ -127,7 +127,7 @@ export const getNavigation = cache(async (): Promise<NavItem[]> => {
   const componentDocs = await documentedSlugs("ui/components")
 
   return [
-    { title: "Installation", href: "/installation", documented: true },
+    { title: "Installation", href: "/", documented: true },
     { title: "Contributions", href: "/contributions", documented: true },
     {
       title: "icons",

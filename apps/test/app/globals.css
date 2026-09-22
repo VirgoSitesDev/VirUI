@@ -124,35 +124,37 @@
 }
 
 /**
- * Replay isolato nelle anteprime.
+ * Replay isolato nelle anteprime (retaggio View Transition API).
+ *
+ * @review 2026-09-22
+ * Queste regole riguardano il VECCHIO motore `Animated`, che usava la View
+ * Transition API e i `view-transition-name`. Con il motore attuale (Motion,
+ * CSS-only) non c'è nessuna transizione di documento: ogni elemento anima per
+ * conto proprio e queste regole non nominano più nulla. Si tengono ancora per
+ * i demo legacy che dentro la tela hanno la classe `.vt`, oppure per il
+ * confronto con `replay.tsx` che le legge — ma di fatto non agiscono mai.
+ *
+ * Storia, perché resta nel codice:
  *
  * `startViewTransition` fotografa l'intero DOCUMENTO e anima ogni elemento che
- * abbia un `view-transition-name`. Le anteprime della documentazione sono
+ * abbia un `view-transition-name`. Le anteprime della documentazione erano
  * decine di <Animated> tutti montati insieme nella stessa pagina, quindi
- * qualunque transizione aperta da una le coinvolgerebbe tutte.
+ * qualunque transizione aperta da una le coinvolgeva tutte.
  *
- * @review
- * La regola è a INCLUSIONE, non a esclusione, e la differenza è il bug che
- * l'ha riscritta.
+ * La regola qui sotto è a INCLUSIONE, non a esclusione. Prima i nomi erano
+ * accesi di default e venivano spenti mentre un replay era in corso. Ma così
+ * un'anteprima era protetta SOLO durante un replay dichiarato: bastava che una
+ * transizione la aprisse qualcun altro — una cella con `engine="view-transition"`
+ * dentro una griglia in `autoReplay` — e ogni <Animated> della pagina ci
+ * finiva dentro. Il sintomo: la <Preview> in cima, ferma, si rigiocava a ogni
+ * giro della griglia sotto.
  *
- * Prima i nomi erano accesi di default e venivano spenti mentre un replay era
- * in corso (`:root[data-replaying] .vt`). Ma così un'anteprima era protetta
- * SOLO durante un replay dichiarato: bastava che una transizione la aprisse
- * qualcun altro — una cella `engine="view-transition"` dentro una griglia in
- * `autoReplay`, il caso di ui/components/animated — e ogni <Animated> della
- * pagina ci finiva dentro. Il sintomo: la <Preview> in cima, ferma, si
- * rigiocava a ogni giro della griglia sotto.
- *
- * Adesso dentro un'anteprima (`[data-preview-stage]`, messo da
- * components/docs/replay.tsx su OGNI tela) i nomi sono spenti sempre, e li
- * riaccende solo la tela che sta effettivamente rianimando. Il default è
- * "questa anteprima non partecipa a niente", che è la cosa vera: un'anteprima
- * si anima quando gliel'ha chiesto il suo tasto o il suo loop, mai perché è
- * successo qualcosa altrove nella pagina.
- *
- * Vale solo per le anteprime: il resto dell'app continua ad animarsi
- * normalmente, ed è il motivo per cui questa regola sta qui e non in
- * transitions.css.
+ * La cura era: dentro un'anteprima (`[data-preview-stage]`, messo da
+ * components/docs/replay.tsx su OGNI tela) i nomi spenti sempre, riaccesi
+ * solo dalla tela che sta effettivamente rianimando. Il default era "questa
+ * anteprima non partecipa a niente" — la cosa vera — e qui sta il motivo per
+ * cui la regola viveva in questo file e non in transitions.css: valeva solo
+ * per le anteprime, il resto dell'app continuava ad animarsi normalmente.
  */
 [data-preview-stage] .vt {
   view-transition-name: none;
@@ -169,6 +171,9 @@
  * uno dentro l'altro, quindi il selettore li attraversa invece di chiederli
  * sullo stesso nodo. Chiedendoli insieme la regola non farebbe mai presa sul
  * caso con il tasto — cioè proprio quello che deve animarsi.
+ *
+ * Con il motore attuale non c'è più nulla da riaccendere: la teoria resta, per
+ * chiunque voglia rimettere in scena un demo `.vt`.
  */
 [data-replaying] .vt {
   view-transition-name: var(--vt-name);

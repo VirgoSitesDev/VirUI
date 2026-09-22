@@ -9,11 +9,11 @@
  * @author @Riky04-theSwagOne
  */
 
-"use client";
+"use client"
 
-import { useSyncExternalStore } from "react";
-import { animate } from "./transition";
-import type { NotificationProps } from "../components/notification";
+import { useSyncExternalStore } from "react"
+import { animate } from "./transition"
+import type { NotificationProps } from "../components/notification"
 
 /*
  * Chi possiede la vita di una notifica.
@@ -49,7 +49,7 @@ import type { NotificationProps } from "../components/notification";
  */
 
 export interface NotificationItem extends NotificationProps {
-    id: string
+  id: string
 }
 
 /**
@@ -58,18 +58,18 @@ export interface NotificationItem extends NotificationProps {
  * vecchia con la nuova per identità, quindi mutare l'array in posto non
  * verrebbe visto come un cambiamento.
  */
-let items: NotificationItem[] = [];
+let items: NotificationItem[] = []
 
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
+const listeners = new Set<() => void>()
+const emit = () => listeners.forEach((l) => l())
 
 /**
  * Fotografia lato server, sempre la STESSA. Restituire un `[]` nuovo a ogni
  * chiamata manderebbe React in loop: ogni confronto direbbe "è cambiato".
  */
-const EMPTY: NotificationItem[] = [];
+const EMPTY: NotificationItem[] = []
 
-let counter = 0;
+let counter = 0
 
 /**
  * Mostra una notifica. Chiamabile da ovunque, anche fuori da React.
@@ -94,12 +94,12 @@ let counter = 0;
  *  socket.on("open", () => dismiss(id));
  */
 export function notify(item: NotificationProps): string {
-    const id = `notification-${++counter}`;
-    animate(() => {
-        items = [...items, { ...item, id }];
-        emit();
-    });
-    return id;
+  const id = `notification-${++counter}`
+  animate(() => {
+    items = [...items, { ...item, id }]
+    emit()
+  })
+  return id
 }
 
 /**
@@ -114,10 +114,10 @@ export function notify(item: NotificationProps): string {
  * @param id string - l'id restituito da `notify`
  */
 export function dismiss(id: string): void {
-    animate(() => {
-        items = items.filter((i) => i.id !== id);
-        emit();
-    });
+  animate(() => {
+    items = items.filter((i) => i.id !== id)
+    emit()
+  })
 }
 
 /**
@@ -126,14 +126,14 @@ export function dismiss(id: string): void {
  * @returns `NotificationItem[]`
  */
 export function useNotifications(): NotificationItem[] {
-    return useSyncExternalStore(
-        (l) => {
-            listeners.add(l);
-            return () => {
-                listeners.delete(l);
-            };
-        },
-        () => items,
-        () => EMPTY,
-    );
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => {
+        listeners.delete(l)
+      }
+    },
+    () => items,
+    () => EMPTY,
+  )
 }

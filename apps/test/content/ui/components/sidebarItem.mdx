@@ -1,0 +1,49 @@
+import { SidebarItem } from "@virgositesdev/ui/components/sidebarItem"
+
+export const meta = {
+  title: "SidebarItem",
+  description:
+    "La riga di un file nella sidebar: icona del provider, nome ed estensione nel `Tag`. Pronta per il drag-and-drop.",
+}
+
+`SidebarItem` è la riga di un file: l'icona del provider alla sinistra, il nome
+a fianco e l'estensione nel `Tag` in maiuscolo. È già pronta per essere
+trascinata (`cursor-grab`): abbinala al `Draggable` di [`Dnd`](/ui/components/dnd).
+
+<Preview
+  code={`<SidebarItem provider="pdf" title="Relazione trimestrale.pdf" />`}
+>
+  <div className="flex w-full max-w-[420px] flex-col gap-2 rounded-[12px] border p-2">
+    <SidebarItem provider="pdf" title="Relazione trimestrale.pdf" />
+    <SidebarItem provider="googleDocs" title="Verbale riunione.docx" />
+    <SidebarItem provider="onedrive" title="Statuti e moduli.xlsx" />
+  </div>
+</Preview>
+
+## Il nome e l'estensione
+
+`SidebarItem` divide `title` in nome ed estensione sull'ultimo punto
+(`file.pdf` → nome `file`, estensione `pdf`). L'estensione non è decorativa: è
+un dato, e come tutti i dati evade nello `Tag` perché l'occhio la salti se non
+serve.
+
+Un titolo **senza** punto resta integro: `SidebarItem` divide solo dove c'è
+davvero un'estensione da mostrare, e non disegna un `Tag` vuoto.
+
+## L'icona: il tipo comanda
+
+L'icona arriva da [`FileIcon`](/ui/components/file-icon) e segue la stessa
+regola: il **tipo vince sul provider**. Con `mimeType` che contraddice il
+provider, vince il mimetype — è il tipo del file, non la sua casa, a dire che
+icona disegnare.
+
+## Props
+
+| Prop       | Tipo             | Default |
+| ---------- | ---------------- | ------- |
+| `provider` | `FileProviderEnum` | —      |
+| `title`    | `string`         | —       |
+| `mimeType` | `string`         | —       |
+
+`FileProviderEnum` e i valori che accetta sono descritti nella pagina di
+[`FileIcon`](/ui/components/file-icon).

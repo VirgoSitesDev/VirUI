@@ -9,10 +9,10 @@
  * @author @Riky04-theSwagOne
  */
 
-"use client";
+"use client"
 
-import { useEffect, useRef, useState } from "react";
-import { cl } from "../lib/utils";
+import { useEffect, useRef, useState } from "react"
+import { cl } from "../lib/utils"
 
 /**
  * @review - 2026-08-07
@@ -45,13 +45,13 @@ import { cl } from "../lib/utils";
  * lo richiedono davvero.
  */
 export interface MarqueeTextProps {
-    /**
-     * Il testo. Stringa e non ReactNode di proposito: finisce anche nel
-     * `title` del contenitore, e da un nodo React non si ricava un testo da
-     * mettere in un attributo.
-     */
-    children: string
-    className?: string
+  /**
+   * Il testo. Stringa e non ReactNode di proposito: finisce anche nel
+   * `title` del contenitore, e da un nodo React non si ricava un testo da
+   * mettere in un attributo.
+   */
+  children: string
+  className?: string
 }
 
 /**
@@ -63,10 +63,10 @@ export interface MarqueeTextProps {
  * quella dell'INTERO ciclo, soste comprese, mentre la velocità si ragiona sul
  * solo tratto in movimento.
  */
-const SPEED = 40;
-const TRAVEL_SHARE = 0.6;
-const MIN_DURATION = 4;
-const MAX_DURATION = 24;
+const SPEED = 40
+const TRAVEL_SHARE = 0.6
+const MIN_DURATION = 4
+const MAX_DURATION = 24
 
 /**
  * @param children string - label text, see `MarqueeTextProps.children` above
@@ -74,61 +74,65 @@ const MAX_DURATION = 24;
  * @returns `React.ReactNode`
  */
 export function MarqueeText({ children, className }: MarqueeTextProps) {
-    const viewport = useRef<HTMLSpanElement>(null);
-    const [overflow, setOverflow] = useState(0);
+  const viewport = useRef<HTMLSpanElement>(null)
+  const [overflow, setOverflow] = useState(0)
 
-    useEffect(() => {
-        const element = viewport.current;
-        if (!element) return;
+  useEffect(() => {
+    const element = viewport.current
+    if (!element) return
 
-        /**
-         * `Math.ceil`: gli arrotondamenti sub-pixel di scrollWidth/clientWidth
-         * possono lasciare mezzo pixel di testo fuori, che a fine corsa si vede
-         * come una lettera tagliata.
-         */
-        const measure = () => setOverflow(Math.max(0, Math.ceil(element.scrollWidth - element.clientWidth)));
+    /**
+     * `Math.ceil`: gli arrotondamenti sub-pixel di scrollWidth/clientWidth
+     * possono lasciare mezzo pixel di testo fuori, che a fine corsa si vede
+     * come una lettera tagliata.
+     */
+    const measure = () =>
+      setOverflow(Math.max(0, Math.ceil(element.scrollWidth - element.clientWidth)))
 
-        measure();
+    measure()
 
-        /**
-         * Il contenitore cambia larghezza sotto i piedi: nella riga WeDo il
-         * bottone "Elimina" entra in hover e si prende una fetta di spazio
-         * (vedi ToDo in blocks/sidebar). Senza osservarlo, la distanza
-         * resterebbe quella misurata da riga larga e in hover il testo si
-         * fermerebbe prima della fine.
-         */
-        const observer = new ResizeObserver(measure);
-        observer.observe(element);
-        return () => observer.disconnect();
-    }, [children]);
+    /**
+     * Il contenitore cambia larghezza sotto i piedi: nella riga WeDo il
+     * bottone "Elimina" entra in hover e si prende una fetta di spazio
+     * (vedi ToDo in blocks/sidebar). Senza osservarlo, la distanza
+     * resterebbe quella misurata da riga larga e in hover il testo si
+     * fermerebbe prima della fine.
+     */
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [children])
 
-    const duration = overflow > 0
-        ? Math.min(MAX_DURATION, Math.max(MIN_DURATION, overflow / (SPEED * TRAVEL_SHARE)))
-        : 0;
+  const duration =
+    overflow > 0
+      ? Math.min(MAX_DURATION, Math.max(MIN_DURATION, overflow / (SPEED * TRAVEL_SHARE)))
+      : 0
 
-    return (
-        /**
-         * `title` sempre presente, anche quando il testo ci sta: è la via di
-         * riserva per chi ha le animazioni ridotte dal sistema (l'animazione
-         * viene spenta e il testo resta tagliato) e per chi non ha voglia di
-         * aspettare il giro dello scorrimento.
-         */
-        <span
-            ref={viewport}
-            title={children}
-            className={cl("block w-full min-w-0 overflow-hidden whitespace-nowrap", className)}
-        >
-            <span
-                className={cl("inline-block whitespace-nowrap", overflow > 0 && "marquee-scroll")}
-                style={overflow > 0
-                    ? ({
-                        "--marquee-shift": `-${overflow}px`,
-                        "--marquee-duration": `${duration}s`,
-                    } as React.CSSProperties)
-                    : undefined}
-            >
-                {children}
-            </span>
-        </span>
-    );
+  return (
+    /**
+     * `title` sempre presente, anche quando il testo ci sta: è la via di
+     * riserva per chi ha le animazioni ridotte dal sistema (l'animazione
+     * viene spenta e il testo resta tagliato) e per chi non ha voglia di
+     * aspettare il giro dello scorrimento.
+     */
+    <span
+      ref={viewport}
+      title={children}
+      className={cl("block w-full min-w-0 overflow-hidden whitespace-nowrap", className)}
+    >
+      <span
+        className={cl("inline-block whitespace-nowrap", overflow > 0 && "marquee-scroll")}
+        style={
+          overflow > 0
+            ? ({
+                "--marquee-shift": `-${overflow}px`,
+                "--marquee-duration": `${duration}s`,
+              } as React.CSSProperties)
+            : undefined
+        }
+      >
+        {children}
+      </span>
+    </span>
+  )
 }

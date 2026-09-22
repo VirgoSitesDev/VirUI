@@ -52,12 +52,12 @@ const MAX_DENOMINATOR = 12
  * forma ridotta, quindi 2/4 e 1/2 producono la stessa classe.
  */
 function toFraction(n: number): { s: number; t: number } | null {
-    for (let t = 2; t <= MAX_DENOMINATOR; t++) {
-        const s = Math.round(n * t)
-        if (s < 1 || s >= t) continue
-        if (Math.abs(s / t - n) < 1e-9) return { s, t }
-    }
-    return null
+  for (let t = 2; t <= MAX_DENOMINATOR; t++) {
+    const s = Math.round(n * t)
+    if (s < 1 || s >= t) continue
+    if (Math.abs(s / t - n) < 1e-9) return { s, t }
+  }
+  return null
 }
 
 /**
@@ -72,24 +72,24 @@ function toFraction(n: number): { s: number; t: number } | null {
  * ATTENZIONE: le frazioni intere (`4/4`, `2/2`, …) arrivano come 1, quindi
  * `1` significa "tutta la larghezza" (w-full) e NON "1 colonna su 5", che
  * si scrive esplicitamente `colSpanNum(1, 5)`.
- * 
+ *
  * @deprecated use `colSpan()`
  */
 export function colSpanNum(n: number): string {
-    // Frazione intera (4/4, 2/2, …), 1 esplicito o riga piena: w-full.
-    if (n === 1 || n === 5) {
-        return "w-full shrink-0"
-    }
-    if (Number.isInteger(n) && n >= 2 && n <= 4) {
-        return `w-cols-${n}/5`
-    }
-    if (n > 0 && n < 1) {
-        const f = toFraction(n)
-        if (f) return `w-cols-${f.s}/${f.t}`
-    }
-    throw new Error(
-        `colSpan(${n}): valore non valido. Usa un intero 1..5 (1 = riga intera) oppure una frazione s/t con 0 < s <= t <= ${MAX_DENOMINATOR}.`
-    )
+  // Frazione intera (4/4, 2/2, …), 1 esplicito o riga piena: w-full.
+  if (n === 1 || n === 5) {
+    return "w-full shrink-0"
+  }
+  if (Number.isInteger(n) && n >= 2 && n <= 4) {
+    return `w-cols-${n}/5`
+  }
+  if (n > 0 && n < 1) {
+    const f = toFraction(n)
+    if (f) return `w-cols-${f.s}/${f.t}`
+  }
+  throw new Error(
+    `colSpan(${n}): valore non valido. Usa un intero 1..5 (1 = riga intera) oppure una frazione s/t con 0 < s <= t <= ${MAX_DENOMINATOR}.`,
+  )
 }
 
 /**
@@ -121,8 +121,45 @@ export function colSpanNum(n: number): string {
  * sé: dentro una riga flex una larghezza dichiarata non deve essere compressa
  * dai fratelli, altrimenti la colonna non è più una colonna.
  */
+/**
+ * @review - 2026-09-07
+ * La LUNGHEZZA di n colonne su tot, da sola. È la formula qui sopra e vive
+ * solo qui: colSpan/minColSpan/maxColSpan sono tre confezioni della stessa
+ * misura, prima ricopiata tre volte a mano.
+ *
+ * Esiste come export perché `colSpan(...)` è un CSSProperties intero e non si
+ * può infilare dove ci vuole una lunghezza: chi deve comporre la misura in un
+ * altro punto (un `max-width` accanto a un `colStart`, una `transform`, una
+ * variabile CSS) chiede `colWidth` invece di frugare dentro l'oggetto con
+ * `colSpan(1, 5).width as string` — che era il modo in cui la cosa andava
+ * storta, perché `{maxWidth: colSpan(1, 5)}` typecheckava (CSSProperties
+ * accetta object su alcune proprietà) e React scartava il valore in silenzio,
+ * lasciando l'elemento senza tetto di larghezza.
+ */
+export function colWidth(n: number, tot: number = 5): string {
+  return `calc(${(100 * n) / tot}dvw - ${(20 * n) / tot + 20}px)`
+}
+
 export function colSpan(n: number, tot: number = 5): CSSProperties {
-    return { width: `calc(${(100 * n) / tot}dvw - ${(20 * n) / tot + 20}px)`, flexShrink: 0 }
+  return { width: colWidth(n, tot), flexShrink: 0 }
+}
+
+export function minColSpan(n: number, tot: number = 5): CSSProperties {
+  return { minWidth: colWidth(n, tot), flexShrink: 0 }
+}
+
+/**
+ * @review - 2026-09-07
+ * Il tetto: l'elemento cresce come vuole ma non supera n colonne. Terzo
+ * membro della famiglia, aggiunto perché il caso "colonne come max-width" era
+ * frequente e senza una funzione sua veniva scritto a mano sbagliato.
+ *
+ * NON porta `flexShrink: 0`, al contrario di colSpan e minColSpan: lì la
+ * misura è la larghezza voluta e comprimerla la falsa, qui è solo un limite
+ * superiore e chi lo usa vuole per definizione essere elastico sotto al tetto.
+ */
+export function maxColSpan(n: number, tot: number = 5): CSSProperties {
+  return { maxWidth: colWidth(n, tot) }
 }
 
 /**
@@ -145,12 +182,12 @@ export function colSpan(n: number, tot: number = 5): CSSProperties {
  * all'infinito (il "tutto hardcoded" da eliminare). Calcolando il `calc()`
  * esatto e passandolo inline non c'è nessun limite né safelist. colSpan resta
  * a classi: usa frazioni pulite ed è cablato in molti className condizionali.
- * 
+ *
  * @deprecated use `colStart()`
  */
 export function colStartNum(n: number): CSSProperties {
-    const ratio = Number.isInteger(n) && n >= 1 && n <= 5 ? (n - 1) / 5 : n
-    return ratio === 0 ? {} : { marginLeft: `calc((100% + 20px) * ${ratio})` }
+  const ratio = Number.isInteger(n) && n >= 1 && n <= 5 ? (n - 1) / 5 : n
+  return ratio === 0 ? {} : { marginLeft: `calc((100% + 20px) * ${ratio})` }
 }
 
 /**
@@ -164,6 +201,6 @@ export function colStartNum(n: number): CSSProperties {
  * la quota di gap da recuperare è 20/tot per colonna, non una costante.
  */
 export function colStart(n: number, tot: number = 5): CSSProperties {
-    if (n === 0) return {}
-    return { marginLeft: `calc(${(100 * n) / tot}dvw - ${(20 * n) / tot}px)` }
+  if (n === 0) return {}
+  return { marginLeft: `calc(${(100 * n) / tot}dvw - ${(20 * n) / tot}px)` }
 }
