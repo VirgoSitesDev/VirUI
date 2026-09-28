@@ -2367,3 +2367,12 @@ export function ChevronRight({ size = 24, className, color = "#3C3C3C" }: IconPr
     </svg>
   )
 }
+
+export function Folder({ size = 24, className, color = "#3C3C3C" }: IconProps) {
+  return (    
+    <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0.720703 2.83333C0.720703 1.82081 1.54151 1 2.55404 1H12.9432C13.9557 1 14.7766 1.82081 14.7766 2.83333V5.27778C14.7766 6.2903 13.9557 7.11111 12.9432 7.11111H2.55404C1.54152 7.11111 0.720703 6.2903 0.720703 5.27778V2.83333Z" fill={color} />
+      <path d="M0.720703 10.7778C0.720703 9.76525 1.54151 8.94445 2.55404 8.94445H20.8874C21.8999 8.94445 22.7207 9.76526 22.7207 10.7778V21.1667C22.7207 22.1792 21.8999 23 20.8874 23H2.55404C1.54151 23 0.720703 22.1792 0.720703 21.1667V10.7778Z" fill={color} />
+    </svg>
+  )
+}
