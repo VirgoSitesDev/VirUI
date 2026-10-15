@@ -50,10 +50,11 @@ const THEMES = {
  * (`// [!code highlight]`, `// [!code ++]`, ...).
  */
 const CLASS_NAMES = cn(
-  "mt-0 bg-background text-sm",
+  "mt-0 bg-background text-sm docs-code-body",
+  "flex-1 min-h-0 overflow-auto",
   "[&_pre]:py-4",
   "[&_.shiki]:!bg-transparent",
-  "[&_code]:w-full [&_code]:grid [&_code]:overflow-x-auto [&_code]:bg-transparent",
+  "[&_code]:w-full [&_code]:grid [&_code]:overflow-visible [&_code]:bg-transparent",
   "[&_.line]:px-4 [&_.line]:w-full [&_.line]:relative",
   // Una riga vuota è uno <span class="line"> senza figli: dentro il grid del
   // <code> avrebbe altezza 0 e le righe vuote sparirebbero, incollando fra loro
@@ -130,11 +131,11 @@ export function Code({
 
   return (
     <CodeBlock
-      className={className ?? "my-4"}
+      className={cn("flex flex-col", className ?? "my-4")}
       data={[{ language: lang, filename: filename ?? "", code }]}
       defaultValue={lang}
     >
-      <CodeBlockHeader>
+      <CodeBlockHeader className="shrink-0">
         <CodeBlockFilename className="grow" value={lang}>
           {filename ?? lang}
         </CodeBlockFilename>
@@ -151,7 +152,7 @@ export function Code({
  * renderizzarlo: la promise viene risolta durante il prerender e nell'HTML
  * finisce il markup già colorato.
  */
-async function Highlighted({
+export async function Highlighted({
   code,
   language,
 }: {

@@ -185,6 +185,62 @@
   view-transition-name: var(--vt-name);
 }
 
+/**
+ * Il tab Code dentro <Preview>: un unico contenitore scrolla su entrambi gli
+ * assi, così la barra orizzontale resta sempre sul bordo inferiore del
+ * riquadro invece di stare alla fine del codice (raggiungibile solo dopo aver
+ * scrollato tutto il verticale). Vince sul `overflow-y-auto` di
+ * SandboxTabsContent: questo CSS non è in un layer, le utility Tailwind sì.
+ */
+.docs-code-tab {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/**
+ * Etichetta `tsx` + copia nella riga dei tab Preview/Code, in fondo a destra.
+ * Sempre visibili, in entrambi i tab.
+ */
+.docs-code-actions {
+  display: flex;
+  margin-left: auto;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/**
+ * Barre di scorrimento dei blocchi di codice. Sottili, thumb arrotondato;
+ * in tema scuro grigio chiara come richiesto.
+ */
+.docs-code-body {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.708 0 0) transparent;
+}
+
+.docs-code-body::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.docs-code-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.docs-code-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: oklch(0.708 0 0);
+}
+
+.dark .docs-code-body {
+  scrollbar-color: #d4d4d4 transparent;
+}
+
+.dark .docs-code-body::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

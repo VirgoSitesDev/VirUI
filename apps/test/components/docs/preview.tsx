@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { Code } from "@/components/docs/code"
+import { Highlighted } from "@/components/docs/code"
 import { PreviewBoundary } from "@/components/docs/prose"
 import {
   REPLAY_PERIOD_MS,
@@ -9,6 +9,11 @@ import {
   ReplayButton,
   ReplayScope,
 } from "@/components/docs/replay"
+import {
+  CodeBlock,
+  CodeBlockCopyButton,
+  CodeBlockFilename,
+} from "@/components/kibo-ui/code-block"
 import { cn } from "@/lib/utils"
 import {
   SandboxCodeEditor,
@@ -64,24 +69,44 @@ export function Preview({
 
   // ReplayScope avvolge tutto il riquadro perché il tasto (nell'header) e la
   // tela (nel corpo) devono vedere lo stesso stato.
+  // Il CodeBlock avvolge tutti i tab e fa solo da provider di contesto
+  // (`display: contents`, nessun riquadro): così etichetta `tsx` e copia
+  // vivono nella stessa riga di Preview/Code, in fondo a destra, e leggono
+  // lo stesso `code` del tab. Sempre visibili, in entrambi i tab.
   const frame = (
     <SandboxProvider className="mb-6">
       <SandboxLayout>
-        <SandboxTabs defaultValue="preview">
-          <SandboxTabsList>
-            <SandboxTabsTrigger value="preview">
-              <AppWindowIcon size={14} />
-              Preview
-            </SandboxTabsTrigger>
-            <SandboxTabsTrigger value="code">
-              <CodeIcon size={14} />
-              Code
-            </SandboxTabsTrigger>
-            {showReplay ? <ReplayButton /> : null}
-          </SandboxTabsList>
-          <SandboxTabsContent value="code">
-            <Code className="rounded-none border-0 border-t" code={code} language="tsx" />
-          </SandboxTabsContent>
+        <CodeBlock
+          className="contents"
+          data={[{ language: "tsx", filename: "", code: code ?? "" }]}
+          defaultValue="tsx"
+        >
+          <SandboxTabs defaultValue="preview">
+            <SandboxTabsList>
+              <SandboxTabsTrigger value="preview">
+                <AppWindowIcon size={14} />
+                Preview
+              </SandboxTabsTrigger>
+              <SandboxTabsTrigger value="code">
+                <CodeIcon size={14} />
+                Code
+              </SandboxTabsTrigger>
+              {showReplay ? <ReplayButton /> : null}
+              <div className="docs-code-actions">
+                <CodeBlockFilename
+                  className="bg-transparent px-2 py-1"
+                  value="tsx"
+                >
+                  tsx
+                </CodeBlockFilename>
+                <CodeBlockCopyButton />
+              </div>
+            </SandboxTabsList>
+            <SandboxTabsContent value="code" className="docs-code-tab">
+              {code ? (
+                <Highlighted code={code} language="tsx" />
+              ) : null}
+            </SandboxTabsContent>
           <SandboxTabsContent value="preview">
             {/*
               `data-preview-stage` anche senza replay: delimita il perimetro di
@@ -104,7 +129,8 @@ export function Preview({
               </PreviewBoundary>
             </div>
           </SandboxTabsContent>
-        </SandboxTabs>
+          </SandboxTabs>
+        </CodeBlock>
       </SandboxLayout>
     </SandboxProvider>
   )
