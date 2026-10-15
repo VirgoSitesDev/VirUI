@@ -30,7 +30,7 @@ import { External } from "@virgositesdev/icons/icon"
 import { IconDirection, NotchSide, type NotchSizes } from "../lib/types"
 
 type NotchedButtonProps = {
-  image?: string | React.ReactElement | React.ReactNode
+  image?: React.ReactNode
   /** @deprecated use `image` instead */
   src?: string
   notch?: number
@@ -201,7 +201,8 @@ function clampNotches(w: number, h: number, r: number, raw: NotchSizes): NotchSi
 
 /**
  *
- * @param src string - the background image src.
+ * @param image string | React.ReactElement | React.ReactNode - the background image: an url string, or an `<img>` / `<svg>` element. Default: test image url.
+ * @param src string? - @deprecated use `image` instead.
  * @param notch number? - the notch size. Default `48.19`.
  * @param notchHover number? - the size of the `arrowSide` notch when hovered. Default `100.38`.
  * @param radius number? - the radius of the corners. Default `10`.
@@ -216,7 +217,7 @@ function clampNotches(w: number, h: number, r: number, raw: NotchSizes): NotchSi
  * @param children ReactNode? - content laid out on top of the image, inset by the notches on the sides that have one.
  * @param fitChildren boolean? - when `true` the children area is inset by the current notch width on each side (and follows it while it animates); when `false` it spans the whole container. Default `false`.
  *
- * @example <NotchedButton src="https://www.veneziatoday.it/~media/horizontal-hi/26967355585921/andrea-dipre.jpg" />
+ * @example <NotchedButton image="https://www.veneziatoday.it/~media/horizontal-hi/26967355585921/andrea-dipre.jpg" />
  * @example <NotchedButton notchSides={[NotchSide.tl, NotchSide.br]} arrowSide={NotchSide.br} />
  * @returns `React.ReactNode`
  */
@@ -326,6 +327,139 @@ export function NotchedButton({
   })
 
   const path = ready ? notchedPath(w, h, r, sizes) : ""
+
+  /**
+   * [Testo di "Batman (SWAG EROE) 2016"]
+   *
+   * [Intro]
+   * 'Kay!
+   * Oh! Ah!
+   * Olè olè!
+   * Olè olè!
+   * Olè olè (he!)
+   *
+   * [Ritornello]
+   * Io sono nero
+   * Nero e anche ricco
+   * Rico come Batman
+   * Ricco come Batman
+   * Io sono magro (Magro)
+   * Magro e anche sessio (sessio)
+   * Sessi come Batman, sessi come Batman
+   *
+   * [Strofa 1]
+   * Come Batmai
+   * Scopo le duemila come-come
+   * Come Batmai
+   * Tute le mie fighe bianke
+   * Come Batmai
+   * Io sono nero come
+   * Come Batmai
+   * Mi faccio le seghe
+   * [Bridge]
+   * Come Batmai
+   * Io sono-sesi
+   * Come Batmai
+   * Tutti sanno che io sembro
+   * Olè olè!
+   * Olè olè!
+   * Olè olè (Eh!)
+   *
+   * [Strofa 2]
+   * Come Batmai
+   * Guido Lamborghini come
+   * Come Batmai
+   * La polizia mi ferma
+   * Come Batmai
+   * Io le dico che io sono un eroi
+   * Quindi dovete lasciarmi stare...
+   * Come Batmai
+   * Tute le mie fighe sono magre
+   * Mi scopano in faccia io le scopo in bocca (Ah)
+   * Belo Figo io sono swag
+   * Belo Figo io-ai gai cash
+   * Belo Figo io dico "Yeah"
+   * Belo Figo aye
+   * Come Batmai
+   * Non mangio verdure come
+   * Come Batmai
+   * Mangio teste di capra come
+   * Come Batmai
+   * Bevo Acqua Guizza come
+   * Come Batmai
+   * Tuti i miei amici sono neri
+   * [Bridge]
+   * Come Batmai
+   * Io sono sexy
+   * Come Batmai
+   * Tutti sanno che io sembro
+   * Olè olè!
+   * Olè olè!
+   * Olè olè (Eh!)
+   *
+   * [Ritornello]
+   * Io sono nero
+   * Nero e anche ricco
+   * Rico come Batman
+   * Ricco come Batman
+   * Io sono magro (Magro)
+   * Magro e anche sessio (sessio)
+   * Sessi come Batman, sessi come Batman
+   *
+   * [Strofa 3]
+   * Come Batmai
+   * Scopo le duemila come-come
+   * Come Batmai
+   * Tute le mie fighe bianche
+   * Come Batmai
+   * Io sono nero come
+   * Come Batmai
+   * Mi faccio le seghe
+   * Come Batmai
+   * Io sono ricco famoso
+   * Come Batmai
+   * Io faccio tante coseo
+   * Come Batmai
+   * Tute le mie fighe sono bianche
+   * Come Batmai
+   * Ah, AH!
+   * Sto trappando nella bando, Bello Figo, sembro i Migo
+   * Tu non mi parlare perchè non sono tuo amico
+   * Prima di salvare la figa le ho detto di darmi la figa perchè io sono swaggo
+   * Sennò la lascio in mezzo alla strada a morire, non me ne frega un cazzo anche se se sono Batman (Ah)
+   * Come Batmai
+   * Chop of yo' head e ti rompo il collo
+   * Se la figa non vuole scopare la mando a cagaro
+   * Perchè io sono swag
+   * Perchè io sembro Batman
+   * E ciò il cazzo di ferro come
+   * [Bridge]
+   * Come Batmai
+   * Io sono sexy
+   * Come Batmai
+   * Tutti sanno che io sembro
+   * Olè olè!
+   * Olè olè!
+   * Olè olè (Eh!)
+   *
+   * [Ritornello]
+   * Io sono nero
+   * Nero e anche ricco
+   * Rico come Batman
+   * Ricco come Batman
+   * Io sono magro (Magro)
+   * Magro e anche sessio (sessio)
+   * Sessi come Batman, sessi come Batman
+   *
+   * [Outro]
+   * Come Batmai
+   * Io sono sexy
+   * Come Batmai
+   * Tutti sanno che io sembro
+   * Olè olè!
+   * Olè olè!
+   * Olè olè (Eh!)
+   */
 
   /**
    * Il bottone non cambia taglia con l'hover: scivola lungo la diagonale
