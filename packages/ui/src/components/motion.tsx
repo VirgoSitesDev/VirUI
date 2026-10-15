@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -27,13 +27,13 @@ import { motionTiming, prefersReducedMotion, type SlideDirection } from "../lib/
  * Le primitive del movimento. Sono due, e la divisione fra loro non è
  * stilistica ma tecnica:
  *
- * - `<Motion>` per chi RESTA MONTATO. È CSS e nient'altro: nessun motore,
+ * - `<Motion>` per chi RESTA MONTATO. E' CSS e nient'altro: nessun motore,
  *   nessun coordinamento, nessun JS a ogni fotogramma.
  * - `<Swap>` per chi viene SOSTITUITO (il foglio di pagina, il file in
- *   anteprima). È l'unico caso che ha bisogno di codice, perché l'uscente
+ *   anteprima). E' l'unico caso che ha bisogno di codice, perché l'uscente
  *   viene smontato e non si anima ciò che non c'è.
  *
- * Il perché per esteso — e perché la View Transition API è stata abbandonata —
+ * Il perché per esteso - e perché la View Transition API è stata abbandonata -
  * sta in lib/transition.ts.
  */
 
@@ -50,12 +50,12 @@ import { motionTiming, prefersReducedMotion, type SlideDirection } from "../lib/
  *
  * `opacity` sta con la geometria e non in una classe a parte perché è la stessa
  * transizione: due `transition-property` sullo stesso elemento si risolvono per
- * ordine nel foglio compilato — cioè una delle due sparisce, a caso.
+ * ordine nel foglio compilato - cioè una delle due sparisce, a caso.
  *
  * `visibility` è in lista di proposito: è discreta, ma la sua interpolazione è
- * definita apposta per questo — resta `visible` per tutta la chiusura e scatta
+ * definita apposta per questo - resta `visible` per tutta la chiusura e scatta
  * a `hidden` solo alla fine, mentre in apertura è visibile dal primo istante.
- * È ciò che toglie un elemento chiuso dal focus e dagli screen reader senza
+ * E' ciò che toglie un elemento chiuso dal focus e dagli screen reader senza
  * doverlo smontare.
  */
 export const SLIDE =
@@ -89,16 +89,16 @@ function mirror(effect: MotionEffect): MotionEffect {
  * L'attesa che un `Motion` fa fare a quelli DENTRO di lui: finché lo spazio si
  * sta aprendo, il contenuto annidato non ha ancora dove entrare.
  *
- * Passa per contesto e non per un `id` da citare (`waitEntryFor="…"`) perché i
+ * Passa per contesto e non per un `id` da citare (`waitEntryFor="..."`) perché i
  * due sono già in rapporto padre-figlio, e un riferimento per stringa
  * aggiungerebbe l'unica cosa che qui non serve: un nome da tenere sincronizzato
  * a mano, che sbagliato non dà un errore ma un movimento leggermente storto.
  * Chi entra dentro uno spazio che si sta facendo aspetta perché ci sta dentro,
  * non perché lo ha dichiarato.
  *
- * Il verso opposto — lo spazio che aspetta il contenuto — non ha bisogno di
+ * Il verso opposto - lo spazio che aspetta il contenuto - non ha bisogno di
  * niente: chi esce resta montato fino a fine uscita (`onRest`), quindi il
- * padre si accorge che non c'è più esattamente quando lei ha finito. È il
+ * padre si accorge che non c'è più esattamente quando lei ha finito. E' il
  * ciclo di vita del montaggio a fare da attesa, ed è più solido di un id
  * perché non si può dimenticare.
  */
@@ -113,37 +113,37 @@ function effectClass(effect: MotionEffect, open: boolean): string {
  * Un elemento che c'è o non c'è, e che quando cambia si muove invece di
  * scattare.
  *
- * ⚠️ Il figlio NON va renderizzato condizionato (`{cond ? <div/> : null}`):
- * resta montato sempre e la condizione diventa `open`. È il cuore della
- * faccenda — il CSS non può animare l'uscita di un elemento che React ha già
+ * ATTENZIONE: Il figlio NON va renderizzato condizionato (`{cond ? <div/> : null}`):
+ * resta montato sempre e la condizione diventa `open`. E' il cuore della
+ * faccenda - il CSS non può animare l'uscita di un elemento che React ha già
  * staccato dal DOM (`@starting-style` copre l'entrata, l'uscita non la copre
  * nessuno). Restando montati, apertura e chiusura sono lo stesso cambio di
  * classi al contrario.
  *
  * Resta la regola, ma non è più una trappola: quando la condizione dei figli è
- * lo STESSO dato di `open` — e capita di continuo, il box lavoro dell'Header
- * ne è l'esempio — il contenuto se ne andrebbe di colpo mentre la scatola si
+ * lo STESSO dato di `open` - e capita di continuo, il box lavoro dell'Header
+ * ne è l'esempio - il contenuto se ne andrebbe di colpo mentre la scatola si
  * stringe. Da chiuso viene quindi mostrato l'ultimo contenuto visto da aperto
  * (`lastOpenChildren` più sotto), così l'uscita è l'entrata al contrario anche
  * per chi il dato lo perde nello stesso istante in cui chiude.
  *
  * DUE ASSI, e sono indipendenti perché sono due fatti diversi:
  *
- * - `space` — lo SPAZIO che l'elemento occupa nel flusso. È layout: aprendosi
+ * - `space` - lo SPAZIO che l'elemento occupa nel flusso. E' layout: aprendosi
  *   sposta i vicini, che si riassestano da soli senza dichiarare niente.
- * - `entry` / `exit` — il CONTENUTO che entra o esce. È pittura: non sposta
+ * - `entry` / `exit` - il CONTENUTO che entra o esce. E' pittura: non sposta
  *   nessuno, scorre dentro lo spazio che ha.
  *
  * Tenerli separati è ciò che permette di METTERLI IN FILA. Quando un elemento
- * fa tutti e due — la notifica: prima il riquadro accanto si stringe, poi lei
- * scende dall'alto — i due movimenti non devono sovrapporsi, perché finché lo
+ * fa tutti e due - la notifica: prima il riquadro accanto si stringe, poi lei
+ * scende dall'alto - i due movimenti non devono sovrapporsi, perché finché lo
  * spazio non c'è non c'è nemmeno dove entrare. La messa in fila è automatica:
  * in apertura il contenuto aspetta lo spazio, in chiusura lo spazio aspetta il
  * contenuto. Nessun `waitFor`, nessun id da tenere sincronizzato.
  *
  * Come si apre uno spazio senza sapere quanto è largo il contenuto: è una grid
- * di una traccia sola, che passa da `0fr` a `1fr`. È l'unico modo, in CSS puro,
- * di scorrere fino alla misura NATURALE di un contenuto — `width` da 0 a
+ * di una traccia sola, che passa da `0fr` a `1fr`. E' l'unico modo, in CSS puro,
+ * di scorrere fino alla misura NATURALE di un contenuto - `width` da 0 a
  * `fit-content` non si interpola (`interpolate-size` è solo Chrome), e
  * inventare una larghezza fissa vorrebbe dire ricopiare a mano una misura che
  * cambia col testo dentro. Chi invece una larghezza dichiarata ce l'ha la passa
@@ -184,7 +184,7 @@ export function Motion({
    *
    * Serve a chi passa fra le due SENZA chiudersi, ed è l'unico caso in cui la
    * misura naturale del contenuto non basta: la larghezza intrinseca di una
-   * riga flex NON è una funzione continua del `flex-grow` dei figli — un
+   * riga flex NON è una funzione continua del `flex-grow` dei figli - un
    * figlio con `flex-grow: 0` contribuisce la sua base, con un `flex-grow`
    * anche minimo contribuisce tutto il suo contenuto. Quindi mentre il
    * flex-grow scorre da 1 a 0 la misura intrinseca del padre resta quella
@@ -192,7 +192,7 @@ export function Motion({
    * che si vede: il box "si anima" e poi scatta alla fine.
    *
    * Dichiarando la base in px il padre smette di leggere l'intrinseco dei
-   * figli: la larghezza diventa `basis + flex-grow × spazio libero`, cioè due
+   * figli: la larghezza diventa `basis + flex-grow x spazio libero`, cioè due
    * lunghezze e un numero, tutti e tre interpolabili. Da chiuso vale zero,
    * quindi prende il posto del meccanismo di `space` (che agisce su `width`,
    * ignorato quando c'è un flex-basis) senza cambiarne il risultato.
@@ -219,24 +219,24 @@ export function Motion({
    *
    * Il docblock qui sopra dice di non renderizzare i figli condizionati, ma
    * spesso non è un errore del chiamante: è lo stesso dato a governare `open`
-   * e il contenuto. Nel box lavoro dell'Header `open` È
+   * e il contenuto. Nel box lavoro dell'Header `open` E'
    * `presentWorkCustomerName != null`, e quel nome è anche ciò che si scrive
-   * dentro — deselezionando il lavoro la scatola comincia a chiudersi e nello
+   * dentro - deselezionando il lavoro la scatola comincia a chiudersi e nello
    * stesso render React stacca il testo, quindi il riquadro si stringe su un
    * vuoto invece di scorrere sopra il contenuto. In apertura non si nota
    * perché il dato arriva INSIEME all'apertura: l'asimmetria è tutta qui.
    *
    * Trattenendolo qui il chiamante non deve più duplicare la condizione né
    * tenersi da parte il dato precedente: chiude e basta, e il contenuto esce
-   * di scena con la scatola. È l'equivalente React della copia del DOM che fa
+   * di scena con la scatola. E' l'equivalente React della copia del DOM che fa
    * `Swap` (stesso problema: il CSS non può animare ciò che non c'è più),
-   * senza clonare niente — l'albero è già montato e resta quello.
+   * senza clonare niente - l'albero è già montato e resta quello.
    *
    * La scrittura in fase di render è la stessa di `Swap` ed è sicura perché
    * idempotente: due render di fila con lo stesso `open` scrivono lo stesso
    * valore. Da chiuso l'albero trattenuto è congelato alle props di allora,
    * il che è esattamente ciò che si vuole (sta uscendo di scena) ed è
-   * invisibile e non focalizzabile — `visibility: hidden` a fine corsa. Alla
+   * invisibile e non focalizzabile - `visibility: hidden` a fine corsa. Alla
    * riapertura si torna ai figli veri nello stesso render, senza un
    * fotogramma di contenuto vecchio.
    */
@@ -262,7 +262,7 @@ export function Motion({
 
   /**
    * Senza spazio da liberare non serve nessun involucro: un nodo solo, con
-   * sopra l'animazione. È il caso degli overlay, che sono `absolute` e non
+   * sopra l'animazione. E' il caso degli overlay, che sono `absolute` e non
    * partecipano al flusso.
    */
   if (space === "none") {
@@ -285,16 +285,16 @@ export function Motion({
   const horizontal = space === "x"
   /**
    * @review - 2026-09-03
-   * ⚠️ Si ritaglia SOLO l'asse che collassa, e `clip` invece di `hidden`.
+   * ATTENZIONE: Si ritaglia SOLO l'asse che collassa, e `clip` invece di `hidden`.
    *
    * Un `overflow-hidden` pieno taglia anche l'altro asse, e lì dentro
    * un'entrata verticale non si vede mai: la notifica scende da sopra il
    * bordo, cioè da una zona che il posto stava già ritagliando, quindi
-   * compariva e spariva di colpo — che è come si legge "non aspetta
+   * compariva e spariva di colpo - che è come si legge "non aspetta
    * l'animazione di uscita", mentre l'attesa c'era e non si vedeva.
    *
    * `clip` e non `hidden` perché con `hidden` su un asse solo l'altro diventa
-   * `auto` per specifica — cioè un contenitore che scorre, con la barra e il
+   * `auto` per specifica - cioè un contenitore che scorre, con la barra e il
    * contenuto raggiungibile trascinando. `clip` lascia l'altro asse
    * `visible`, che è l'unica combinazione che serve qui.
    */
@@ -304,35 +304,35 @@ export function Motion({
   /**
    * Lo spazio non è più una utility Tailwind ma due classi di
    * stylesheets/transitions.css: lì la stessa apertura è scritta in due modi
-   * — la misura vera dove il browser sa interpolare `auto`, la traccia grid
-   * dove non lo sa — e quale delle due valga lo decide un `@supports`, non
+   * - la misura vera dove il browser sa interpolare `auto`, la traccia grid
+   * dove non lo sa - e quale delle due valga lo decide un `@supports`, non
    * questo file.
    */
   const track = `motion-space-${space} ${open ? "motion-open" : ""}`
   /**
    * @review - 2026-09-08
-   * ⚠️ IL RITAGLIO E LA MISURA NON POSSONO STARE SULLO STESSO ELEMENTO.
+   * ATTENZIONE: IL RITAGLIO E LA MISURA NON POSSONO STARE SULLO STESSO ELEMENTO.
    *
    * `overflow: clip` DISATTIVA l'interpolazione delle parole chiave: su un
-   * elemento ritagliato `height: 0 → auto` non scorre, salta al valore finale
+   * elemento ritagliato `height: 0 -> auto` non scorre, salta al valore finale
    * al primo fotogramma. Misurato in Chrome 151, con la transizione
    * `linear` per non confondere la curva con l'easing:
    *
    *                        0ms    60ms   150ms   300ms   600ms
-   *   ritaglio sull'animato   320     320     320     320     320   ← salto
-   *   ritaglio separato         0      36      80     160     320   ← lineare
+   *   ritaglio sull'animato   320     320     320     320     320   <- salto
+   *   ritaglio separato         0      36      80     160     320   <- lineare
    *
    * Vale per qualunque asse (anche `overflow-x: clip` blocca l'altezza) e
-   * sparisce solo se un asse è `hidden`, che qui non si può usare — è la
+   * sparisce solo se un asse è `hidden`, che qui non si può usare - è la
    * ragione per cui `clip` era stato scelto, vedi sopra. Siccome `Motion` ha
    * SEMPRE messo una classe `clip` sull'elemento che porta la misura, il ramo
    * `@supports` di transitions.css non ha mai funzionato in tutta l'app: si
    * animava il solo margine negativo, cioè il contenuto compariva di colpo e
-   * poi la scatola strisciava di `gap` px. È il "tempo che fa i capricci".
+   * poi la scatola strisciava di `gap` px. E' il "tempo che fa i capricci".
    *
    * Da qui i TRE nodi al posto di due, uno per mestiere:
    *
-   *   guscio   ritaglia, e porta ciò che riguarda il POSTO nel flusso —
+   *   guscio   ritaglia, e porta ciò che riguarda il POSTO nel flusso -
    *            margine negativo, colonne, flex-basis, grow
    *   misura   si apre e si chiude, e non ritaglia niente
    *   corpo    entra ed esce (l'`animation`), ritaglia il proprio contenuto
@@ -384,7 +384,7 @@ export function Motion({
           {/**
            * Chi sta dentro aspetta che il posto ci sia: la sua
            * entrata parte quando questo spazio ha finito di aprirsi.
-           * Da chiuso non si eredita niente — non c'è nessuna
+           * Da chiuso non si eredita niente - non c'è nessuna
            * apertura da attendere.
            *
            * Il limite noto, per non cercarlo: si eredita finché lo
@@ -409,11 +409,11 @@ export function Motion({
  * sua misura naturale e viene scoperto dal bordo che avanza, invece di essere
  * schiacciato o di sbordare.
  *
- * Va messo attorno al contenuto di un box che si allarga e si stringe — la riga
+ * Va messo attorno al contenuto di un box che si allarga e si stringe - la riga
  * icona+testo dell'Header è il caso tipico. Le due classi non sono
  * intercambiabili e servono tutte e due: `overflow-hidden` taglia ciò che
  * avanza, `min-w-0` è ciò che PERMETTE di tagliarlo, perché un elemento non
- * scende mai sotto il proprio min-content — e per una scritta che non va a capo
+ * scende mai sotto il proprio min-content - e per una scritta che non va a capo
  * il min-content è tutta la sua larghezza. Senza, il testo esce dal box e si
  * vede anche da fermo.
  *
@@ -427,10 +427,10 @@ export function Reveal({ className = "", children }: { className?: string; child
 
 /**
  * Due contenuti che si danno il cambio scorrendo: il foglio di pagina alla
- * navigazione, il file nella preview alle frecce ‹ ›.
+ * navigazione, il file nella preview alle frecce < >.
  *
- * È separato da `Motion` e non una sua prop perché è un MECCANISMO diverso, non
- * un effetto diverso: qui non c'è nessun `open` da ribaltare — l'uscente viene
+ * E' separato da `Motion` e non una sua prop perché è un MECCANISMO diverso, non
+ * un effetto diverso: qui non c'è nessun `open` da ribaltare - l'uscente viene
  * SMONTATO da chi possiede i dati (il router, la lista dei file), quindi il CSS
  * non ha niente su cui interpolare e bisogna tenerne una copia.
  *
@@ -440,13 +440,13 @@ export function Reveal({ className = "", children }: { className?: string; child
  * cui si sa che il contenuto cambierà ma il DOM è ancora quello vecchio: React
  * esegue il render prima di toccare il DOM.
  *
- * È una scrittura fuori da React durante il render, quindi va messo in conto
+ * E' una scrittura fuori da React durante il render, quindi va messo in conto
  * che possa girare a vuoto (StrictMode rende due volte, e un render concorrente
  * può essere buttato): per questo ogni copia nuova rimuove la precedente, e
  * quella che al commit non serve viene buttata lì. Nessuna copia resta appesa.
  *
- * La copia è inerte — niente React, `inert`, `aria-hidden`, `pointer-events:
- * none` — ed è appoggiata sopra il contenuto reale, `absolute inset-0` dentro
+ * La copia è inerte - niente React, `inert`, `aria-hidden`, `pointer-events:
+ * none` - ed è appoggiata sopra il contenuto reale, `absolute inset-0` dentro
  * la cornice. Per il tempo dell'attesa mostra pixel identici a quelli che
  * copre, quindi non si vede nulla finché non parte lo scorrimento.
  *

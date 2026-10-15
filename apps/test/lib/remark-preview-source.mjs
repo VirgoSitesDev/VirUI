@@ -6,7 +6,7 @@
  * `{<Modify />}` è già un oggetto elemento, `columns={3}` un numero, e commenti,
  * a capo e ordine degli attributi sono persi. Si potrebbe serializzare un JSX
  * *plausibile*, ma su una documentazione uno snippet che non è quello vero è
- * peggio del doppio scritto a mano — che infatti aveva già iniziato a divergere
+ * peggio del doppio scritto a mano - che infatti aveva già iniziato a divergere
  * (il `code` diceva `<Modify color="#3C3C3C" />`, il render `<Modify />`).
  *
  * Qui invece la fonte è il file stesso: ciò che si legge nel blocco è
@@ -23,7 +23,7 @@ const TARGETS = new Set(["Preview", "Variants"])
  * Toglie l'indentazione comune, così lo snippet non eredita quella dell'MDX.
  *
  * La prima riga si esclude dal calcolo: il ritaglio parte dalla colonna del
- * primo figlio, quindi arriva già senza rientro e falserebbe il minimo — con
+ * primo figlio, quindi arriva già senza rientro e falserebbe il minimo - con
  * lei dentro lo shift sarebbe 0 e le righe interne resterebbero rientrate.
  */
 function dedent(text) {
@@ -62,7 +62,7 @@ export default function remarkPreviewSource() {
 
       // Dal primo all'ultimo figlio: si esclude così la riga del tag di
       // apertura (con le sue prop) e quella di chiusura, che nello snippet
-      // sarebbero rumore — interessa cosa c'è dentro l'anteprima.
+      // sarebbero rumore - interessa cosa c'è dentro l'anteprima.
       const start = node.children[0].position?.start
       const end = node.children[node.children.length - 1].position?.end
       if (!start || !end) return

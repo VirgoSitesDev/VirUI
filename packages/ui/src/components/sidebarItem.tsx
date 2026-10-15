@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -11,7 +11,7 @@
 
 /**
  * @review - 2026-08-10
- * La scelta dell'icona (provider → enum, enum → componente, tipo → componente)
+ * La scelta dell'icona (provider -> enum, enum -> componente, tipo -> componente)
  * è passata in components/file-icon.tsx: la stessa logica serve ora anche
  * all'intestazione della preview, che l'icona la aveva hardcodata. Qui resta la
  * sola riga di elenco. `providerIcon` continua a essere importato da questo
@@ -39,7 +39,7 @@ export function SidebarItem({ provider, title, mimeType }: SidebarItemProps) {
    * provider: ma un file importato da Drive nel bucket CONSERVA
    * `provider: googleDrive` (è la sua origine, e serve a sapere da dove
    * ricaricarlo), quindi vinceva sempre l'icona di Drive e un .xlsx
-   * importato restava indistinguibile da un .docx importato. È il motivo per
+   * importato restava indistinguibile da un .docx importato. E' il motivo per
    * cui in sidebar erano tutte icone di Google Drive.
    */
   const Icon = fileIconByProvider(provider, { title, mimeType })
@@ -50,13 +50,13 @@ export function SidebarItem({ provider, title, mimeType }: SidebarItemProps) {
    * che la mostra in maiuscolo, e il nome occupa tutto lo spazio rimasto.
    *
    * `split(".")`: il punto divide il nome dall'estensione a ogni occorrenza
-   * ("archivio.2024.plan" → ["archivio", "2024", "plan"]), poi `pop()`
-   * rimuove l'ultimo elemento e lo ritorna — è l'estensione — e il resto
+   * ("archivio.2024.plan" -> ["archivio", "2024", "plan"]), poi `pop()`
+   * rimuove l'ultimo elemento e lo ritorna - è l'estensione - e il resto
    * ("archivio.2024") si riunisce con `join(".")`.
    *
    * Niente `h-full` sul contenuto: `align-self: stretch` agisce SOLO se la
    * dimensione trasversa dell'item è `auto`, e con `h-full` (una percentuale
-   * contro il genitore `h-fit`) risolvono a `auto` → 18px, e l'item non si
+   * contro il genitore `h-fit`) risolvono a `auto` -> 18px, e l'item non si
    * allunga mai alla riga di 24. Resta quindi il solo `self-stretch`, che
    * distende la riga sulla misura del più alto tra nome e tag.
    */

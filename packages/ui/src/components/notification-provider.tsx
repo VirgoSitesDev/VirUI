@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -24,8 +24,8 @@ import { dismiss, useNotifications } from "../lib/notifications";
  * solo: la notifica non ha spazio dove entrare finché il box alla sua sinistra
  * non gliel'ha lasciato. Quindi
  *
- *   entrata:  il posto si allarga → poi la notifica scende dall'alto
- *   uscita:   la notifica risale → poi il posto si richiude
+ *   entrata:  il posto si allarga -> poi la notifica scende dall'alto
+ *   uscita:   la notifica risale -> poi il posto si richiude
  *
  * Le due fasi non si sovrappongono mai, e ognuna dura una `--motion-duration`.
  *
@@ -38,8 +38,8 @@ import { dismiss, useNotifications } from "../lib/notifications";
  *   bella vista;
  * - in USCITA, di nuovo niente: la notifica
  *   resta nella lista fino a uscita FINITA (si toglie da sola in `onRest`,
- *   vedi notification.tsx), quindi `items.length` diventa zero — e il posto
- *   comincia a chiudersi — esattamente quando lei ha finito di andarsene.
+ *   vedi notification.tsx), quindi `items.length` diventa zero - e il posto
+ *   comincia a chiudersi - esattamente quando lei ha finito di andarsene.
  *
  * Il box alla sinistra non deve fare niente: si stringe perché è lui a
  * prendersi lo spazio libero della riga (`grow`), e il flusso flex lo aggiorna
@@ -47,11 +47,11 @@ import { dismiss, useNotifications } from "../lib/notifications";
  *
  * `span={2}` non è una scelta estetica ma il motivo per cui quel box si
  * muove BENE. Uno spazio senza larghezza dichiarata si apre sulla misura
- * naturale del contenuto, e lì la traccia `0fr → 1fr` non dà ai vicini una
+ * naturale del contenuto, e lì la traccia `0fr -> 1fr` non dà ai vicini una
  * progressione lineare: il grid container è dimensionato sul contenuto, quindi
  * la traccia prende quasi subito tutta la sua misura e i vicini SCATTANO fino
  * a un passo dalla fine, per poi finire in scioltezza. Con una larghezza
- * dichiarata si interpolano due lunghezze — zero e due colonne — e il
+ * dichiarata si interpolano due lunghezze - zero e due colonne - e il
  * movimento è lineare per tutti.
  *
  * Il contenitore è la LIVE REGION degli annunci: `role="status"` +

@@ -14,6 +14,7 @@
   },
   "files": [
     "dist",
+    "src",
     "components.json",
     "README.md"
   ],
@@ -25,6 +26,7 @@
     },
     "./components/*": {
       "types": "./dist/components/*.d.ts",
+      "development": "./src/components/*.tsx",
       "import": "./dist/components/*.mjs",
       "require": "./dist/components/*.js"
     },
@@ -33,9 +35,13 @@
       "import": "./dist/blocks/*.mjs",
       "require": "./dist/blocks/*.js"
     },
-    "./stylesheets/*": "./dist/stylesheets/*",
+    "./stylesheets/*": {
+      "development": "./src/stylesheets/*",
+      "default": "./dist/stylesheets/*"
+    },
     "./lib/*": {
       "types": "./dist/lib/*.d.ts",
+      "development": "./src/lib/*.ts",
       "import": "./dist/lib/*.mjs",
       "require": "./dist/lib/*.js"
     }

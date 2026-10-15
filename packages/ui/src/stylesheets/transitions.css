@@ -1,5 +1,5 @@
 /**
- * Copyright © 2026 VIRGO Srl. All rights reserved.
+ * Copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -14,7 +14,7 @@
  * Il CARATTERE delle animazioni dell'app: due variabili, e basta.
  *
  * Il file è quasi vuoto rispetto a prima, e non è una perdita: prima conteneva
- * il "come" di un motore — categorie (`morph`, `fade`, `slide-*`, `carousel`,
+ * il "come" di un motore - categorie (`morph`, `fade`, `slide-*`, `carousel`,
  * `page`), pseudo-elementi `::view-transition-*`, scope su <html>, keyframes
  * per ogni verso. Tutto quello serviva alla View Transition API, che è stata
  * abbandonata: fotografa lo schermo intero e sospende il rendering, quindi
@@ -23,7 +23,7 @@
  *
  * Adesso ogni elemento dichiara il proprio movimento dove vive, con una normale
  * transizione CSS (`SLIDE` e `Slot` in components/motion.tsx), e l'unico caso
- * che ha bisogno di codice — due contenuti che si danno il cambio — è `Swap`,
+ * che ha bisogno di codice - due contenuti che si danno il cambio - è `Swap`,
  * che legge da qui la durata per restare in fase con tutti gli altri.
  *
  * Restano quindi solo i due numeri che tengono coordinato ciò che si muove
@@ -38,16 +38,16 @@
      * nessuna parte: decelera e basta.
      *
      * @review - 2026-09-08
-     * Curva DECELERANTE (ease-out) e non più simmetrica. Quella di prima —
-     * `cubic-bezier(0.57, 0, 0.43, 0.99)` — era un ease-in-out con la partenza
+     * Curva DECELERANTE (ease-out) e non più simmetrica. Quella di prima -
+     * `cubic-bezier(0.57, 0, 0.43, 0.99)` - era un ease-in-out con la partenza
      * più piatta di uno standard (`x1` a 0.57 contro 0.42), e su 600ms quella
      * piattezza si legge come un'esitazione seguita da uno strappo: il primo
      * terzo del tempo copriva il 17% del movimento, il 65% si consumava nei
-     * 200ms centrali. È il difetto che si vedeva aprendo una TeamCard, e non
-     * era l'altezza: la catena `height: 0 → auto` è lineare.
+     * 200ms centrali. E' il difetto che si vedeva aprendo una TeamCard, e non
+     * era l'altezza: la catena `height: 0 -> auto` è lineare.
      *
-     * Un movimento che parte a un click deve partire SUBITO — l'accelerazione
-     * iniziale l'ha già data il dito — e prendersi il tempo solo in arrivo. La
+     * Un movimento che parte a un click deve partire SUBITO - l'accelerazione
+     * iniziale l'ha già data il dito - e prendersi il tempo solo in arrivo. La
      * coda lunga è ciò che dà la morbidezza, senza far aspettare:
      *
      *              vecchia   nuova
@@ -56,9 +56,9 @@
      *     300ms     49.6%    87.2%
      *     480ms     94.5%    99.1%
      *
-     * È una decelerazione cubica. Salire di grado (`cubic-bezier(0.22, 1,
+     * E' una decelerazione cubica. Salire di grado (`cubic-bezier(0.22, 1,
      * 0.36, 1)`, quintica) rende tutto più scattante ma spegne gli ultimi
-     * 300ms — il 96% del movimento finisce a metà tempo, quindi la durata
+     * 300ms - il 96% del movimento finisce a metà tempo, quindi la durata
      * dichiarata smette di corrispondere a quella percepita.
      */
   --motion-duration: 600ms;
@@ -83,8 +83,8 @@
  *
  * Perché una animation e non una transizione: il movimento deve avere un punto
  * di partenza FUORI dal riquadro anche PRIMA di cominciare. Con un ritardo
- * davanti — ed è il caso normale, perché il contenuto aspetta che lo spazio si
- * sia fatto — una transizione lascerebbe l'elemento fermo e visibile al suo
+ * davanti - ed è il caso normale, perché il contenuto aspetta che lo spazio si
+ * sia fatto - una transizione lascerebbe l'elemento fermo e visibile al suo
  * posto per tutta l'attesa, per poi muoverlo. `both` come fill-mode applica il
  * fotogramma iniziale già durante il ritardo.
  *
@@ -197,17 +197,17 @@
  * LO SPAZIO che `<Motion>` apre e chiude, in due meccanismi: quello vero e un
  * ripiego.
  *
- * Il problema che risolvono. Una traccia grid `0fr → 1fr` apre bene l'elemento
- * anche senza sapere quanto è grande il suo contenuto — ed è l'unica cosa che
- * il CSS sappia fare senza misure — ma per i VICINI non è una progressione
+ * Il problema che risolvono. Una traccia grid `0fr -> 1fr` apre bene l'elemento
+ * anche senza sapere quanto è grande il suo contenuto - ed è l'unica cosa che
+ * il CSS sappia fare senza misure - ma per i VICINI non è una progressione
  * lineare: in un contenitore dimensionato sul contenuto la traccia si prende
  * quasi subito tutta la misura, e chi sta accanto (che quella misura la legge
  * attraverso il flusso) scatta fin quasi alla fine e poi finisce animato.
  *
  * `interpolate-size: allow-keywords` toglie il problema alla radice: rende
- * interpolabili le parole chiave, quindi si può animare la misura VERA —
- * `height: 0 → auto` — che è lineare per definizione e quindi lineare anche per
- * chi sta intorno. È la ragione per cui la regola delle "due lunghezze" qui
+ * interpolabili le parole chiave, quindi si può animare la misura VERA -
+ * `height: 0 -> auto` - che è lineare per definizione e quindi lineare anche per
+ * chi sta intorno. E' la ragione per cui la regola delle "due lunghezze" qui
  * smette di essere un vincolo.
  *
  * Dietro `@supports` perché al 2026-09 è solo Chromium. Dove manca resta la

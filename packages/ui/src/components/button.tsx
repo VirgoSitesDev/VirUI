@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -222,7 +222,7 @@ const descText = "text-[13.65px] text-left text-inherit font-normal"
  *
  * Il default resta però `variant === "destructive"` e non `false`: la conferma
  * è una protezione, e un default che la toglie sarebbe un downgrade di
- * sicurezza silenzioso su ogni `destructive` già scritto — nessun errore di
+ * sicurezza silenzioso su ogni `destructive` già scritto - nessun errore di
  * compilazione, solo bottoni che da un giorno all'altro cancellano al primo
  * click. Chi non la vuole ora lo dice con `requireConfirmation={false}`.
  *
@@ -238,7 +238,7 @@ const descText = "text-[13.65px] text-left text-inherit font-normal"
  * - Escape disarma: è l'annullamento atteso quando il focus è sul bottone;
  * - `focus()` esplicito sul click di armamento: colma la stessa lacuna di
  *   Safari, e serve a chi (come la riga WeDo della sidebar) tiene visibile il
- *   bottone con `group-focus-within` — senza focus la riga si richiuderebbe
+ *   bottone con `group-focus-within` - senza focus la riga si richiuderebbe
  *   sopra un bottone armato appena il mouse esce;
  * - `blur()` sul click di conferma, che è l'esatto contrario: finita
  *   l'interazione il bottone non deve più trattenere la riga aperta, che
@@ -301,7 +301,7 @@ export function Button({
    *
    * `hoverClasses` e `activeClasses` restano SEMPRE in gioco, anche in
    * conferma: sono lo stato interattivo di base, e le tabelle di conferma vi
-   * si sovrappongono solo dove hanno qualcosa da dire. È questo a rendere
+   * si sovrappongono solo dove hanno qualcosa da dire. E' questo a rendere
    * corretto lo stato armato, che si disegna come la variante normale e
    * deve quindi conservarne anche l'hover.
    */

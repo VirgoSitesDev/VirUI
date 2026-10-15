@@ -1,0 +1,146 @@
+import {
+  DynamicPromptFreeDemo,
+  DynamicPromptSingleDemo,
+  DynamicPromptStreamingDemo,
+} from "@/components/docs/demos"
+
+export const meta = {
+  title: "DynamicPrompt",
+  description:
+    "Il prompt che fa le domande dell'agente: una alla volta, in streaming, e le invia in blocco quando il gruppo è chiuso.",
+}
+
+`DynamicPrompt` è la coda delle domande dell'agente: ne mostra una alla volta,
+accumula le risposte e le invia insieme quando il gruppo si chiude. Le domande
+possono arrivare in streaming - il padre ne passa una per render e il
+componente le accoda senza perdere quelle a cui si è già risposto.
+
+## Messaggio libero
+
+Senza domande è una semplice textarea controllata: `value`/`onChange`
+tengono il testo, `onSubmit` scatta all'invio.
+
+<Preview
+  code={`const [value, setValue] = useState("")
+
+<DynamicPrompt
+  value={value}
+  onChange={setValue}
+  onSubmit={() => send(value)}
+/>`}
+>
+  <DynamicPromptFreeDemo />
+</Preview>
+
+## Domanda singola
+
+`fallbackQuestion` con `fallbackSuggestions` copre il caso senza streaming:
+una domanda, bottoni di risposta o testo libero. `onSelectAnswer` riceve il
+blocco `domanda: risposta`.
+
+<Preview
+  code={`<DynamicPrompt
+  fallbackQuestion="Come vuoi ricevere il riepilogo?"
+  fallbackSuggestions={{ textAnswers: ["Via email", "Via chat"] }}
+  value={value}
+  onChange={setValue}
+  onSelectAnswer={send}
+/>`}
+>
+  <DynamicPromptSingleDemo />
+</Preview>
+
+## Gruppo in streaming
+
+Il caso vero: `questionGroup` cresce mentre l'LLM formula (`questions` una
+alla volta, `complete: false`), poi si chiude (`complete: true`). L'append in
+coda non resetta indice e risposte; un gruppo diverso riparte da zero.
+
+Prova qui: rispondi alla prima domanda, poi aggiungi la successiva - la
+risposta data resta. L'invio parte solo a gruppo chiuso e completo.
+
+<Preview
+  code={`const [questions, setQuestions] = useState([firstQuestion])
+const [closed, setClosed] = useState(false)
+
+<DynamicPrompt
+  questionGroup={{ questions, complete: closed }}
+  value={value}
+  onChange={setValue}
+  onSelectAnswer={(batch) => send(batch)}
+/>`}
+>
+  <DynamicPromptStreamingDemo />
+</Preview>
+
+## In attesa della prossima
+
+Quando le domande note sono esaurite ma il gruppo è ancora aperto, la card
+non sparisce e non invia a metà: mostra "Sto preparando la prossima domanda"
+e disabilita la textarea. Il contatore cresce con lo stream - `1/2`, poi
+`2/3` - e il `+` dice che possono arrivarne altre.
+
+## Invio in blocco
+
+L'invio non avviene alla singola risposta: parte quando il gruppo è chiuso
+**e** tutte le domande hanno risposta, una sola volta per gruppo. Le risposte
+arrivano a `onSelectAnswer` unite da righe vuote, già prefissate con la
+domanda (`domanda: risposta`).
+
+```tsx
+// Esempio di batch ricevuto a gruppo chiuso con 2 domande:
+"Come ti chiami?: Mario Rossi\n\nQual è la tua email di lavoro?: mario@azienda.it"
+```
+
+## Suggerimenti custom
+
+`suggestedAnswers` è o `{ textAnswers: string[] }` (bottoni) o
+`{ ReactAnswer: ReactNode[] }` (nodi custom) - le due forme si escludono.
+I nodi React non attraversano il confine server->UI: il tipo lato server
+(`BufferedQuestion`) non li ha, li aggiunge solo il client.
+
+## Nome del tool
+
+Con `toolName` compare "Annulla ed esci da ..." sopra la card. Su mobile (tastiera
+virtuale) c'è anche il bottone di invio dedicato, perché l'Enter va a capo.
+
+## Dal thread dei messaggi
+
+`usePromptGroup(messages)` deriva il gruppo dal thread: gli output di
+`askQuestionTool` sono la sorgente progressiva, `presentQuestionsTool`
+dichiara la chiusura e fa da fallback con l'elenco completo. La scansione
+parte dal messaggio più recente e si ferma al primo messaggio utente.
+
+```tsx
+import { DynamicPrompt, usePromptGroup } from "@virgositesdev/ui/components/dynamic-prompt"
+
+const group = usePromptGroup(messages)
+
+<DynamicPrompt
+  questionGroup={group}
+  value={value}
+  onChange={setValue}
+  onSelectAnswer={send}
+/>
+```
+
+## Props
+
+| Prop                  | Tipo                                 | Default |
+| --------------------- | ------------------------------------ | ------- |
+| `questionGroup`       | `{ questions, complete? } \| null`   | -       |
+| `fallbackQuestion`    | `string`                             | -       |
+| `fallbackPlaceholder` | `string`                             | -       |
+| `fallbackSuggestions` | `{ textAnswers } \| { ReactAnswer }` | -       |
+| `value`               | `string`                             | `""`    |
+| `onChange`            | `(value: string) => void`            | -       |
+| `onSubmit`            | `(e: React.FormEvent) => void`       | -       |
+| `onSelectAnswer`      | `(answer: string) => void`           | -       |
+| `toolName`            | `string`                             | -       |
+| `isBusy`              | `boolean`                            | -       |
+| `className`           | `string`                             | -       |
+
+- `questions` è `{ question, placeholder?, suggestedAnswers? }[]`.
+- `questionGroup` vince sul fallback statico quando è non-nullo.
+- Gli alias storici `ChatInput`, `ChatInputProps` e `useInteractionState`
+  restano disponibili ma sono deprecati.

@@ -14,7 +14,7 @@
     "skipLibCheck": true,
     "strict": true,
     "jsx": "react-jsx",
-    // @review - 2026-09-18 — DOM.Iterable necessario: senza, `NodeListOf` non
+    // @review - 2026-09-18 - DOM.Iterable necessario: senza, `NodeListOf` non
     // ha [Symbol.iterator] e fallisce lo spread (`...querySelectorAll`) in
     // copyScroll (motion.tsx).
     "lib": ["dom", "DOM.Iterable", "ES2015"],
@@ -24,14 +24,14 @@
     // segnalerebbero errore per ogni sorgente fuori da `src`.
     "noEmit": true,
     "strictNullChecks": true,
-    // @review - 2026-07-09 — module/moduleResolution da bundler, non NodeNext
-    // (CJS): questo package non viene mai compilato dal proprio tsc — tsup
+    // @review - 2026-07-09 - module/moduleResolution da bundler, non NodeNext
+    // (CJS): questo package non viene mai compilato dal proprio tsc - tsup
     // transpila i sorgenti e l'app consumer li risolve via exports map.
     // NodeNext rifiutava `import.meta` (TS1470), che serve LETTERALE in
     // pdf-view.tsx perché il bundler riconosca l'asset del worker di pdf.js.
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    // @review - 2026-08-03 — paths per il CLI di shadcn.
+    // @review - 2026-08-03 - paths per il CLI di shadcn.
     // shadcn risolve gli alias di components.json passando per i `paths` del
     // tsconfig: senza questi non saprebbe dove scrivere i file. Si usa
     // `@virgositesdev/ui/*` (il nome vero del package) e NON `@/*`: apps/wezy
@@ -44,7 +44,7 @@
     // serve perché lo stesso specifier risolva identico dentro il package
     // (tsc, via paths) e fuori (bundler, via exports map).
     //
-    // @review - 2026-09-14 — niente `baseUrl`: deprecato (verrà rimosso in
+    // @review - 2026-09-14 - niente `baseUrl`: deprecato (verrà rimosso in
     // TypeScript 7.0). Da TS 4.1 i `paths` senza baseUrl sono risolti relativi
     // alla directory del tsconfig, che è esattamente ciò che serve qui.
     "paths": {
@@ -52,7 +52,7 @@
       "@virgositesdev/ui/*": ["./src/*"]
     }
   },
-  // @review - 2026-09-14 — solo `src`: i sorgenti di ../icons erano inclusi per
+  // @review - 2026-09-14 - solo `src`: i sorgenti di ../icons erano inclusi per
   // far risolvere gli import di @virgositesdev/icons, ma quel package pubblica
   // i propri .d.ts in dist/ (exports map) e tsc li trova da solo. Tenerli qui
   // faceva uscire i file dal rootDir del package e generava errori di config.

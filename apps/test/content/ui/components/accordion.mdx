@@ -39,7 +39,7 @@ la sezione è l'unica presente, o dove il contenuto non va nascosto.
 
 Passando `open` l'accordion diventa **completamente controllato**: riflette
 sempre quel valore invece del proprio stato interno, e avvisa dei cambiamenti
-con `onOpenChange`. Serve quando l'apertura dipende da qualcosa fuori — una
+con `onOpenChange`. Serve quando l'apertura dipende da qualcosa fuori - una
 sezione sola aperta per volta, un'apertura che arriva dall'URL.
 
 ```tsx
@@ -51,14 +51,14 @@ const [open, setOpen] = useState(false)
   open={open}
   onOpenChange={setOpen}
 >
-  …
+  ...
 </Accordion>
 ```
 
 <Note title="Il contenuto resta montato">
   La sezione non si anima sostituendo contenuto e vuoto: gira sempre dentro un
   `Motion` (`space="y"`), e a decidere se è aperta o chiusa è solo `open`.
-  Così anche l'uscita si muove davvero — React non stacca mai i figli, il
+  Così anche l'uscita si muove davvero - React non stacca mai i figli, il
   ritaglio scopre e nasconde il contenuto pigiando sulla classi di
   `transitions.css`. Da chiuso l'accordion riassorbe anche il `gap` della
   colonna (`gap={12}`): non resta la spaziatura di una sezione che non c'è.
@@ -68,10 +68,10 @@ const [open, setOpen] = useState(false)
 
 | Prop           | Tipo                             | Default |
 | -------------- | -------------------------------- | ------- |
-| `name`         | `string`                         | —       |
-| `children`     | `ReactNode`                      | —       |
-| `Icon`         | `ComponentType<{ size, className }>` | —   |
+| `name`         | `string`                         | -       |
+| `children`     | `ReactNode`                      | -       |
+| `Icon`         | `ComponentType<{ size, className }>` | -   |
 | `forceOpen`    | `boolean`                        | `false` |
-| `open`         | `boolean`                        | —       |
-| `onOpenChange` | `(open: boolean) => void`        | —       |
-| `className`    | `string`                         | —       |
+| `open`         | `boolean`                        | -       |
+| `onOpenChange` | `(open: boolean) => void`        | -       |
+| `className`    | `string`                         | -       |

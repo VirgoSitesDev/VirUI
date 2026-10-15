@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -16,11 +16,11 @@ import { cn } from "../lib/utils"
  * Segnaposto di caricamento: un blocco della forma e della dimensione del
  * contenuto che sta per arrivare.
  *
- * Sostituisce le scritte "Caricamento…" che occupavano l'intera pagina o un
+ * Sostituisce le scritte "Caricamento..." che occupavano l'intera pagina o un
  * riquadro: quelle spostano il layout due volte (dentro all'arrivo dei dati,
  * fuori appena cambia l'altezza) e non dicono nulla su cosa stia arrivando.
  * Un segnaposto della stessa geometria del risultato lascia invece la pagina
- * ferma — è il motivo per cui ogni chiamante passa dimensioni esplicite invece
+ * ferma - è il motivo per cui ogni chiamante passa dimensioni esplicite invece
  * di lasciar decidere al componente.
  *
  * `aria-hidden` e `select-none`: è decorazione pura, non deve finire nella

@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -14,14 +14,14 @@
  * Ritaglio quadrato centrato per le immagini di profilo, lato client.
  *
  * Non c'è (ancora) un'interfaccia di crop: l'utente sceglie un file e basta,
- * quindi il quadrato lo si ricava dal centro dell'immagine — il lato è il
+ * quindi il quadrato lo si ricava dal centro dell'immagine - il lato è il
  * minore fra larghezza e altezza, gli avanzi si buttano simmetricamente.
  *
  * Perché nel browser e non nell'endpoint: il server dovrebbe decodificare
  * l'immagine per ritagliarla (una dipendenza tipo sharp e una superficie di
  * decodifica in più su byte non fidati), mentre qui il canvas c'è già. Il
- * ritaglio è comunque solo cosmetico: il controllo che conta — tipo, peso,
- * permessi — resta sull'endpoint, che accetta qualsiasi immagine valida
+ * ritaglio è comunque solo cosmetico: il controllo che conta - tipo, peso,
+ * permessi - resta sull'endpoint, che accetta qualsiasi immagine valida
  * anche se non quadrata.
  */
 
@@ -33,7 +33,7 @@ const ENCODABLE = new Set(["image/jpeg", "image/png", "image/webp"])
  * Lato massimo del risultato: 200px. Una propic non viene mai mostrata sopra i
  * 108px (l'header espanso), quindi bastano per il doppio della densità di
  * pixel, e un ritratto da telefono passa da qualche MB a qualche decina di KB
- * — che è il punto: lo storage non deve riempirsi di immagini grandi 5 volte
+ * - che è il punto: lo storage non deve riempirsi di immagini grandi 5 volte
  * più di come vengono mostrate. Le immagini già più piccole non vengono
  * ingrandite: `target` è il minore fra lato e tetto.
  */
@@ -51,7 +51,7 @@ const extensionFor = (mimeType: string) =>
  *
  * Se qualcosa non va (formato che il browser non sa decodificare, canvas non
  * disponibile) restituisce il file originale: meglio caricare un'immagine non
- * quadrata che perdere quello che l'utente ha appena scelto — l'Avatar la
+ * quadrata che perdere quello che l'utente ha appena scelto - l'Avatar la
  * ritaglia comunque a cerchio con object-cover.
  */
 export async function cropToSquare(file: File, maxSide: number = MAX_SIDE): Promise<File> {

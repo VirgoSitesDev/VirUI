@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved. 
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved. 
  * 
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -26,10 +26,10 @@ export interface AvatarProps {
     notRounded?: boolean
     /**
      * @review - 2026-08-10
-     * Riceve l'immagine scelta dall'utente, GIÀ ritagliata a quadrato centrato.
+     * Riceve l'immagine scelta dall'utente, GIA' ritagliata a quadrato centrato.
      * L'Avatar apre il selettore di file e prepara il file; caricarlo è del
      * consumer, che sa a quale entità appartiene la foto (utente, impiegato,
-     * azienda) e ha il client per l'upload — qui non si fa rete.
+     * azienda) e ha il client per l'upload - qui non si fa rete.
      */
     onPicChange?: (file: File) => void
 }
@@ -38,7 +38,7 @@ export interface AvatarProps {
  * @review - 2026-08-10
  * Avatar è ora l'unico punto di ingresso: i consumer non alternano più fra
  * <Avatar> e l'icona di ripiego, ma passano quell'icona nello slot `fallBack`.
- * Ordine di risoluzione: immagine → `fallBack` → iniziale del nome.
+ * Ordine di risoluzione: immagine -> `fallBack` -> iniziale del nome.
  * Il `fallBack` viene clonato per ereditare `size` dell'Avatar quando il
  * chiamante non lo specifica: così l'icona riempie il cerchio a ogni misura
  * (40 compatto / 108 espanso) senza doverla tenere in sync a mano.
@@ -76,7 +76,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
         /**
          * Azzerare il value PRIMA di uscire: senza, riscegliere lo stesso file
          * subito dopo (tipico se il primo upload fallisce) non emette nessun
-         * change — il valore dell'input non è cambiato.
+         * change - il valore dell'input non è cambiato.
          */
         event.target.value = ""
         if (!picked) return
@@ -88,7 +88,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
      * `shrink-0` sul wrapper e non solo sul cerchio: da quando il badge ha
      * imposto un wrapper `relative`, è LUI il flex item nelle righe
      * dell'header. Senza, il wrapper si comprime mentre il cerchio tiene la
-     * sua `minWidth` e sborda — e la riga del profilo, che ha
+     * sua `minWidth` e sborda - e la riga del profilo, che ha
      * `overflow-hidden`, taglia l'avatar quando lo spazio è poco.
      */
     return(
@@ -108,7 +108,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
             </div>
             {/**
               * @review - 2026-08-10
-              * L'input sta FUORI dal ramo `canEdit` — basta `onPicChange` — e il
+              * L'input sta FUORI dal ramo `canEdit` - basta `onPicChange` - e il
               * suo onClick ferma la risalita. Sono due lati dello stesso bug:
               *
               * `pickerRef.current.click()` non è un "click finto", è un evento
@@ -118,7 +118,7 @@ export function Avatar({imageUrl, name, size = 60, className, canEdit = false, f
               * si smontava MENTRE l'esplora risorse era ancora aperta. Il
               * change scattava poi su un nodo staccato dall'albero, che React
               * non ascolta più: nessun errore, nessuna richiesta, niente.
-              * Lo stopPropagation del bottone non c'entrava — fermava il click
+              * Lo stopPropagation del bottone non c'entrava - fermava il click
               * DEL BOTTONE, non quello generato dopo.
               *
               * Tenerlo montato indipendentemente da `canEdit` è la seconda

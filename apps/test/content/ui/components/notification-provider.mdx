@@ -34,9 +34,9 @@ notify({ title: "Documento caricato", duration: 3000 })
 `notify()` restituisce l'id della notifica, che si può passare a `dismiss(id)`
 per chiuderla prima della scadenza.
 
-<Note title="«Provider» senza Context">
-  Il nome dice il ruolo — si monta una volta in cima e rende la funzionalità
-  disponibile a tutto il resto — ma sotto non c'è un `createContext`: c'è uno
+<Note title="'Provider' senza Context">
+  Il nome dice il ruolo - si monta una volta in cima e rende la funzionalità
+  disponibile a tutto il resto - ma sotto non c'è un `createContext`: c'è uno
   store a livello di modulo. Per questo `notify()` funziona anche da dove un
   Context non si potrebbe leggere, e per questo il componente **non prende
   `children`**: non avvolge l'albero, sta nello slot dove vuoi le notifiche.
@@ -63,17 +63,17 @@ Le notifiche si impilano nello slot, e lo slot vive in un `Motion` (`space="x"`,
 larghezza, quando arriva una notifica si riapre e il resto della riga gli cede
 il posto con continuità.
 
-Ogni notifica è un montaggio nuovo — la `key` è l'id dello store — quindi due
+Ogni notifica è un montaggio nuovo - la `key` è l'id dello store - quindi due
 notifiche di fila si animano entrambe in entrata (`entry="slide-down"`). In
 uscita il riquadro scivola via (`exit="slide-up"`) e si toglie dalla lista solo
-a fine animazione (`onEnd` → `dismiss`): chi sta sotto non salta al suo posto
+a fine animazione (`onEnd` -> `dismiss`): chi sta sotto non salta al suo posto
 prima che il riquadro sia uscito.
 
 ## Props
 
 | Prop        | Tipo     | Default |
 | ----------- | -------- | ------- |
-| `className` | `string` | —       |
+| `className` | `string` | -       |
 
 ## Funzioni
 

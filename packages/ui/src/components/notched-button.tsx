@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -11,7 +11,16 @@
 
 "use client"
 
-import { useLayoutEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import {
+  useLayoutEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  isValidElement,
+  cloneElement,
+} from "react"
 import { External } from "@virgositesdev/icons/icon"
 /**
  * @review - 2026-07-30
@@ -21,6 +30,8 @@ import { External } from "@virgositesdev/icons/icon"
 import { IconDirection, NotchSide, type NotchSizes } from "../lib/types"
 
 type NotchedButtonProps = {
+  image?: string | React.ReactElement | React.ReactNode
+  /** @deprecated use `image` instead */
   src?: string
   notch?: number
   notchHover?: number
@@ -29,6 +40,7 @@ type NotchedButtonProps = {
   notchSides?: NotchSide[]
   arrowSide?: NotchSide
   animationMs?: number
+  onClick?: () => void
   href?: string
   blank?: boolean
   hoverBorderWidth?: number
@@ -61,7 +73,7 @@ const EASE = "cubic-bezier(0.4, 0, 0.2, 1)"
  * scostamento passa da `transform: translate`, non dalle proprietà di
  * posizionamento: così l'animazione gira sul compositor e non provoca layout
  * ad ogni frame. Il movimento è sempre diagonale verso il centro, quindi
- * l'offset è lo stesso sui due assi — cambia solo il segno per angolo.
+ * l'offset è lo stesso sui due assi - cambia solo il segno per angolo.
  */
 function anchorStyle(side: NotchSide, offset: number): CSSProperties {
   switch (side) {
@@ -103,7 +115,7 @@ function notchedPath(w: number, h: number, r: number, n: NotchSizes) {
 
   d.push(`M ${tl ? tl + r : r} 0`)
 
-  /* bordo superiore → angolo tr */
+  /* bordo superiore -> angolo tr */
   d.push(`H ${w - (tr ? tr + r : r)}`)
   if (tr) {
     d.push(`A ${r} ${r} 0 0 1 ${w - tr} ${r}`)
@@ -115,7 +127,7 @@ function notchedPath(w: number, h: number, r: number, n: NotchSizes) {
     d.push(`A ${r} ${r} 0 0 1 ${w} ${r}`)
   }
 
-  /* bordo destro → angolo br */
+  /* bordo destro -> angolo br */
   d.push(`V ${h - (br ? br + r : r)}`)
   if (br) {
     d.push(`A ${r} ${r} 0 0 1 ${w - r} ${h - br}`)
@@ -127,7 +139,7 @@ function notchedPath(w: number, h: number, r: number, n: NotchSizes) {
     d.push(`A ${r} ${r} 0 0 1 ${w - r} ${h}`)
   }
 
-  /* bordo inferiore → angolo bl */
+  /* bordo inferiore -> angolo bl */
   d.push(`H ${bl ? bl + r : r}`)
   if (bl) {
     d.push(`A ${r} ${r} 0 0 1 ${bl} ${h - r}`)
@@ -139,7 +151,7 @@ function notchedPath(w: number, h: number, r: number, n: NotchSizes) {
     d.push(`A ${r} ${r} 0 0 1 0 ${h - r}`)
   }
 
-  /* bordo sinistro → angolo tl */
+  /* bordo sinistro -> angolo tl */
   d.push(`V ${tl ? tl + r : r}`)
   if (tl) {
     d.push(`A ${r} ${r} 0 0 1 ${r} ${tl}`)
@@ -209,7 +221,8 @@ function clampNotches(w: number, h: number, r: number, raw: NotchSizes): NotchSi
  * @returns `React.ReactNode`
  */
 export function NotchedButton({
-  src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",
+  image = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",
+  src,
   notch = 48.19,
   notchHover = 100.38,
   radius = 10,
@@ -217,6 +230,7 @@ export function NotchedButton({
   notchSides = [NotchSide.tr],
   arrowSide,
   animationMs = 400,
+  onClick,
   href = "#",
   blank = true,
   hoverBorderWidth = 2,
@@ -224,6 +238,24 @@ export function NotchedButton({
   children,
   fitChildren = false,
 }: NotchedButtonProps) {
+  /**
+   * @deprecated @todo rimuovere quando viene deprecata `src`
+   */
+  if (src != undefined) {
+    image = src
+    console.warn(
+      "NotchedButton's `src` tag is deprecated, and will be removed in future upgrade. Please switch to `image` as soon as possible.",
+    )
+  }
+
+  if (typeof image != "string" && !isValidElement<React.HTMLAttributes<HTMLElement>>(image)) {
+    throw new Error("The `image` tag accepts either an url or an `<img>` or `<svg>` tag")
+  }
+
+  if (href != "#" && onClick != undefined) {
+    throw new Error("You must choose either `onClick` or `href`")
+  }
+
   const maskId = useId()
   const hostRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
@@ -241,7 +273,7 @@ export function NotchedButton({
    * caso: durante un ridimensionamento la transizione farebbe inseguire al
    * path la box dell'SVG con `animationMs` di ritardo, con i bordi che restano
    * indietro rispetto al contenitore. Questo flag spegne la transizione sui
-   * render causati dal ResizeObserver e la riaccende subito dopo il commit —
+   * render causati dal ResizeObserver e la riaccende subito dopo il commit -
    * è un ref e non uno state proprio per non innescare un altro render.
    */
   const resizingRef = useRef(false)
@@ -275,7 +307,7 @@ export function NotchedButton({
    * Solo la tacca che ospita la freccia reagisce all'hover: le altre restano
    * ferme a `notch`. `external` cade sulla prima di `notchSides` se non viene
    * passato, e se viene passato un angolo che non è nell'elenco lo si taglia
-   * comunque — il bottone senza la sua tacca sarebbe appoggiato sull'immagine.
+   * comunque - il bottone senza la sua tacca sarebbe appoggiato sull'immagine.
    */
   const external = arrowSide ?? notchSides[0]
   const corners =
@@ -300,7 +332,7 @@ export function NotchedButton({
    * restando incollato all'angolo concavo della tacca. Lo scostamento è la
    * crescita della tacca stessa (100.38 - 48.19 = 52.19 con i default), presa
    * dalla taglia già clampata così che su contenitori piccoli il bottone non
-   * esca dalla maschera. `Math.max(0, …)` copre il primo frame, prima della misura.
+   * esca dalla maschera. `Math.max(0, ...)` copre il primo frame, prima della misura.
    */
   const buttonSize = notch - radius
   const buttonOffset = external === undefined ? 0 : Math.max(0, sizes[external] - notch)
@@ -321,7 +353,7 @@ export function NotchedButton({
    *
    * Con `fitChildren` a `false` il calcolo salta del tutto e il layer occupa
    * tutto il contenitore: il layout resta fermo, ma il contenuto passa sotto
-   * le tacche — sensato per uno sfondo o per children che si posizionano da sé.
+   * le tacche - sensato per uno sfondo o per children che si posizionano da sé.
    */
   const contentLeft = fitChildren ? Math.max(sizes[NotchSide.tl], sizes[NotchSide.bl]) : 0
   const contentRight = fitChildren ? Math.max(sizes[NotchSide.tr], sizes[NotchSide.br]) : 0
@@ -346,7 +378,11 @@ export function NotchedButton({
    * riscriverne la location (tabnabbing); passa anche via il Referer.
    */
   const handleClick = () => {
-    if (blank) {
+    if (onClick != undefined) {
+      onClick
+      return
+    }
+    if (blank && onClick == undefined) {
       window.open(href, "_blank", "noopener,noreferrer")
       return
     }
@@ -388,15 +424,29 @@ export function NotchedButton({
            * Per uno stretch puro (`object-fit: fill`) basta
            * `preserveAspectRatio="none"`.
            */}
-          <image
-            mask={`url(#${maskId})`}
-            href={src}
-            x={0}
-            y={0}
-            width={w}
-            height={h}
-            preserveAspectRatio="xMidYMid slice"
-          />
+          {typeof image === "string" ? (
+            <image
+              mask={`url(#${maskId})`}
+              href={image}
+              x={0}
+              y={0}
+              width={w}
+              height={h}
+              preserveAspectRatio="xMidYMid slice"
+            />
+          ) : isValidElement<React.HTMLAttributes<HTMLElement>>(image) ? (
+            <foreignObject x={0} y={0} width={w} height={h} mask={`url(#${maskId})`}>
+              {cloneElement(image, {
+                style: {
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  display: "block",
+                  ...image.props.style,
+                },
+              })}
+            </foreignObject>
+          ) : null}
 
           {/**
            * @review - 2026-07-27
@@ -429,7 +479,7 @@ export function NotchedButton({
        * Layer dei children, sopra l'immagine e sotto la freccia: piena
        * altezza del contenitore, rientrato dalle tacche laterali. Sta
        * fuori dall'SVG perché sono componenti React veri, non contenuto
-       * SVG — dentro un `<foreignObject>` perderebbero il layout normale.
+       * SVG - dentro un `<foreignObject>` perderebbero il layout normale.
        */}
       {children !== undefined && (
         <div

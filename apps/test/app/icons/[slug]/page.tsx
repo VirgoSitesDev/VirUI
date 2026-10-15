@@ -15,7 +15,7 @@ import { resolveDoc } from "@/lib/docs"
  * Le icone di un gruppo si usano tutte allo stesso modo: stesse misure, stesse
  * regole di colore, stesso import. Una pagina per icona ripeteva quella
  * spiegazione decine di volte e costringeva a conoscere già il nome per
- * arrivarci — mentre un'icona la si cerca guardandola. Qui si scorre la
+ * arrivarci - mentre un'icona la si cerca guardandola. Qui si scorre la
  * griglia, si legge il nome sotto quella giusta, e le regole d'uso stanno
  * scritte una volta sola in cima.
  *

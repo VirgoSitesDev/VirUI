@@ -56,13 +56,13 @@ altri due:
 
 | Valore              | Effetto                                                    |
 | ------------------- | ---------------------------------------------------------- |
-| `make-visible`      | Invisibile a riposo, appare in hover. È il default.         |
+| `make-visible`      | Invisibile a riposo, appare in hover. E' il default.         |
 | `make-invisible`    | Visibile a riposo, sparisce in hover.                       |
 | `mount`             | Non è nel DOM a riposo, ci entra in hover.                  |
-| `unmount`           | È nel DOM a riposo, ne esce in hover.                       |
+| `unmount`           | E' nel DOM a riposo, ne esce in hover.                       |
 
 La differenza fra visibilità e montaggio conta: `make-visible` tiene lo spazio
-occupato — quindi il layout non si muove — mentre `mount` lo aggiunge e lo
+occupato - quindi il layout non si muove - mentre `mount` lo aggiunge e lo
 toglie, ed è ciò che serve per un menu che non deve occupare spazio da chiuso.
 
 <Variants columns={2}>
@@ -122,7 +122,7 @@ che il menu sia **anche** un trigger:
 
 | Prop        | Tipo        | Default             |
 | ----------- | ----------- | ------------------- |
-| `children`  | `ReactNode` | —                   |
+| `children`  | `ReactNode` | -                   |
 | `id`        | `string`    | generato, stabile   |
 | `className` | `string`    | `relative w-fit h-fit` |
 
@@ -130,7 +130,7 @@ che il menu sia **anche** un trigger:
 
 | Prop        | Tipo        | Default      |
 | ----------- | ----------- | ------------ |
-| `children`  | `ReactNode` | —            |
+| `children`  | `ReactNode` | -            |
 | `disabled`  | `boolean`   | `false`      |
 | `className` | `string`    | `w-fit h-fit` |
 
@@ -138,10 +138,10 @@ che il menu sia **anche** un trigger:
 
 | Prop              | Tipo                                                          | Default          |
 | ----------------- | ------------------------------------------------------------- | ---------------- |
-| `children`        | `ReactNode`                                                   | —                |
+| `children`        | `ReactNode`                                                   | -                |
 | `action`          | `make-visible` `make-invisible` `mount` `unmount`             | `"make-visible"` |
-| `className`       | `string`                                                      | —                |
-| `activeClassName` | `string`                                                      | —                |
+| `className`       | `string`                                                      | -                |
+| `activeClassName` | `string`                                                      | -                |
 
 C'è anche `useHoverGroup()` per leggere lo stato del gruppo da un componente
 dentro di esso.

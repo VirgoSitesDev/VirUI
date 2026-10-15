@@ -37,8 +37,8 @@ fa anche da base per `Accordion` e `NotificationProvider`.
 Per riaprirsi, `Motion` ha due state machine indipendenti: lo spazio può
 muoversi senza toccare il contenuto, e viceversa.
 
-- `space="x"` apre e chiude una traccia di colonna (`0fr` → `1fr`):
-  il contenuto scopre il suo orizzonte. È il default.
+- `space="x"` apre e chiude una traccia di colonna (`0fr` -> `1fr`):
+  il contenuto scopre il suo orizzonte. E' il default.
 - `space="y"` fa lo stesso sulle righe: è l'asse giusto per un accordion.
 - `space="none"` non muove lo spazio: il contenuto si sovrappone a ciò che
   viene dopo (a overlay), ed entra ed esce col suo ritaglio.
@@ -69,7 +69,7 @@ muoversi senza toccare il contenuto, e viceversa.
 
 `entry` dice da dove il contenuto arriva al suo posto; `exit` dice dove va
 quando se ne va. Di default `exit` è l'**opposto** di `entry` (quello che
-viene giù, esce verso il basso, `slide-down` in, `slide-up` out) — si può
+viene giù, esce verso il basso, `slide-down` in, `slide-up` out) - si può
 cambiare con `mirror()`, o fornire un `exit` esplicito.
 
 ## Il contenuto resta montato
@@ -77,7 +77,7 @@ cambiare con `mirror()`, o fornire un `exit` esplicito.
 La regola di `Motion` è una: **i figli restano montati**. Non è `Motion` a
 scoprirli o nasconderli (li ritaglia e li sovrappone), quindi anche l'uscita si
 anima davvero. Quando lo spazio è chiuso, i figli che erano visibili con
-l'ultimo `open` restano al loro posto — nascosti, ma sempre nel documento.
+l'ultimo `open` restano al loro posto - nascosti, ma sempre nel documento.
 
 ## Timing
 
@@ -90,7 +90,7 @@ spazio leggono le stesse variabili, così i due assi restano in fase.
   <Reveal>
     <div className="rounded-[12px] border p-4 text-sm dark:**:!text-white">
       Quando l'ingresso è animato, il contenuto aspetta che lo spazio si apra:
-      la sequenza è spazio → contenuto, e si inverte in uscita (contenuto → spazio).
+      la sequenza è spazio -> contenuto, e si inverte in uscita (contenuto -> spazio).
     </div>
   </Reveal>
 </Motion>
@@ -122,21 +122,21 @@ quando serve solo il taglio, senza animazione.
 
 | Prop             | Tipo                                        | Default     |
 | ---------------- | ------------------------------------------- | ----------- |
-| `open`           | `boolean`                                   | —           |
+| `open`           | `boolean`                                   | -           |
 | `space`          | `"x"` \| `"y"` \| `"none"`                  | `"x"`       |
 | `entry`          | `MotionEffect` \| `"none"`                  | `"none"`    |
 | `exit`           | `MotionEffect` \| `"none"`                  | `mirror()`  |
-| `delay`          | `string`                                    | —           |
-| `span`           | `number` \| `[number, number]`              | —           |
-| `basis`          | `number`                                    | —           |
+| `delay`          | `string`                                    | -           |
+| `span`           | `number` \| `[number, number]`              | -           |
+| `basis`          | `number`                                    | -           |
 | `gap`            | `number`                                    | `20`        |
 | `grow`           | `boolean`                                   | `false`     |
-| `height`         | `string`                                    | —           |
-| `onRest`         | `() => void`                                | —           |
-| `className`      | `string`                                    | —           |
-| `contentClassName` | `string`                                  | —           |
-| `style`          | `CSSProperties`                             | —           |
-| `onClick`        | `(e) => void`                               | —           |
+| `height`         | `string`                                    | -           |
+| `onRest`         | `() => void`                                | -           |
+| `className`      | `string`                                    | -           |
+| `contentClassName` | `string`                                  | -           |
+| `style`          | `CSSProperties`                             | -           |
+| `onClick`        | `(e) => void`                               | -           |
 
 `MotionEffect` è `"fade"` \| `"slide-up"` \| `"slide-down"` \| `"slide-left"`
 \| `"slide-right"`. Lo spazio di `Motion` a `span={2}` occupa due delle cinque
@@ -147,7 +147,7 @@ vicini.
 
 | Prop             | Tipo                                        | Default    |
 | ---------------- | ------------------------------------------- | ---------- |
-| `swapKey`        | `unknown`                                   | —          |
+| `swapKey`        | `unknown`                                   | -          |
 | `direction`      | `"forward"` \| `"back"`                     | `"forward"`|
-| `className`      | `string`                                    | —          |
-| `contentClassName` | `string`                                  | —          |
+| `className`      | `string`                                    | -          |
+| `contentClassName` | `string`                                  | -          |

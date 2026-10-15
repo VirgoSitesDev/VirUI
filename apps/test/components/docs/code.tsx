@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils"
  * `CodeBlockItem` non si usa più, e non è un dettaglio estetico: mostra i figli
  * solo se `value === activeValue`, e `activeValue` nasce da uno stato client.
  * Nel prerender statico quello stato non esiste, quindi l'item non renderizzava
- * il figlio — che essendo un Server Component async restava una promise mai
+ * il figlio - che essendo un Server Component async restava una promise mai
  * risolta nel payload ("$L15"), e del blocco si vedeva solo il guscio: header e
  * pulsante copia, corpo vuoto. Serviva a commutare fra più file in tab, cosa
  * che qui non facciamo mai: un blocco, un linguaggio.
@@ -47,7 +47,7 @@ const THEMES = {
  * Le classi che kibo-ui applicava tramite `CodeBlockItem`, tenute qui perché
  * l'item non è più in mezzo: normalizzano il markup di Shiki (che porta con sé
  * un `<pre>` e uno sfondo suoi) e implementano i transformer di notazione
- * (`// [!code highlight]`, `// [!code ++]`, …).
+ * (`// [!code highlight]`, `// [!code ++]`, ...).
  */
 const CLASS_NAMES = cn(
   "mt-0 bg-background text-sm",
@@ -95,7 +95,7 @@ const ALIASES: Record<string, string> = {
 /**
  * Il nome del linguaggio arriva da una stringa scritta a mano, e `codeToHtml`
  * solleva se non la conosce. Il controllo è contro `bundledLanguages` di Shiki
- * — i 346 id e alias veri, non una lista da tenere aggiornata a mano — più
+ * - i 346 id e alias veri, non una lista da tenere aggiornata a mano - più
  * `plaintext`, che è uno special language e in quell'elenco non compare.
  */
 function toLanguage(input?: string): BundledLanguage {
@@ -118,7 +118,7 @@ export function Code({
   /** Assente o vuoto: non si disegna niente, così `<Preview>` senza snippet
       può passarlo dritto senza doverlo prima verificare. */
   code?: string
-  /** Il nome dopo i backtick (`tsx`, `bash`, `env`, …); default: plaintext. */
+  /** Il nome dopo i backtick (`tsx`, `bash`, `env`, ...); default: plaintext. */
   language?: string
   /** Se c'è, intesta il blocco col nome del file e la sua icona. */
   filename?: string
@@ -146,7 +146,7 @@ export function Code({
 }
 
 /**
- * L'evidenziazione vera. È un Server Component async ma stavolta figlio
+ * L'evidenziazione vera. E' un Server Component async ma stavolta figlio
  * diretto di `CodeBlock`, non di un componente client che decide se
  * renderizzarlo: la promise viene risolta durante il prerender e nell'HTML
  * finisce il markup già colorato.
@@ -182,7 +182,7 @@ async function Highlighted({
 
 /**
  * L'adattatore per i blocchi ``` di MDX: il markdown li consegna come
- * <pre><code className="language-tsx">…</code></pre>, qui si estraggono
+ * <pre><code className="language-tsx">...</code></pre>, qui si estraggono
  * linguaggio e sorgente e si passa la palla a <Code>. Se la forma non è quella
  * attesa (un <pre> scritto a mano nell'.mdx) si lascia passare com'è.
  */

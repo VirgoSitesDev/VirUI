@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -14,7 +14,7 @@
  * Scelta dell'ICONA di un file, estratta da components/sidebarItem.tsx perché i
  * chiamanti non sono più solo le righe di elenco: anche l'intestazione della
  * preview (blocks/preview.tsx) mostrava un'icona, e quella era hardcodata a
- * OneDrive per QUALSIASI file — un PDF del bucket compreso.
+ * OneDrive per QUALSIASI file - un PDF del bucket compreso.
  *
  * La regola (già usata in sidebar, qui solo spostata) è: vince il TIPO, il
  * provider è il fallback. Un'icona di brand risponde a "dove sta il file", che
@@ -43,9 +43,9 @@ export type FileIconComponent = React.ComponentType<{ size?: number }>
 
 /**
  * @review - 2026-08-04
- * Traduce il provider come arriva dal server — una STRINGA, il valore dell'enum
- * Prisma FileProvider (la UI non importa il client Prisma) — nell'enum locale
- * che sceglie l'icona. Sta qui, accanto allo switch enum → componente, perché
+ * Traduce il provider come arriva dal server - una STRINGA, il valore dell'enum
+ * Prisma FileProvider (la UI non importa il client Prisma) - nell'enum locale
+ * che sceglie l'icona. Sta qui, accanto allo switch enum -> componente, perché
  * i due casi vanno tenuti allineati.
  *
  * Il default è `pdf` (icona documento): ci ricadono i file generati da Wezy,
@@ -114,7 +114,7 @@ function iconForProvider(provider: FileProviderEnum | undefined): FileIconCompon
 /**
  * @review - 2026-08-04
  * Icona scelta dal TIPO del file, per i file che un provider esterno non ce
- * l'hanno — cioè tutto quello che vive nel bucket `wezy`.
+ * l'hanno - cioè tutto quello che vive nel bucket `wezy`.
  *
  * Il set di icone però copre solo due tipi: Word ed Excel. Per pdf, immagini,
  * testo, markdown e slide NON esiste un'icona, e mettere quella di Google

@@ -3,10 +3,10 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // In dev @virgositesdev/icons risolve la condizione "development" delle
-  // export → compila lo src/ direttamente (Turbopack) e le modifiche si
-  // vedono live. In build risolve dist/, già compilato da tsup.
-  transpilePackages: ["@virgositesdev/icons"],
+  // In dev @virgositesdev/icons e @virgositesdev/ui risolvono la condizione
+  // "development" delle export -> compilano lo src/ direttamente (Turbopack) e
+  // le modifiche si vedono live. In build risolvono dist/, già compilato da tsup.
+  transpilePackages: ["@virgositesdev/icons", "@virgositesdev/ui"],
   // Le pagine di documentazione sono file .mdx sotto content/, caricati dalle
   // route dinamiche: l'estensione va comunque dichiarata perché la pipeline MDX
   // si attivi anche sugli import.
@@ -23,7 +23,7 @@ const withMDX = createMDX({
     // scritto nel sorgente, così lo snippet non va tenuto allineato a mano.
     //
     // Path ASSOLUTO, non "./lib/...": il loader di @next/mdx risolve la
-    // stringa con require.resolve dal proprio file, che sta nello store pnpm —
+    // stringa con require.resolve dal proprio file, che sta nello store pnpm -
     // un path relativo lo cercherebbe lì dentro e non lo troverebbe.
     remarkPlugins: [
       "remark-gfm",

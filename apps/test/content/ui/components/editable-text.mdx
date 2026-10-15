@@ -3,7 +3,7 @@ import { EditableTextDemo } from "@/components/docs/demos"
 export const meta = {
   title: "Editable Text",
   description:
-    "Testo che si modifica dove sta: nessun campo, nessuna modale — si fa click e si scrive.",
+    "Testo che si modifica dove sta: nessun campo, nessuna modale - si fa click e si scrive.",
 }
 
 <Preview
@@ -14,11 +14,11 @@ export const meta = {
   <EditableTextDemo initial="Fai click e scrivi" />
 </Preview>
 
-## È controllato
+## E' controllato
 
 `value` e `onChange` sono obbligatori: il testo vive nello stato di chi lo usa,
 non dentro il componente. `onCommit`, opzionale, scatta invece solo alla fine
-della modifica — è l'aggancio giusto per salvare, così non si scrive a ogni
+della modifica - è l'aggancio giusto per salvare, così non si scrive a ogni
 tasto premuto.
 
 ```tsx
@@ -59,7 +59,7 @@ sarebbe stata comunque: cambia la semantica, non solo la dimensione.
 
 ## Quando è vuoto
 
-`placeholder` compare al posto del testo quando `value` è vuoto — è anche
+`placeholder` compare al posto del testo quando `value` è vuoto - è anche
 l'unico modo di dire che quell'area è modificabile, quando non c'è niente da
 leggere.
 
@@ -77,18 +77,18 @@ leggere.
 
 | Prop                   | Tipo                                | Default      |
 | ---------------------- | ----------------------------------- | ------------ |
-| `value`                | `string`                            | —            |
-| `onChange`             | `(value: string) => void`           | —            |
-| `onCommit`             | `(value: string) => void`           | —            |
+| `value`                | `string`                            | -            |
+| `onChange`             | `(value: string) => void`           | -            |
+| `onCommit`             | `(value: string) => void`           | -            |
 | `as`                   | `h1` `h2` `h3` `h4` `p` `span`      | `"p"`        |
-| `placeholder`          | `string`                            | —            |
-| `placeholderClassName` | `string`                            | —            |
-| `overflow`             | `"ellipsis"` `"wrap"`               | —            |
+| `placeholder`          | `string`                            | -            |
+| `placeholderClassName` | `string`                            | -            |
+| `overflow`             | `"ellipsis"` `"wrap"`               | -            |
 | `multiline`            | `boolean`                           | `false`      |
 | `editable`             | `boolean`                           | `true`       |
-| `ariaLabel`            | `string`                            | —            |
-| `title`                | `string`                            | —            |
-| `className`            | `string`                            | —            |
+| `ariaLabel`            | `string`                            | -            |
+| `title`                | `string`                            | -            |
+| `className`            | `string`                            | -            |
 
 `editable={false}` lo rende testo normale senza cambiare markup: utile quando i
 permessi decidono chi può modificare.

@@ -20,7 +20,7 @@ import * as React from "react"
  *
  * Da qui la distinzione: la prosa è tale solo nel corpo del documento. Dentro
  * un'anteprima il testo è contenuto del componente, e il `<p>` deve sparire per
- * non interferire — lasciando che sia il componente a decidere tipografia e
+ * non interferire - lasciando che sia il componente a decidere tipografia e
  * colore, che è il motivo per cui l'anteprima esiste.
  */
 export const InPreviewContext = React.createContext(false)

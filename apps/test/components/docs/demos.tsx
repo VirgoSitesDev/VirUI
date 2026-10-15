@@ -15,15 +15,17 @@ import { fileIcon } from "@virgositesdev/ui/components/file-icon"
 import { Motion, Swap } from "@virgositesdev/ui/components/motion"
 import { Notification } from "@virgositesdev/ui/components/notification"
 import { NotificationProvider } from "@virgositesdev/ui/components/notification-provider"
+import { Slider } from "@virgositesdev/ui/components/slider"
 import { SocialAccess } from "@virgositesdev/ui/components/social-access"
 import { notify } from "@virgositesdev/ui/lib/notifications"
+import { DynamicPrompt } from "@virgositesdev/ui/components/dynamic-prompt"
 
 /**
  * Le anteprime che hanno bisogno di stato o di gestori.
  *
  * Le pagine .mdx sono Server Component: non possono passare una funzione a un
  * componente client, quindi ogni esempio con un `onClick`, un `onChange` o uno
- * stato interno vive qui. Il vantaggio non è solo tecnico — così le anteprime
+ * stato interno vive qui. Il vantaggio non è solo tecnico - così le anteprime
  * sono vive: si clicca, si scrive, e si vede il componente reagire davvero.
  *
  * Lo snippet mostrato nel tab "Code" resta quello scritto nell'.mdx, che è la
@@ -36,9 +38,7 @@ export function SocialAccessDemo({
 }: {
   provider?: "Google" | "Microsoft" | "Apple"
 }) {
-  const icon = { Google: <Google />, Microsoft: <Microsoft />, Apple: <Apple /> }[
-    provider
-  ]
+  const icon = { Google: <Google />, Microsoft: <Microsoft />, Apple: <Apple /> }[provider]
 
   return (
     <SocialAccess
@@ -79,9 +79,19 @@ export function EditableTextDemo({
 
 /**
  * Una notifica singola, rimontata a ogni click: `duration` avvia il conto alla
- * rovescia al mount, quindi per rivederla serve un elemento nuovo — la `key`.
+ * rovescia al mount, quindi per rivederla serve un elemento nuovo - la `key`.
  */
-export function NotificationDemo({ duration, icon, action, title }: { duration?: number, icon?: React.ReactNode, action?: React.ReactNode, title: string }) {
+export function NotificationDemo({
+  duration,
+  icon,
+  action,
+  title,
+}: {
+  duration?: number
+  icon?: React.ReactNode
+  action?: React.ReactNode
+  title: string
+}) {
   const [run, setRun] = React.useState(0)
 
   return (
@@ -89,11 +99,15 @@ export function NotificationDemo({ duration, icon, action, title }: { duration?:
       <Notification
         key={run}
         icon={icon}
-        action={action ? action : (dismiss) => (
-          <Button onClick={dismiss} variant="primary">
-            Chiudi
-          </Button>
-        )}
+        action={
+          action
+            ? action
+            : (dismiss) => (
+                <Button onClick={dismiss} variant="primary">
+                  Chiudi
+                </Button>
+              )
+        }
         duration={duration}
         title={title}
       />
@@ -134,13 +148,14 @@ export function NotificationProviderDemo() {
  * L'Accordion vuole un componente icona (non un elemento), che è comunque un
  * riferimento non serializzabile: come tutto il resto qui, vive nel client.
  */
-export function AccordionDemo({
-  forceOpen = false,
-}: {
-  forceOpen?: boolean
-}) {
+export function AccordionDemo({ forceOpen = false }: { forceOpen?: boolean }) {
   return (
-    <Accordion Icon={ChevronRight} forceOpen={forceOpen} name="Documenti" className="dark:!text-[#fff] dark:**:!text-[#fff]">
+    <Accordion
+      Icon={ChevronRight}
+      forceOpen={forceOpen}
+      name="Documenti"
+      className="dark:!text-[#fff] dark:**:!text-[#fff]"
+    >
       <p className="text-sm">Relazione tecnica.pdf</p>
       <p className="text-sm">Computo metrico.xlsx</p>
       <p className="text-sm">Planimetria.dwg</p>
@@ -182,7 +197,7 @@ export function DnDDemo() {
 
 /**
  * Il demo di FileIcon ragiona al rovescio delle pagine: parte dal file (tipo
- * e/o provider) e mostra l'icona che la regola — il tipo vince sul provider —
+ * e/o provider) e mostra l'icona che la regola - il tipo vince sul provider -
  * sceglierebbe.
  */
 export function FileIconDemo({
@@ -213,8 +228,8 @@ export function MotionDemo() {
         <div className="rounded-[12px] border bg-background p-4">
           <p className="text-sm font-semibold">Lo spazio si apre da chiuso</p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Questo contenuto resta montato: è `Motion` a scoprirlo e a
-            nasconderlo, quindi anche l'uscita si anima.
+            Questo contenuto resta montato: è `Motion` a scoprirlo e a nasconderlo, quindi anche
+            l'uscita si anima.
           </p>
         </div>
       </Motion>
@@ -232,11 +247,158 @@ export function SwapDemo() {
       <Button onClick={() => setTurn((n) => n + 1)} variant="primary">
         Scorri
       </Button>
-      <Swap swapKey={turn} direction={forward ? "forward" : "back"} className="rounded-[12px] border">
+      <Swap
+        swapKey={turn}
+        direction={forward ? "forward" : "back"}
+        className="rounded-[12px] border"
+      >
         <div className="flex h-24 items-center justify-center px-4 text-lg font-semibold">
-          Giro n. {turn + 1} — {forward ? "in avanti" : "all'indietro"}
+          Giro n. {turn + 1} - {forward ? "in avanti" : "all'indietro"}
         </div>
       </Swap>
+    </div>
+  )
+}
+
+/**
+ * Range è controllato (value/setValue): il drag sposta la notch in modo
+ * continuo (float), lo slider è chiuso di base e si apre mentre si trascina
+ * (l'override open è giusto un forzatore per ispezionare l'evidenza).
+ */
+export function RangeDemo({ initial = 40 }: { initial?: number }) {
+  const [value, setValue] = React.useState(initial)
+  const [open, setOpen] = React.useState(false)
+
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <Slider open={open} value={value} setValue={setValue} />
+      <span className="font-mono text-sm text-muted-foreground">
+        {Number.isInteger(value) ? value : value.toFixed(2)}
+      </span>
+      <Button onClick={() => setOpen((v) => !v)} variant="primary">
+        {open ? "Nascondi evidenza" : "Mostra evidenza"}
+      </Button>
+    </div>
+  )
+}
+
+/**
+ * DynamicPrompt senza domande: messaggio libero. `value`/`onChange` sono
+ * controllati, `onSubmit` scatta all'invio - qui mostra solo ciò che è partito.
+ */
+export function DynamicPromptFreeDemo() {
+  const [value, setValue] = React.useState("")
+  const [sent, setSent] = React.useState<string | null>(null)
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DynamicPrompt
+        value={value}
+        onChange={setValue}
+        onSubmit={() => {
+          if (value.trim()) setSent(value.trim())
+          setValue("")
+        }}
+      />
+      {sent ? <p className="text-sm text-muted-foreground">Inviato: {sent}</p> : null}
+    </div>
+  )
+}
+
+/**
+ * DynamicPrompt con una domanda statica e risposte suggerite: il click su un
+ * suggerimento o l'invio del testo rispondono, `onSelectAnswer` riceve il
+ * blocco `domanda: risposta`.
+ */
+export function DynamicPromptSingleDemo() {
+  const [value, setValue] = React.useState("")
+  const [result, setResult] = React.useState<string | null>(null)
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DynamicPrompt
+        fallbackQuestion="Come vuoi ricevere il riepilogo?"
+        fallbackSuggestions={{ textAnswers: ["Via email", "Via chat"] }}
+        value={value}
+        onChange={setValue}
+        onSelectAnswer={setResult}
+      />
+      {result ? <p className="text-sm text-muted-foreground">Risposta: {result}</p> : null}
+    </div>
+  )
+}
+
+const STREAM_PRESET: Array<{
+  question: string
+  placeholder?: string
+  suggestedAnswers?: { textAnswers: string[] }
+}> = [
+  {
+    question: "Come ti chiami?",
+    placeholder: "Nome e cognome",
+    suggestedAnswers: { textAnswers: ["Mario Rossi", "Luigi Bianchi"] },
+  },
+  { question: "Qual è la tua email di lavoro?", placeholder: "nome@azienda.it" },
+  {
+    question: "Di cosa hai bisogno?",
+    suggestedAnswers: { textAnswers: ["Un preventivo", "Supporto", "Altro"] },
+  },
+]
+
+/**
+ * DynamicPrompt in streaming: simula l'LLM che formula una domanda alla volta.
+ * "Prossima domanda" accoda (il componente non perde le risposte già date),
+ * "Chiudi il gruppo" dichiara la fine - solo allora parte l'invio in blocco.
+ */
+export function DynamicPromptStreamingDemo() {
+  const [count, setCount] = React.useState(1)
+  const [closed, setClosed] = React.useState(false)
+  const [value, setValue] = React.useState("")
+  const [result, setResult] = React.useState<string | null>(null)
+
+  const group = React.useMemo(
+    () => ({
+      questions: STREAM_PRESET.slice(0, count).map((entry) => ({ ...entry })),
+      complete: closed,
+    }),
+    [count, closed],
+  )
+
+  const reset = () => {
+    setCount(1)
+    setClosed(false)
+    setValue("")
+    setResult(null)
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DynamicPrompt
+        questionGroup={group}
+        value={value}
+        onChange={setValue}
+        onSelectAnswer={setResult}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          onClick={() => setCount((n) => Math.min(n + 1, STREAM_PRESET.length))}
+          variant="secondary"
+          disabled={count >= STREAM_PRESET.length}
+        >
+          Prossima domanda ({count}/{STREAM_PRESET.length})
+        </Button>
+        <Button onClick={() => setClosed(true)} variant="primary" disabled={closed}>
+          Chiudi il gruppo
+        </Button>
+        <Button onClick={reset} variant="ghost">
+          Reset
+        </Button>
+      </div>
+      {result ? (
+        <p className="text-sm whitespace-pre-line text-muted-foreground">
+          Inviato in blocco: {result}
+        </p>
+      ) : null}
     </div>
   )
 }

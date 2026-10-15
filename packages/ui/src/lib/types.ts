@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -18,16 +18,16 @@
  * cosa che rendeva impossibile importarle nello stesso file senza alias.
  *
  * Cosa NON sta qui: le props dei componenti React (`*Props`), che restano
- * accanto al componente che renderizzano — sono parte della sua firma, non
+ * accanto al componente che renderizzano - sono parte della sua firma, non
  * del vocabolario condiviso.
  *
  * Confini del monorepo: questo package NON dipende dalle app, quindi i tipi
  * di dominio di Wezy (preventivi, agenti, stato del guscio) vivono in
- * apps/wezy/lib/types.ts, che importa da qui quando serve — mai il contrario.
+ * apps/wezy/lib/types.ts, che importa da qui quando serve - mai il contrario.
  *
  * Due rinomine obbligate dal consolidamento, entrambe propagate ai chiamanti:
- * - `Direction` (icon.tsx)            → `IconDirection`
- * - `Direction` (chat-message-box.tsx) → `MessageDirection`
+ * - `Direction` (icon.tsx)            -> `IconDirection`
+ * - `Direction` (chat-message-box.tsx) -> `MessageDirection`
  */
 
 import type { ReactNode } from "react"
@@ -45,7 +45,7 @@ export type GridCol = 1 | 2 | 3 | 4 | 5
 
 /**
  * Used in: `packages/ui/src/blocks/header.tsx`, `apps/wezy/app/(app)/shell/navigation.ts`, `apps/wezy/app/(app)/shell/app-header.tsx`
- * Description: `enum (const object) delle sezioni dell'Header. È un valore a runtime — i box dell'Header e il registro di navigazione dell'app si confrontano con le sue voci — quindi non può essere un semplice type.`
+ * Description: `enum (const object) delle sezioni dell'Header. E' un valore a runtime - i box dell'Header e il registro di navigazione dell'app si confrontano con le sue voci - quindi non può essere un semplice type.`
  */
 export const Section = {
   personalAccess: "personalAccess",
@@ -67,7 +67,7 @@ type Leaves<T> = T extends string ? T : { [K in keyof T]: Leaves<T[K]> }[keyof T
 
 /**
  * Used in: `packages/ui/src/blocks/header.tsx`, `apps/wezy/app/(app)/shell/navigation.ts`, `apps/wezy/app/(app)/shell/app-header.tsx`
- * Description: `unione dei valori di Section ("personalAccess" | … | "workspace.chat"): identifica la sezione attiva dell'Header.`
+ * Description: `unione dei valori di Section ("personalAccess" | ... | "workspace.chat"): identifica la sezione attiva dell'Header.`
  */
 export type Section = Leaves<typeof Section>
 
@@ -197,11 +197,11 @@ export type ResolvedPreview = {
 
 /**
  * Used in: `packages/ui/src/blocks/preview.tsx`, `packages/ui/src/blocks/chat.tsx`, `apps/wezy/app/(app)/workspace-state.tsx`, `apps/wezy/lib/references.ts`, `apps/wezy/lib/ai/tools/utils.ts`
- * Description: `un file che attraversa il confine server → UI: riferimenti della sidebar, file generati dai tool AI, file aperti nella preview. È il contratto wire unico di tutta l'app.`
+ * Description: `un file che attraversa il confine server -> UI: riferimenti della sidebar, file generati dai tool AI, file aperti nella preview. E' il contratto wire unico di tutta l'app.`
  *
  * @review - 2026-07-30
  * Deduplicazione: questa stessa forma era ridichiarata cinque volte con nomi
- * diversi — `PreviewFile` (blocks/preview.tsx), `GeneratedFile`
+ * diversi - `PreviewFile` (blocks/preview.tsx), `GeneratedFile`
  * (blocks/chat.tsx), `WorkspaceFile` (workspace-state.tsx), `ReferenceFile`
  * (lib/references.ts) e di nuovo `PreviewFile` (lib/ai/tools/utils.ts, senza
  * `provider`). Erano già andate fuori sincrono una volta: `mimeType` e
@@ -229,7 +229,7 @@ export type PreviewFile = {
    * qui sarebbe una bugia già dopo il primo fetch). Opzionale perché non ogni
    * sorgente ce l'ha: i file sfogliati nei provider esterni arrivano da
    * `ProviderNode`, che non porta date. L'intestazione della preview la
-   * mostra solo quando c'è — prima stampava un letterale "11/09/2001".
+   * mostra solo quando c'è - prima stampava un letterale "11/09/2001".
    */
   createdAt?: string
 }
@@ -278,14 +278,14 @@ export type MessageContent =
 
 /**
  * Used in: `packages/ui/src/components/chat-input.tsx`
- * Description: `risposte pre-compilate offerte sotto una domanda dell'agente: bottoni di testo oppure nodi React custom — le due forme si escludono a vicenda.`
+ * Description: `risposte pre-compilate offerte sotto una domanda dell'agente: bottoni di testo oppure nodi React custom - le due forme si escludono a vicenda.`
  *
  * @review - 2026-08-05
  * Rimossa la variante `inputAnswersFieldNames` (form a più campi in una sola
  * domanda). Il paradigma è una domanda alla volta: più dati = più domande in
  * sequenza, ognuna con il suo campo. Il tipo lato server è
- * `BufferedQuestion` in apps/wezy/lib/types.ts — che non ha `ReactAnswer`,
- * perché i nodi React non attraversano il confine server→UI.
+ * `BufferedQuestion` in apps/wezy/lib/types.ts - che non ha `ReactAnswer`,
+ * perché i nodi React non attraversano il confine server->UI.
  */
 export type SuggestedAnswers =
   { textAnswers: string[]; ReactAnswer?: never } | { textAnswers?: never; ReactAnswer: ReactNode[] }
@@ -315,7 +315,7 @@ export interface MultiQuestionState {
 
 /**
  * Used in: `packages/ui/src/blocks/chat.tsx`, `apps/wezy/lib/utils.ts`, `apps/wezy/lib/agent-status.ts`, `apps/wezy/app/(app)/page.tsx`
- * Description: `evento di stato di un agente, streammato dal server come data part transient `data-agent-status` e tradotto in una scritta nell'header. È il contratto del wire format tra server e UI.`
+ * Description: `evento di stato di un agente, streammato dal server come data part transient `data-agent-status` e tradotto in una scritta nell'header. E' il contratto del wire format tra server e UI.`
  *
  * @review - 2026-07-09
  * `agent` è il nome del (sotto-)agente, `phase` il suo stato:
@@ -363,7 +363,7 @@ export type SidebarReference = {
   /**
    * @review - 2026-08-04
    * Content-Type del file, per scegliere l'icona di TIPO quando il provider
-   * esterno non c'è — cioè per tutto ciò che sta nel bucket. Anche questo
+   * esterno non c'è - cioè per tutto ciò che sta nel bucket. Anche questo
    * esiste già su PreviewFile: la sidebar riceve quegli stessi oggetti.
    */
   mimeType?: string
@@ -371,7 +371,7 @@ export type SidebarReference = {
    * @review - 2026-08-10
    * Riga OTTIMISTICA: il file è stato appena trascinato in sidebar e il
    * server non ha ancora confermato l'import. Esiste solo nello stato del
-   * client — nessuna risposta del server la valorizza — e la sidebar la
+   * client - nessuna risposta del server la valorizza - e la sidebar la
    * disegna non trascinabile e pulsante finché non viene sostituita dal
    * riferimento vero (o tolta, se l'import fallisce).
    */
@@ -383,7 +383,7 @@ export type SidebarReference = {
  * Description: `voce del WeDo mostrata nella card della sidebar, allineata al model WeDoVoice di schema.prisma (il model WeDo è il contenitore, uno per employee, con relazione `voices`).`
  *
  * @review - 2026-07-30
- * `dueDate` è un `Date`: attraversa il confine server→client come Date solo
+ * `dueDate` è un `Date`: attraversa il confine server->client come Date solo
  * se le voci arrivano da un Server Component (l'RSC payload serializza i Date
  * nativamente). Se in futuro passassero da una route handler in JSON, qui
  * arriverebbe una stringa e le `toLocale*` esploderebbero: in quel caso

@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -17,8 +17,8 @@ import { flushSync } from "react-dom"
 /**
  * MOTORE UNICO delle animazioni dell'app, riscritto: si anima il DOM VIVO.
  *
- * Cosa c'era prima e perché è stato buttato: la View Transition API. È
- * document-level — per tutta la durata sostituisce la pagina viva con delle
+ * Cosa c'era prima e perché è stato buttato: la View Transition API. E'
+ * document-level - per tutta la durata sostituisce la pagina viva con delle
  * fotografie, e mentre aspetta (la callback che attendeva la pagina nuova, fino
  * a un secondo) SOSPENDE il rendering. Va benissimo quando una schermata
  * sostituisce l'altra e nient'altro si muove; ma il paradigma di quest'app è
@@ -31,7 +31,7 @@ import { flushSync } from "react-dom"
  *
  * 1. **Chi resta montato** (Header, pannello del menu, colonne che cambiano
  *    larghezza): transizioni CSS normali. Costano zero e non hanno bisogno di
- *    nessun coordinamento — vedi `Slot` e `SLIDE` in components/motion.tsx.
+ *    nessun coordinamento - vedi `Slot` e `SLIDE` in components/motion.tsx.
  * 2. **Chi viene SOSTITUITO** (il foglio di pagina, il file in preview): non
  *    c'è niente su cui il CSS possa interpolare, perché l'uscente viene
  *    smontato. Serve tenerne una copia: `Swap` (components/motion.tsx) clona
@@ -76,7 +76,7 @@ export function motionTiming(): { duration: number; easing: string } {
  * Serve a una cosa sola, ed è la sincronia: un click di sezione nell'Header
  * cambia SUBITO uno stato locale, ma la pagina arriva dal server più tardi. Se
  * l'Header si muovesse subito, i suoi box scorrerebbero da soli e la pagina
- * scorrerebbe dopo — due movimenti separati per un gesto solo. Trattenendo il
+ * scorrerebbe dopo - due movimenti separati per un gesto solo. Trattenendo il
  * valore fino all'arrivo (`useSettled`), partono nello stesso fotogramma.
  */
 let navigating = false
@@ -86,7 +86,7 @@ let giveUp: ReturnType<typeof setTimeout> | null = null
 /**
  * Rete di sicurezza: se la pagina non arriva mai (errore di rete, route
  * inesistente, una `push` che il router scarta) chi aspetta resterebbe fermo
- * per sempre — cioè l'Header non si aggiornerebbe più. Passato questo tempo si
+ * per sempre - cioè l'Header non si aggiornerebbe più. Passato questo tempo si
  * procede senza scorrimento, che è l'unica cosa che si perde.
  */
 const ARRIVAL_TIMEOUT = 1000
@@ -144,8 +144,8 @@ export function useSettled<T>(value: T): T {
    ========================================================================
 
    Sta in components/motion.tsx (`Swap`), perché è un componente: due contenuti
-   che si danno il cambio scorrendo — il foglio di pagina alla navigazione, il
-   file nella preview alle frecce. È l'unico caso che ha bisogno di codice, e il
+   che si danno il cambio scorrendo - il foglio di pagina alla navigazione, il
+   file nella preview alle frecce. E' l'unico caso che ha bisogno di codice, e il
    motivo è che l'uscente viene SMONTATO: non c'è niente su cui il CSS possa
    interpolare, quindi va tenuta una copia. */
 
@@ -163,12 +163,12 @@ let running = false
  * Serve perché un solo gesto scrive quasi sempre più stati: un click di sezione
  * nell'Header ne scrive quattro di fila (sezione selezionata, dettagli chiusi,
  * menu chiuso, navigazione). Senza raccoglierli, il primo apriva la transizione
- * e gli altri la trovavano occupata: la navigazione — che è l'ultima della fila
- * — finiva applicata SENZA animazione, e il foglio di pagina scattava da una
+ * e gli altri la trovavano occupata: la navigazione - che è l'ultima della fila
+ * - finiva applicata SENZA animazione, e il foglio di pagina scattava da una
  * parte all'altra qualunque durata si scrivesse in transitions.css.
  *
  * La raccolta si chiude in un microtask, cioè appena il gestore dell'evento ha
- * finito. È sicuro perché nessuno degli aggiornamenti è ancora stato applicato:
+ * finito. E' sicuro perché nessuno degli aggiornamenti è ancora stato applicato:
  * sono tutti funzioni in attesa, e vengono eseguite dentro la callback della
  * transizione, dopo che il browser ha scattato la prima foto. Se invece li si
  * applicasse subito, React potrebbe commitare prima dello scatto e la foto
@@ -176,7 +176,7 @@ let running = false
  * Serve a una cosa sola, ed è la sincronia: un click di sezione nell'Header
  * cambia SUBITO uno stato locale, ma la pagina arriva dal server più tardi. Se
  * l'Header si muovesse subito, i suoi box scorrerebbero da soli e la pagina
- * scorrerebbe dopo — due movimenti separati per un gesto solo. Trattenendo il
+ * scorrerebbe dopo - due movimenti separati per un gesto solo. Trattenendo il
  * valore fino all'arrivo (`useSettled`), partono nello stesso fotogramma.
  */
 let batched: { updates: Array<() => void | Promise<void>>; scopes: Set<string> } | null = null
@@ -184,7 +184,7 @@ let batched: { updates: Array<() => void | Promise<void>>; scopes: Set<string> }
 /**
  * Attributo scritto su <html> per la sola durata della transizione: è il modo
  * in cui il CSS sa CHE COSA sta succedendo (`data-transition~="page"`,
- * `~="back"`, …). Si usa un attributo e non i "transition types" nativi
+ * `~="back"`, ...). Si usa un attributo e non i "transition types" nativi
  * perché l'attributo è già impostato quando il browser scatta la PRIMA foto,
  * e transitions.css lo sfrutta per spegnere i nomi dei singoli elementi
  * durante lo scorrimento pagina.
@@ -213,7 +213,7 @@ const SCOPE_ATTRIBUTE = "data-transition"
  * e basta: l'app funziona identica, senza animazione.
  * Rete di sicurezza: se la pagina non arriva mai (errore di rete, route
  * inesistente, una `push` che il router scarta) chi aspetta resterebbe fermo
- * per sempre — cioè l'Header non si aggiornerebbe più. Passato questo tempo si
+ * per sempre - cioè l'Header non si aggiornerebbe più. Passato questo tempo si
  * procede senza scorrimento, che è l'unica cosa che si perde.
  */
 export function animate(update: () => void | Promise<void>, ...scopes: string[]): void {
@@ -259,7 +259,7 @@ function start(root: HTMLElement) {
     /**
      * flushSync è obbligatorio, non un'ottimizzazione: React di suo
      * commiterebbe gli aggiornamenti DOPO il ritorno di questa callback, e
-     * il browser fotograferebbe due volte lo stesso DOM — transizione
+     * il browser fotograferebbe due volte lo stesso DOM - transizione
      * vuota. Uno solo per tutti: sono scritture indipendenti dello stesso
      * gesto, e vanno viste dal browser come un unico cambiamento.
      */
@@ -271,7 +271,7 @@ function start(root: HTMLElement) {
    * `finished` viene RIGETTATA quando la transizione viene saltata (scheda
    * portata in secondo piano, un `update` che solleva un errore): due handler
    * invece di `.finally()`, che propagherebbe il rigetto e lo lascerebbe non
-   * gestito in console. Sbagliare qui non costa un avviso e basta — è `clear`
+   * gestito in console. Sbagliare qui non costa un avviso e basta - è `clear`
    * a rimettere `running` a false, quindi da lì in poi non si animerebbe più
    * niente.
    */

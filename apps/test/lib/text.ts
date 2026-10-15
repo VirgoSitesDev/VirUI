@@ -1,7 +1,7 @@
 /**
  * Le due trasformazioni di nome usate ovunque: stanno qui e non in
  * `lib/registry.ts` perché servono anche ai componenti client (le briciole
- * dell'header), e il registry importa `node:fs` — trascinarlo nel bundle del
+ * dell'header), e il registry importa `node:fs` - trascinarlo nel bundle del
  * browser non compilerebbe nemmeno.
  */
 

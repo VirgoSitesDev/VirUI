@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: {
     default: "Design System",
-    template: "%s · Design System",
+    template: "%s - Design System",
   },
   description:
     "Documentazione di @virgositesdev/ui e @virgositesdev/icons.",
@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: next-themes scrive la classe del tema
     // sull'<html> prima dell'idratazione, quindi server e client differiscono
-    // proprio lì — è previsto, e riguarda solo questo elemento.
+    // proprio lì - è previsto, e riguarda solo questo elemento.
     <html
       lang="en"
       className={`${geistMono.variable} h-full antialiased`}

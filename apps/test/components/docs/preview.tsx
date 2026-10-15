@@ -87,7 +87,7 @@ export function Preview({
               `data-preview-stage` anche senza replay: delimita il perimetro di
               un'anteprima. La regola in app/globals.css ci guarda sopra per
               almeno due motivi: come base di scoping dei demo che si
-              riavvolgono, e come confine per la tela — senza, un replay
+              riavvolgono, e come confine per la tela - senza, un replay
               potrebbe toccare ciò che sta fuori. Con lo scope attivo il
               marcatore c'è già, ma ripeterlo non cambia nulla.
             */}
@@ -196,9 +196,9 @@ export function Variant({
 }) {
   /**
    * Lo scope si monta sempre: costa un contesto e nulla più, e non può essere
-   * condizionato al battito perché quello si legge solo lato client — mentre
+   * condizionato al battito perché quello si legge solo lato client - mentre
    * questo è un Server Component (ci passa `Code`, che evidenzia al build).
-   * È `ReplayScope`, già client, a decidere se c'è davvero qualcosa da fare.
+   * E' `ReplayScope`, già client, a decidere se c'è davvero qualcosa da fare.
    */
 
   return (

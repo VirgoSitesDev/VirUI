@@ -41,7 +41,7 @@ aggiunge sfondo: quello resta solo sul ramo dell'iniziale, dove serve davvero.
 
 ## Icone di ripiego
 
-Tre entità, tre icone — tutte da `@virgositesdev/icons/icon`.
+Tre entità, tre icone - tutte da `@virgositesdev/icons/icon`.
 
 <Variants columns={3}>
   <Variant label="Profile">
@@ -103,15 +103,15 @@ senza un gestore il controllo non farebbe nulla.
 
 <Warning title="Il caricamento è del chiamante">
   L'Avatar apre il selettore e prepara il file, ma non fa rete. Caricarlo spetta
-  a chi lo usa, che sa a quale entità appartiene la foto — utente, impiegato,
-  azienda — e ha il client per l'upload.
+  a chi lo usa, che sa a quale entità appartiene la foto - utente, impiegato,
+  azienda - e ha il client per l'upload.
 </Warning>
 
 ## Senza cerchio
 
 `notRounded` toglie il `rounded-full`: l'Avatar diventa un quadrato. Serve dove
-il cerchio scomoda già il contenitore — una foto affiancata a del testo in una
-riga, un riquadro che è già ritagliato — o quando l'immagine ha già un angolo
+il cerchio scomoda già il contenitore - una foto affiancata a del testo in una
+riga, un riquadro che è già ritagliato - o quando l'immagine ha già un angolo
 dentro cui non serve un secondo ritaglio.
 
 <Variants columns={2}>
@@ -127,14 +127,14 @@ dentro cui non serve un secondo ritaglio.
 
 | Prop           | Tipo                      | Default |
 | -------------- | ------------------------- | ------- |
-| `name`         | `string`                  | —       |
-| `imageUrl`     | `string`                  | —       |
+| `name`         | `string`                  | -       |
+| `imageUrl`     | `string`                  | -       |
 | `size`         | `number`                  | `60`    |
 | `canEdit`      | `boolean`                 | `false` |
-| `fallBack`     | `ReactElement`            | —       |
+| `fallBack`     | `ReactElement`            | -       |
 | `notRounded`   | `boolean`                 | `false` |
-| `onPicChange`  | `(file: File) => void`    | —       |
-| `className`    | `string`                  | —       |
+| `onPicChange`  | `(file: File) => void`    | -       |
+| `className`    | `string`                  | -       |
 
 `name` è obbligatoria: serve all'iniziale di ripiego e all'accessibilità anche
 quando l'immagine c'è. Il resto delle prop di `<div>` passa dritto all'elemento.

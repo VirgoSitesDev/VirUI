@@ -6,7 +6,7 @@ import { resolveDoc } from "@/lib/docs"
  * questo è una route sua invece di uno slug in più in `[slug]`: lì gli slug
  * sono le categorie di `packages/icons/src/catalog.ts` e la route ci appende la
  * griglia delle icone. Qui non c'è nessuna categoria e non c'è niente da
- * elencare — si documenta `file-icon.tsx`, che di icone non ne esporta: sceglie
+ * elencare - si documenta `file-icon.tsx`, che di icone non ne esporta: sceglie
  * quale mostrare. Un segmento statico vince sul dinamico, quindi le due
  * convivono senza che `[slug]` debba conoscere l'eccezione.
  */

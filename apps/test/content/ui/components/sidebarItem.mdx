@@ -7,7 +7,7 @@ export const meta = {
 }
 
 `SidebarItem` è la riga di un file: l'icona del provider alla sinistra, il nome
-a fianco e l'estensione nel `Tag` in maiuscolo. È già pronta per essere
+a fianco e l'estensione nel `Tag` in maiuscolo. E' già pronta per essere
 trascinata (`cursor-grab`): abbinala al `Draggable` di [`Dnd`](/ui/components/dnd).
 
 <Preview
@@ -23,7 +23,7 @@ trascinata (`cursor-grab`): abbinala al `Draggable` di [`Dnd`](/ui/components/dn
 ## Il nome e l'estensione
 
 `SidebarItem` divide `title` in nome ed estensione sull'ultimo punto
-(`file.pdf` → nome `file`, estensione `pdf`). L'estensione non è decorativa: è
+(`file.pdf` -> nome `file`, estensione `pdf`). L'estensione non è decorativa: è
 un dato, e come tutti i dati evade nello `Tag` perché l'occhio la salti se non
 serve.
 
@@ -34,16 +34,16 @@ davvero un'estensione da mostrare, e non disegna un `Tag` vuoto.
 
 L'icona arriva da [`FileIcon`](/ui/components/file-icon) e segue la stessa
 regola: il **tipo vince sul provider**. Con `mimeType` che contraddice il
-provider, vince il mimetype — è il tipo del file, non la sua casa, a dire che
+provider, vince il mimetype - è il tipo del file, non la sua casa, a dire che
 icona disegnare.
 
 ## Props
 
 | Prop       | Tipo             | Default |
 | ---------- | ---------------- | ------- |
-| `provider` | `FileProviderEnum` | —      |
-| `title`    | `string`         | —       |
-| `mimeType` | `string`         | —       |
+| `provider` | `FileProviderEnum` | -      |
+| `title`    | `string`         | -       |
+| `mimeType` | `string`         | -       |
 
 `FileProviderEnum` e i valori che accetta sono descritti nella pagina di
 [`FileIcon`](/ui/components/file-icon).

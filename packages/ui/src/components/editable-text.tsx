@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -18,14 +18,14 @@ import { cn } from "../lib/utils"
  * @review - 2026-08-04
  * Testo che si modifica cliccandoci sopra. Era una funzione locale di
  * /work/details/page.tsx: promosso a componente di packages/ui perché il
- * comportamento (clic → campo, Esc → annulla, blur → conferma) non ha nulla di
+ * comportamento (clic -> campo, Esc -> annulla, blur -> conferma) non ha nulla di
  * specifico del lavoro, e la pagina dettaglio non è il solo posto in cui un
  * titolo si modifica in loco.
  *
- * ── Il vincolo che tiene insieme tutto ────────────────────────────────────
+ * -- Il vincolo che tiene insieme tutto ------------------------------------
  * Cliccando, lo stile del testo NON deve cambiare: stessa famiglia, stesso
  * corpo, stessa posizione al pixel. Per questo `className` è una prop sola,
- * applicata a ENTRAMBE le rese (testo statico e campo) — se fossero due prop
+ * applicata a ENTRAMBE le rese (testo statico e campo) - se fossero due prop
  * la prossima modifica a una farebbe divergere l'altra senza che nulla lo
  * segnali, e il testo "salterebbe" al click.
  */
@@ -33,7 +33,7 @@ import { cn } from "../lib/utils"
  * @review - 2026-09-08
  * `block` in testa, ed è la parte meno ovvia di questa riga: `input` e
  * `textarea` nascono `inline-block`, quindi si appoggiano alla LINEA DI BASE
- * del contesto in cui stanno e sotto di loro resta lo spazio dei discendenti —
+ * del contesto in cui stanno e sotto di loro resta lo spazio dei discendenti -
  * 4px a 14px/20px, misurati. Il campo è alto come il testo che sostituisce (60
  * contro 60), ma il suo GENITORE cresceva da 60 a 64 al click, spingendo giù
  * quello che veniva dopo: il "padding che compare quando modifico" era questo.
@@ -62,7 +62,7 @@ export interface EditableTextProps {
    *
    * Serve a chi salva ALLA FINE dell'edit invece che a ogni battitura: la
    * scheda di un lavoro ha un bottone "Conferma modifiche" che fa da confine,
-   * la preview di una task no — lì il confine è questo. Senza, l'unico segnale
+   * la preview di una task no - lì il confine è questo. Senza, l'unico segnale
    * disponibile sarebbe `onChange`, cioè una richiesta per tasto premuto.
    */
   onCommit?: (value: string) => void
@@ -76,13 +76,13 @@ export interface EditableTextProps {
    * Classi aggiunte SOLO quando è in vista il placeholder (es. "opacity-60").
    * Valgono anche sul campo: quando il valore è vuoto l'elemento contiene
    * esattamente il placeholder, quindi applicarle a tutto il campo equivale
-   * ad applicarle al solo testo segnaposto — e non richiede al chiamante di
+   * ad applicarle al solo testo segnaposto - e non richiede al chiamante di
    * scrivere due volte le stesse classi con e senza la variante `placeholder:`.
    */
   placeholderClassName?: string
   /** Troncamento o a capo. Vale sia da fermo che in modifica. */
   overflow?: EditableTextOverflow
-  /** true → textarea (Invio va a capo); false → input (Invio conferma). */
+  /** true -> textarea (Invio va a capo); false -> input (Invio conferma). */
   multiline?: boolean
   /** false rende il testo di sola lettura: nessun cursore, nessun click. */
   editable?: boolean
@@ -168,7 +168,7 @@ export function EditableText({
           /**
            * `whitespace-pre-wrap`: il testo può contenere a capo, e
            * senza questa regola quelli statici collasserebbero in
-           * spazi — il paragrafo si "riscriverebbe" uscendo dalla
+           * spazi - il paragrafo si "riscriverebbe" uscendo dalla
            * modifica. `truncate` fa l'opposto per il caso ellipsis:
            * una riga sola, il resto ai puntini.
            */

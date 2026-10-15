@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -26,7 +26,7 @@ import { cl } from "../lib/utils"
 /**
  * Lo stato del gruppo passa da un context e NON da `group-hover` di Tailwind:
  * la classe CSS funziona solo verso il basso (contenuto figlio del trigger),
- * mentre qui il contenuto può stare ovunque nel sottoalbero — fratello, figlio
+ * mentre qui il contenuto può stare ovunque nel sottoalbero - fratello, figlio
  * o GENITORE del trigger. Con il context la posizione nel DOM non conta: chi
  * scatena e chi reagisce si parlano attraverso l'albero React.
  */
@@ -180,8 +180,8 @@ export function HoverTrigger({
    * esattamente una volta: questo ref ricorda se il conteggio è già stato
    * incrementato da QUESTO trigger, così un secondo `enter` senza `leave`
    * (o un `leave` senza `enter`) non sbilancia il contatore e lo smontaggio
-   * a puntatore sopra — il caso tipico: il trigger vive in un contenuto che
-   * l'hover stesso rimuove — non lascia il gruppo acceso per sempre.
+   * a puntatore sopra - il caso tipico: il trigger vive in un contenuto che
+   * l'hover stesso rimuove - non lascia il gruppo acceso per sempre.
    */
   const holding = useRef(false)
 
@@ -236,8 +236,8 @@ export function HoverTrigger({
  * - `unmount`: esiste finché il gruppo non si accende, poi viene rimosso.
  *
  * `make-*` lavora sull'opacità e non su `display`/`hidden`: l'elemento resta
- * nel flusso, il layout non salta all'accensione e — cosa che serve quando il
- * contenuto è il GENITORE del trigger — il trigger nascosto dentro di lui resta
+ * nel flusso, il layout non salta all'accensione e - cosa che serve quando il
+ * contenuto è il GENITORE del trigger - il trigger nascosto dentro di lui resta
  * comunque sotto il puntatore. `mount`/`unmount` sono l'opzione per quando il
  * contenuto è pesante o non deve stare nel DOM da spento; lì un trigger dentro
  * al contenuto sparirebbe con lui, quindi il trigger va tenuto fuori.
@@ -305,7 +305,7 @@ export function HoverContent({
 
   /**
    * Da nascosto niente click e niente focus, altrimenti la tastiera finisce
-   * su roba che nessuno vede — a meno che il contenuto non custodisca un
+   * su roba che nessuno vede - a meno che il contenuto non custodisca un
    * trigger, che deve restare raggiungibile per riaccendere il gruppo.
    */
   const inertWhileHidden = hidden && triggersInside === 0

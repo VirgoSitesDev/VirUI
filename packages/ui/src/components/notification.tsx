@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -23,8 +23,8 @@ import { cl } from "../lib/utils"
  * engine="view-transition">` e con le keyframe `vt-enter-up`/`vt-exit-up`, cioè
  * con il motore che questa app ha abbandonato (vedi lib/transition.ts). Da qui
  * discendevano due guasti veri, non estetici: ogni `notify()` apriva una View
- * Transition — schermo congelato per tutta la durata, quindi l'Header e la
- * pagina che stavano scorrendo si fermavano — e le keyframe che quel
+ * Transition - schermo congelato per tutta la durata, quindi l'Header e la
+ * pagina che stavano scorrendo si fermavano - e le keyframe che quel
  * componente cerca non esistono più in transitions.css, quindi l'entrata non
  * c'era comunque.
  *
@@ -37,11 +37,11 @@ import { cl } from "../lib/utils"
  *
  * 1. entra dall'alto, DOPO che lo spazio si è fatto: non c'è nessun ritardo da
  *    passare, `Motion` fa aspettare chi sta dentro uno spazio che si sta
- *    ancora aprendo — e il posto è il `Motion` del provider;
+ *    ancora aprendo - e il posto è il `Motion` del provider;
  * 2. la barra si riempie per tutta la sua vita e, arrivata in fondo, ordina
  *    l'uscita: `animationend`, non un `setTimeout` che le corre accanto;
  *    in hover e in focus la barra si ferma, e con lei il conto alla rovescia;
- * 3. esce dall'alto e SOLO ALLA FINE si smonta — `onEnd` (cioè `dismiss`)
+ * 3. esce dall'alto e SOLO ALLA FINE si smonta - `onEnd` (cioè `dismiss`)
  *    parte dal `onRest` dell'uscita. Togliersi dalla lista prima vorrebbe dire
  *    sparire di colpo: React smonterebbe il nodo e non ci sarebbe più niente
  *    da animare.
@@ -89,7 +89,7 @@ export function Notification({
        *
        * `key` sulla durata: cambiando la prop il nodo si rimonta e
        * l'animazione riparte col tempo nuovo invece di proseguire col
-       * vecchio. La pausa in hover e focus è CSS puro — `focus-within`
+       * vecchio. La pausa in hover e focus è CSS puro - `focus-within`
        * perché i bottoni di `action` si raggiungono in Tab, e chi ci
        * arriva da tastiera sta leggendo la notifica come chi la sorvola.
        */}

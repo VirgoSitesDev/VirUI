@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -121,10 +121,10 @@ const markdownComponents: Components = {
  * Lazy-load del syntax-highlight. `rehypeHighlight` è la voce più costosa del
  * render Markdown (nel profiling un singolo messaggio con blocco codice/tabella
  * pesava ~78ms): applicarlo su TUTTA la cronologia al mount della chat blocca
- * il main thread proprio mentre parte lo slide di pagina → animazione a scatti.
+ * il main thread proprio mentre parte lo slide di pagina -> animazione a scatti.
  *
  * Rimandiamo quindi la prima applicazione a dopo l'idle: al primo paint il
- * Markdown viene renderizzato SENZA highlight (veloce), poi — a thread libero —
+ * Markdown viene renderizzato SENZA highlight (veloce), poi - a thread libero -
  * un flag globale si accende e tutte le righe ri-renderizzano con l'highlight.
  * Il flag è a livello di modulo con un set di listener così l'upgrade avviene
  * una volta sola e in un colpo per l'intera lista, fuori dal frame critico.
@@ -182,7 +182,7 @@ export interface ChatMessageBoxProps {
    * Interruzione della risposta in corso. Passato solo mentre l'agente sta
    * scrivendo: la sua presenza è ciò che fa comparire il bottone "Ferma"
    * accanto al testo in streaming (vedi StopControl). Qui non si decide
-   * quando si può fermare — lo sa il chiamante, che possiede lo stato dello
+   * quando si può fermare - lo sa il chiamante, che possiede lo stato dello
    * stream.
    */
   onStop?: () => void
@@ -192,7 +192,7 @@ export interface ChatMessageBoxProps {
    * lavora. Vive nel flusso dei messaggi (non sopra, non fissa in fondo): è
    * la coda della conversazione, quindi scorre con essa e resta nel punto in
    * cui comparirà la risposta. Il chiamante la passa solo quando c'è
-   * qualcosa da dire — qui non si decide quando mostrarla.
+   * qualcosa da dire - qui non si decide quando mostrarla.
    */
   status?: string
 }
@@ -200,8 +200,8 @@ export interface ChatMessageBoxProps {
 /**
  * @review - 2026-08-05
  * Riga di stato: testo con shimmer, senza bolla e senza icona, allineato alle
- * bolle ricevute. Non è un messaggio — non ha direzione né persistenza, sparisce
- * a fine risposta — quindi non passa da MessageRow e non entra in `messages`,
+ * bolle ricevute. Non è un messaggio - non ha direzione né persistenza, sparisce
+ * a fine risposta - quindi non passa da MessageRow e non entra in `messages`,
  * dove avrebbe sporcato lo skeleton e la memoization delle righe.
  *
  * @review - 2026-08-06
@@ -224,7 +224,7 @@ function StatusRow({ status }: { status: string }) {
  * ma senza uscire dall'altezza del testo che si sta generando", ed è esattamente
  * ciò che descrive `position: sticky`: l'elemento tiene un offset fisso rispetto
  * al riquadro di scorrimento finché può, e viene TRATTENUTO dai bordi del
- * proprio blocco contenitore — qui la riga del messaggio, alta quanto la bolla.
+ * proprio blocco contenitore - qui la riga del messaggio, alta quanto la bolla.
  * Su una risposta lunga il bottone resta quindi a metà schermo mentre il testo
  * le scorre attorno; su una corta si ferma al suo bordo invece di staccarsene.
  *
@@ -239,8 +239,8 @@ function StatusRow({ status }: { status: string }) {
  * invece di farselo passare: chi renderizza una riga di messaggio non deve
  * sapere in che contenitore finirà, e ScrollBox non espone un ref.
  *
- * Le rimisure sono legate ai due eventi che possono spostare il riquadro —
- * cambia la finestra, cambia la geometria del riquadro o del bottone stesso —
+ * Le rimisure sono legate ai due eventi che possono spostare il riquadro -
+ * cambia la finestra, cambia la geometria del riquadro o del bottone stesso -
  * e non allo scorrimento: scorrendo, il riquadro non si muove.
  */
 function scrollParent(node: HTMLElement | null): HTMLElement | null {
@@ -279,7 +279,7 @@ function StopControl({ onStop }: { onStop: () => void }) {
 
   return (
     /* `self-start`: il bottone tiene la propria altezza invece di allungarsi
-           quanto la bolla — è lo sticky a decidere dove sta dentro la riga. */
+           quanto la bolla - è lo sticky a decidere dove sta dentro la riga. */
     <div ref={ref} className="sticky self-start shrink-0 w-fit h-fit" style={{ top }}>
       <Button
         variant="ghost"
@@ -301,7 +301,7 @@ function StopControl({ onStop }: { onStop: () => void }) {
  * visto in due posti, e un file riconosciuto in sidebar deve essere
  * riconoscibile in chat senza doverlo rileggere.
  *
- * È trascinabile in preview come le righe della sidebar, ma con id e categoria
+ * E' trascinabile in preview come le righe della sidebar, ma con id e categoria
  * propri (`msgfile:` / `DRAG_MESSAGE_FILE`): il perché delle due cose sta sulla
  * costante in components/dnd.tsx.
  *
@@ -341,7 +341,7 @@ function MessageFiles({ files, direction }: { files: PreviewFile[]; direction: M
  * bail-out delle righe invariate: durante lo streaming si ri-renderizza solo
  * l'ultima riga, non l'intera cronologia.
  *
- * NB: `attachment` è un ReactNode — se il chiamante passasse un nodo nuovo a
+ * NB: `attachment` è un ReactNode - se il chiamante passasse un nodo nuovo a
  * ogni render la memo si romperebbe su quella riga; nel flusso attuale
  * (ChatMessageBox costruito in blocks/chat.tsx) l'attachment non viene mai
  * valorizzato, quindi le props restano stabili.
@@ -352,7 +352,7 @@ function MessageFiles({ files, direction }: { files: PreviewFile[]; direction: M
  * è un array ricostruito a ogni render dal chiamante (che lo ricava dalle tool
  * part del messaggio), quindi con il confronto di default OGNI riga con un
  * documento allegato avrebbe ri-parsato il proprio Markdown a ogni delta dello
- * streaming — cioè esattamente ciò che la memo esiste per evitare. Il
+ * streaming - cioè esattamente ciò che la memo esiste per evitare. Il
  * confronto esplicito qui sotto guarda gli ID dei file invece dell'identità
  * dell'array; il resto delle prop resta un confronto per riferimento come prima.
  */
@@ -436,9 +436,9 @@ const MessageRow = memo(
  * Skeleton delle bolle mostrato al primo paint della chat (vedi
  * ChatMessageBox): riproduce lato/dimensione approssimativa di ogni messaggio
  * a partire dai dati grezzi (direzione + lunghezza del testo), SENZA parsare
- * il Markdown. È volutamente cheap così lo slide di pagina parte fluido mentre
+ * il Markdown. E' volutamente cheap così lo slide di pagina parte fluido mentre
  * il contenuto pesante viene renderizzato dopo, a bassa priorità. Le altezze
- * stimate limitano il salto di layout allo swap skeleton → contenuto.
+ * stimate limitano il salto di layout allo swap skeleton -> contenuto.
  */
 function MessageListSkeleton({
   messages,
@@ -474,17 +474,17 @@ function MessageListSkeleton({
  * Render differito della cronologia per non far scattare lo slide di pagina.
  * Il parsing Markdown dell'INTERA cronologia al mount era un commit sincrono
  * (~222ms nel profiling) che cadeva sullo stesso frame in cui parte
- * l'animazione → scatti. Ora:
+ * l'animazione -> scatti. Ora:
  *
  * - `useDeferredValue(messages)` fa sì che, la prima volta che i messaggi
  *   arrivano, questo componente si renderizzi ancora col valore "stale":
  *   mostriamo lo skeleton (cheap) e lo slide parte liscio. React programma poi
  *   una pass a BASSA priorità, time-sliced e interrompibile dai frame
  *   dell'animazione, in cui il valore si aggiorna e il Markdown viene
- *   effettivamente parsato → swap skeleton → contenuto.
+ *   effettivamente parsato -> swap skeleton -> contenuto.
  * - `doneRef` fa da latch: una volta renderizzato il contenuto la prima volta,
  *   gli update successivi (streaming di una nuova risposta) NON rimostrano lo
- *   skeleton — lì basta la memoization di MessageRow (si ri-renderizza solo
+ *   skeleton - lì basta la memoization di MessageRow (si ri-renderizza solo
  *   l'ultima bolla), quindi renderizziamo i messaggi live.
  *
  * @param messages `ChatMessageBoxProps["messages"]`? - cronologia della conversazione, vedi ogni campo su `ChatMessageBoxProps` sopra
@@ -503,7 +503,7 @@ export function ChatMessageBox({ messages, className, status, onStop }: ChatMess
   /**
    * @review - 2026-08-10
    * Riga a cui si affianca il "Ferma": l'ULTIMA ricevuta che abbia del testo,
-   * ma solo fra quelle DOPO l'ultimo messaggio dell'utente — cioè solo dentro
+   * ma solo fra quelle DOPO l'ultimo messaggio dell'utente - cioè solo dentro
    * il turno in corso. Non semplicemente l'ultima della lista, perché in coda
    * a un messaggio possono esserci il segnalino "Ho una domanda per te" e la
    * riga dei documenti allegati, e il bottone deve stare dentro l'altezza del

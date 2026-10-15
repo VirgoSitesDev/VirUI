@@ -1,5 +1,5 @@
 /**
- * Copyright © 2026 VIRGO Srl. All rights reserved. 
+ * Copyright (c) 2026 VIRGO Srl. All rights reserved. 
  * 
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -17,8 +17,8 @@
  * @review - 2026-09-22
  * Carattere delle animazioni dell'app (motore CSS-only `Motion`, vedi
  * components/motion.tsx e lib/transition.ts): stanno in un file a parte perché
- * sono un sistema chiuso — durata, easing e classi `motion-*` si leggono
- * insieme — e perché qui dentro si perderebbero fra palette e tipografia.
+ * sono un sistema chiuso - durata, easing e classi `motion-*` si leggono
+ * insieme - e perché qui dentro si perderebbero fra palette e tipografia.
  */
 @import "./transitions.css";
 
@@ -86,7 +86,7 @@
  *    l'ellissi, che si posiziona sul bordo del contenuto.
  *
  * 2) Correzione a monte (`text-trim`): invece di comprimere la line-height
- *    per far combaciare il box con il font-size — che è ciò che rompe — si
+ *    per far combaciare il box con il font-size - che è ciò che rompe - si
  *    lascia l'interlinea naturale e si ritaglia il BOX con `text-box`. Il
  *    risultato è l'altezza cap-height -> baseline che mostra Figma, senza
  *    glifi fuori dalla riga. Da usare al posto di `/[Npx]` uguale al
@@ -123,20 +123,20 @@
  * Come funziona: il gradiente è dipinto sul TESTO (`background-clip: text` +
  * `color: transparent`) ed è più largo del box, così traslarlo con
  * `background-position` fa scorrere la banda sui glifi. Si anima solo la
- * posizione dello sfondo — nessun layout, nessun repaint del testo — quindi il
+ * posizione dello sfondo - nessun layout, nessun repaint del testo - quindi il
  * loop non compete con le animazioni del guscio (SHELL_SPRING) né con lo
  * streaming dei messaggi.
  *
- * La percentuale DECRESCE (100% → 0%): con un'immagine più larga del box,
+ * La percentuale DECRESCE (100% -> 0%): con un'immagine più larga del box,
  * `background-position: 100%` allinea il bordo destro dell'immagine a quello
- * del box, quindi ridurla trasla l'immagine verso destra — cioè fa correre la
+ * del box, quindi ridurla trasla l'immagine verso destra - cioè fa correre la
  * banda nel verso della lettura.
  *
  * @review - 2026-08-06
  * Prima non si vedeva, per tre scelte sbagliate insieme:
- * - la banda era PIÙ SCURA della base (grigio 620 → 900): letta come un'ombra,
- *   non come un riflesso. Ora è il contrario — testo nel grigio pieno del
- *   corpo (700) e banda chiara — che è ciò che rende l'effetto riconoscibile;
+ * - la banda era PIU' SCURA della base (grigio 620 -> 900): letta come un'ombra,
+ *   non come un riflesso. Ora è il contrario - testo nel grigio pieno del
+ *   corpo (700) e banda chiara - che è ciò che rende l'effetto riconoscibile;
  * - l'immagine era larga 250%, quindi ne era visibile solo il 40%: con il
  *   picco al centro del gradiente, la banda restava fuori scena per buona
  *   parte del ciclo e si vedeva testo grigio immobile. A 200% la finestra è
@@ -148,8 +148,8 @@
  * `prefers-reduced-motion`: niente animazione e colore pieno. Il testo deve
  * restare leggibile, non solo fermo: senza `color` esplicito resterebbe
  * trasparente con il gradiente congelato a metà. NB: se il sistema ha
- * "riduci animazioni" attivo è QUESTO che si vede — testo pieno, nessuno
- * sweep — ed è il comportamento voluto, non un difetto.
+ * "riduci animazioni" attivo è QUESTO che si vede - testo pieno, nessuno
+ * sweep - ed è il comportamento voluto, non un difetto.
  */
 @utility text-shimmer {
   background-image: linear-gradient(
@@ -182,7 +182,7 @@
  * I tre puntini di sospensione che si accendono a onda. Ogni puntino porta
  * questa classe e il proprio `animation-delay` inline (vedi ShimmerText): lo
  * sfasamento fa correre l'onda nello stesso verso della banda sul testo.
- * Si anima l'opacità e basta — niente `content`, niente larghezza: i puntini
+ * Si anima l'opacità e basta - niente `content`, niente larghezza: i puntini
  * restano tre glifi veri, quindi la riga non cambia mai larghezza e il testo
  * accanto non si sposta a ogni ciclo.
  */
@@ -210,7 +210,7 @@
  *
  * Le soste alle due estremità sono nei keyframe e non in un delay: un
  * `animation-delay` vale solo per la PRIMA iterazione, mentre qui la pausa
- * serve a ogni giro — è il momento in cui il testo si legge davvero. Con
+ * serve a ogni giro - è il momento in cui il testo si legge davvero. Con
  * `alternate` la sosta finale del giro d'andata e quella iniziale del ritorno
  * si sommano, quindi l'estremità destra resta ferma il doppio: è voluto, è il
  * punto in cui si legge la coda dell'etichetta.
@@ -218,7 +218,7 @@
  * Distanza (`--marquee-shift`) e durata (`--marquee-duration`) arrivano inline
  * dal componente: dipendono da quanto testo sporge, che è noto solo dopo la
  * misura nel DOM. I fallback tengono in piedi la regola se il componente non
- * le valorizza — con shift 0 l'animazione gira a vuoto invece di far
+ * le valorizza - con shift 0 l'animazione gira a vuoto invece di far
  * scomparire il testo.
  */
 @utility marquee-scroll {
@@ -242,7 +242,7 @@
  * Notification (vedi components/notification.tsx).
  *
  * Si anima `transform` e non `width`: la barra sta SOTTO al contenuto, e una
- * larghezza che cresce a ogni fotogramma farebbe rifare il layout della riga —
+ * larghezza che cresce a ogni fotogramma farebbe rifare il layout della riga -
  * con il titolo e i bottoni che si riassestano per tutta la durata. Con
  * `scaleX` il riquadro resta quello che è e a muoversi è solo il disegno.
  * `transform-origin: left` è ciò che rende il riempimento direzionale: senza,
@@ -251,21 +251,21 @@
  * `linear` per lo stesso motivo per cui non è una molla: la barra dice quanto
  * tempo resta, e un'accelerazione la farebbe mentire.
  *
- * ── Questa animazione È l'orologio della notifica ────────────────────────────
+ * -- Questa animazione E' l'orologio della notifica ----------------------------
  * La notifica esce di scena sull'`animationend` di questa regola, non su un
  * `setTimeout` che le corre accanto (vedi notification.tsx). Due conseguenze,
  * ed è per averle che è fatta così:
  *
  * 1. la barra è piena ESATTAMENTE quando comincia l'uscita. Un timer parallelo
  *    non può garantirlo: parte quando React esegue l'effect, la keyframe quando
- *    il browser dipinge il nodo la prima volta — e dentro una view transition
+ *    il browser dipinge il nodo la prima volta - e dentro una view transition
  *    quel primo fotogramma arriva qualche frame dopo. Lo scarto si vedeva come
  *    una barra che se ne va prima di essere arrivata in fondo.
  * 2. `animation-play-state: paused` mette in pausa la notifica INTERA, perché
  *    fermando l'animazione si ferma l'evento che la chiude. La pausa in hover
  *    diventa una classe Tailwind e non ha più bisogno di stato React.
  *
- * ── L'aritmetica del tempo ───────────────────────────────────────────────────
+ * -- L'aritmetica del tempo ---------------------------------------------------
  * `--notification-duration` è la vita COMPLETA della notifica, entrata e uscita
  * comprese: la barra parte quando l'entrata è finita (`animation-delay`) e deve
  * finire quando l'uscita comincia, quindi le va tolto due volte il tempo di uno
@@ -278,14 +278,14 @@
  * insieme all'import del nuovo transitions.css (motore CSS-only `Motion`, ex
  * View Transition API): è la stessa durata di entrata/uscita della notifica.
  *
- * `max(0ms, …)` per le durate più corte di due scorrimenti: una durata negativa
- * è un valore non valido e farebbe cadere l'intera dichiarazione — cioè barra
+ * `max(0ms, ...)` per le durate più corte di due scorrimenti: una durata negativa
+ * è un valore non valido e farebbe cadere l'intera dichiarazione - cioè barra
  * ferma a zero e notifica che non se ne va più, perché l'evento non arriva mai.
  * A zero l'evento scatta subito e la notifica lampeggia: brutto, ma vivo.
  *
  * `both` e non `forwards`: serve anche il fotogramma INIZIALE, applicato
  * durante il ritardo. Con il solo `forwards` la barra resterebbe alla sua
- * larghezza naturale — piena — per tutta l'entrata, e scatterebbe a zero nel
+ * larghezza naturale - piena - per tutta l'entrata, e scatterebbe a zero nel
  * momento in cui l'animazione prende il via.
  *
  * `will-change` perché la barra è ritagliata da un contenitore con i bordi
@@ -409,8 +409,8 @@
  *
  * Perché due livelli: i valori grezzi stanno in `:root` e `@theme inline` li
  * espone come utility Tailwind (bg-background, text-muted-foreground,
- * stroke-border, fill-muted...). È la forma canonica di shadcn per Tailwind
- * v4 — la si tiene identica perché i prossimi `shadcn add` che portano
+ * stroke-border, fill-muted...). E' la forma canonica di shadcn per Tailwind
+ * v4 - la si tiene identica perché i prossimi `shadcn add` che portano
  * `cssVars` scrivano nel blocco `:root` senza rompere nulla, e perché un
  * eventuale dark mode si aggiunga qui e basti per tutti i componenti.
  *

@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -42,7 +42,7 @@ export const DRAG_PROVIDER_FILE = "provider-file"
  * ("msgfile:"), la riga che compare in fondo alla risposta quando l'agente
  * genera o invia un file.
  *
- * È una categoria a sé e non un `DRAG_REFERENCE`, per due motivi:
+ * E' una categoria a sé e non un `DRAG_REFERENCE`, per due motivi:
  * - l'id di un draggable deve essere UNICO nella pagina, e lo stesso file è
  *   quasi sempre anche una riga della sidebar (`genfile:<id>`): due Draggable
  *   con lo stesso id si sovrascriverebbero nel registro dell'overlay, e
@@ -113,7 +113,7 @@ export function DnDOverlay() {
    * `[activeId]` come dipendenza: al cambiare dell'elemento trascinato la
    * callback ref deve ricalcolare la correzione sulla NUOVA misura. Con `[]`
    * la funzione era l'istanza del primo render e rileggeva una `activeId`
-   * stantia — il centraggio sull'overlay restava quello del primo drag.
+   * stantia - il centraggio sull'overlay restava quello del primo drag.
    */
   const contentRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -156,8 +156,8 @@ export interface DraggableProps {
    * leggendo il prefisso dell'id dentro onDrop, cioè quando ormai il drop è
    * avvenuto e rifiutarlo significa farlo sparire nel nulla.
    *
-   * Con più zone ANNIDATE — in /resources l'intera sidebar è un bersaglio e
-   * dentro ci sta il cestino — è l'unico modo di non farle litigare: due zone
+   * Con più zone ANNIDATE - in /resources l'intera sidebar è un bersaglio e
+   * dentro ci sta il cestino - è l'unico modo di non farle litigare: due zone
    * che accettano categorie diverse non sono mai candidate per lo stesso
    * trascinamento, e non c'è collisione da arbitrare.
    */
@@ -168,7 +168,7 @@ export interface DraggableProps {
    * (`onDrop(id, data)`). Servono all'inserimento OTTIMISTICO dei riferimenti:
    * l'id porta provider e id del file, ma non il nome né il tipo, e senza
    * quelli la riga che compare subito dopo il rilascio non avrebbe niente da
-   * scrivere. Sono suggerimenti di sola visualizzazione — il dato vero resta
+   * scrivere. Sono suggerimenti di sola visualizzazione - il dato vero resta
    * quello che torna dal server.
    */
   data?: Record<string, unknown>
@@ -215,7 +215,7 @@ export interface DroppableProps {
    *
    * Non è la stessa cosa di ignorare l'id dentro onDrop: una zona che non
    * accetta non diventa nemmeno bersaglio, quindi il rilascio finisce alla
-   * zona SOTTO di lei invece di essere inghiottito. È ciò che rende innocuo
+   * zona SOTTO di lei invece di essere inghiottito. E' ciò che rende innocuo
    * l'annidamento in /resources, dove l'intera sidebar è una zona di import e
    * contiene il cestino dello scollegamento.
    *

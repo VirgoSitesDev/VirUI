@@ -8,10 +8,10 @@ import { Variant, Variants } from "@/components/docs/preview"
  * Il catalogo di `fileIcon`: un file d'esempio per ogni ramo della scelta, con
  * sotto l'icona che ne esce davvero.
  *
- * È lo stesso motivo per cui le icone si documentano in griglia (vedi
+ * E' lo stesso motivo per cui le icone si documentano in griglia (vedi
  * icon-grid.tsx): la regola "vince il tipo, il provider è il fallback" si
  * capisce in una riga, ma quale icona tocchi a un `.pptx` di Drive non si
- * deduce leggendola — si guarda. E siccome l'icona la calcola qui la funzione
+ * deduce leggendola - si guarda. E siccome l'icona la calcola qui la funzione
  * vera, la pagina non può raccontare una cosa diversa dal codice.
  */
 type Sample = {
@@ -23,7 +23,7 @@ type Sample = {
 /**
  * I casi sono scelti per coprire i RAMI, non i formati: tipo riconosciuto
  * (docx, sheet), tipo senza icona propria che ricade sul provider, e i
- * provider da soli — compreso il ramo senza provider, che è tutto il bucket
+ * provider da soli - compreso il ramo senza provider, che è tutto il bucket
  * interno.
  */
 const SAMPLES: Sample[] = [

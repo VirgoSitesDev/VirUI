@@ -13,14 +13,14 @@ import { Button } from "@virgositesdev/ui/components/button"
  */
 /**
  * Marca la tela che sta animando, per la sola durata del replay. Con il motore
- * attuale (Motion, CSS-only) il marcatore non serve a nulla — Motion non usa
- * `view-transition-name` — ma il codice lo tocca ancora per i demo legacy che
+ * attuale (Motion, CSS-only) il marcatore non serve a nulla - Motion non usa
+ * `view-transition-name` - ma il codice lo tocca ancora per i demo legacy che
  * dentro la tela hanno `.vt`.
  */
 const REPLAYING_ATTRIBUTE = "data-replaying"
 
 /**
- * Marca OGNI tela, sempre. È il perimetro dentro cui un replay può agire: il
+ * Marca OGNI tela, sempre. E' il perimetro dentro cui un replay può agire: il
  * marcatore riaccende (o spegne) soltanto ciò che è qui dentro, senza toccare
  * le animazioni del resto della pagina. La regola vera sta in app/globals.css.
  */
@@ -28,7 +28,7 @@ const STAGE_ATTRIBUTE = "data-preview-stage"
 
 /**
  * Quanto dura un replay dall'avvio alla fine: `--motion-duration` di
- * transitions.css è 600ms, più un margine per l'avvio. Serve a due cose — per
+ * transitions.css è 600ms, più un margine per l'avvio. Serve a due cose - per
  * quanto tenere il marcatore (va tolto, o resterebbe spento il resto della
  * pagina) e da quanto tempo un giro occupa, per calcolare il ritmo di un loop.
  */
@@ -118,14 +118,14 @@ export function ReplayBeat({
  *
  * Il codice sotto conserva ancora la strada della View Transition API per i
  * demo che usano la vecchia classe `.vt`: li si riconosce leggendo il DOM
- * prima di smontare, e li si riavvolge con `animate()`. È un retaggio: il
+ * prima di smontare, e li si riavvolge con `animate()`. E' un retaggio: il
  * motore attuale non ne ha bisogno, ma una tela legacy che lo rivuole deve
  * poterlo usare.
  */
 /**
  * Il provider avvolge TUTTO il riquadro, non solo la tela: il tasto sta
  * nell'header dei tab e la tela nel corpo, e se il provider partisse dalla
- * tela il tasto resterebbe fuori dal contesto — leggerebbe `null` e non si
+ * tela il tasto resterebbe fuori dal contesto - leggerebbe `null` e non si
  * disegnerebbe affatto.
  */
 export function ReplayScope({
@@ -183,7 +183,7 @@ export function ReplayScope({
      * Il motore lo si legge dal DOM PRIMA di smontare, perché dopo non c'è più
      * niente da leggere. La vecchia classe `.vt` segnala i demo della View
      * Transition API; chi la porta anima al rimontaggio con `animate()`, il
-     * resto — il motore attuale — rimonta e basta.
+     * resto - il motore attuale - rimonta e basta.
      *
      * La distinzione esiste perché i due mondi si rianimano in modo diverso, e
      * confonderli era il bug: una tela del motore nuovo in `autoReplay` apriva
@@ -201,7 +201,7 @@ export function ReplayScope({
       /**
        * Con il motore attuale il replay è il semplice rimontaggio: `Motion`
        * anima le sue classi e la `key` nuova lo fa ripartire da capo, senza
-       * niente di condiviso — più tele in loop convivono senza toccarsi.
+       * niente di condiviso - più tele in loop convivono senza toccarsi.
        */
       if (!usesViewTransition) {
         setRun((previous) => previous + 1)
@@ -240,7 +240,7 @@ export function ReplayScope({
    *
    * `autoReplay` è la PAUSA fra un giro e il successivo, non il periodo totale:
    * l'intervallo la somma alla durata dell'animazione. Altrimenti un valore più
-   * corto dei 600ms di `--motion-duration` — `autoReplay={200}` — ritenterebbe
+   * corto dei 600ms di `--motion-duration` - `autoReplay={200}` - ritenterebbe
    * il replay mentre l'animazione è ancora in corso, la guardia `busy` lo
    * scarterebbe, e il loop si vedrebbe a scatti invece che a ritmo.
    */

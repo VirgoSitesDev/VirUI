@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
  *
  * Oltre alla tipografia, qui dentro sono registrati i componenti di anteprima:
  * un file di documentazione può scrivere <Preview> o <Variants> senza importare
- * niente. I componenti del design system, invece, l'.mdx se li importa da sé —
+ * niente. I componenti del design system, invece, l'.mdx se li importa da sé -
  * l'import esplicito dice quale sia il modulo pubblico da usare.
  */
 
@@ -82,8 +82,8 @@ const components: MDXComponents = {
   /**
    * Lo scorrimento orizzontale sta sul contenitore, non sulla tabella.
    *
-   * `display: block` su una <table> — che serviva per far funzionare
-   * `overflow-x-auto`, inerte su un elemento tabellare — la toglie dal layout
+   * `display: block` su una <table> - che serviva per far funzionare
+   * `overflow-x-auto`, inerte su un elemento tabellare - la toglie dal layout
    * a tabella: le colonne non vengono più calcolate insieme, la prima si
    * prende quasi tutto e le altre vanno a capo. Il wrapper scorre, la tabella
    * resta una tabella.
@@ -129,7 +129,7 @@ const components: MDXComponents = {
   Warning,
   Danger,
   // Disponibile anche esplicitamente, per intestare uno snippet col nome del
-  // file: <Code filename="next.config.ts" language="ts" code={`…`} />
+  // file: <Code filename="next.config.ts" language="ts" code={`...`} />
   Code,
 }
 

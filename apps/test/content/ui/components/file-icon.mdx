@@ -3,7 +3,7 @@ import { FileIconDemo } from "@/components/docs/demos"
 export const meta = {
   title: "FileIcon",
   description:
-    "L'icona di un file: dal provider o dal tipo. Una regola sola — il tipo comanda — e nessuna logica copiata in giro.",
+    "L'icona di un file: dal provider o dal tipo. Una regola sola - il tipo comanda - e nessuna logica copiata in giro.",
 }
 
 `FileIcon` è il modulo che traduce un file nella sua icona. Si usa sempre
@@ -17,8 +17,8 @@ return <Icon size={24} />
 
 ## Le tre domande, in ordine
 
-L'icona giusta si sceglie cosí: prima il **tipo** (l'estensione), poi, se il
-tipo non dà una risposta, il **provider**. È la stessa regola di
+L'icona giusta si sceglie cosi': prima il **tipo** (l'estensione), poi, se il
+tipo non dà una risposta, il **provider**. E' la stessa regola di
 [`SidebarItem`](/ui/components/sidebar-item): il tipo del file vince sulla casa
 che lo ospita.
 
@@ -34,8 +34,8 @@ che lo ospita.
   </Variant>
 </Variants>
 
-- `iconForKind` conosce i tipi document e sheet: `.docx` → Word, sheet → Excel.
-  Non è una lista esaustiva — è la risposta per i tipi che hanno un'icona.
+- `iconForKind` conosce i tipi document e sheet: `.docx` -> Word, sheet -> Excel.
+  Non è una lista esaustiva - è la risposta per i tipi che hanno un'icona.
 - `iconForProvider` disegna il marchio del provider: Google Drive / Docs /
   Sheets / Slides / Forms, OneDrive, Dropbox. Con un provider sconosciuto cade
   sul pdf, e il pdf su OneDrive (il placeholder di default).
@@ -60,5 +60,5 @@ import { FileProviderEnum } from "@virgositesdev/ui/lib/types"
 ## Dove trovare il catalogo
 
 La galleria grafica delle icone vive nella sezione
-[Icons › files](/icons/files): lì si confrontano tutte a colpo d'occhio, con i
+[Icons > files](/icons/files): lì si confrontano tutte a colpo d'occhio, con i
 nomi per importarle. Questa pagina è la logica che le sceglie.

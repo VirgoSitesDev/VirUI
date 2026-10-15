@@ -17,7 +17,7 @@ type IconComponent = React.ComponentType<{
  * Prima ogni icona aveva la propria pagina, generata dal registry: erano
  * decine di pagine identiche tranne il nome, e ognuna ripeteva la stessa
  * spiegazione su misure e colore. Chi cerca un'icona però non sa ancora come
- * si chiama — la cerca guardandola — quindi la forma utile è il contrario:
+ * si chiama - la cerca guardandola - quindi la forma utile è il contrario:
  * un catalogo per gruppo, dove si scorre con gli occhi e si legge il nome
  * sotto quella giusta. La documentazione (dimensione, colore, import) sta
  * scritta una volta in cima alla pagina, non ripetuta per icona.

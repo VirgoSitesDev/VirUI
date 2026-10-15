@@ -18,7 +18,7 @@ export default [
       // dichiarate). Il resto di `recommended` in v7 sono le regole di
       // readiness per React Compiler (refs, set-state-in-effect, ...), che
       // qui flaggano pattern deliberati (es. ref letti in render per evitare
-      // un render extra) — questo package non usa il Compiler.
+      // un render extra) - questo package non usa il Compiler.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
       "react/react-in-jsx-scope": "off",

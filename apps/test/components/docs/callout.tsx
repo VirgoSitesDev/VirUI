@@ -90,7 +90,7 @@ export function Callout({
         {/*
           Stesso motivo del `PreviewBoundary` in un'anteprima: MDX avvolge in un
           `<p>` il testo scritto su una riga a sé, e il paragrafo stilato della
-          mappa porta con sé `text-muted-foreground` — che qui cancellerebbe il
+          mappa porta con sé `text-muted-foreground` - che qui cancellerebbe il
           colore del tono. Dentro il boundary il `<p>` sparisce e il testo eredita.
         */}
         <PreviewBoundary>{children}</PreviewBoundary>

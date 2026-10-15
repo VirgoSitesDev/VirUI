@@ -68,7 +68,7 @@ Possiamo mettere un'incona usando `icon`:
 
 ## Azioni
 
-`action` accetta un nodo, oppure una funzione che riceve `dismiss` — la
+`action` accetta un nodo, oppure una funzione che riceve `dismiss` - la
 chiusura anticipata. La forma a funzione è quella da usare quando il bottone
 deve anche chiudere la notifica.
 
@@ -89,11 +89,11 @@ deve anche chiudere la notifica.
 
 | Prop       | Tipo                                                | Default  |
 | ---------- | --------------------------------------------------- | -------- |
-| `title`    | `string`                                            | —        |
-| `icon`     | `ReactNode`                                         | —        |
+| `title`    | `string`                                            | -        |
+| `icon`     | `ReactNode`                                         | -        |
 | `duration` | `number`                                            | `3000`   |
-| `action`   | `ReactNode` \| `(dismiss: () => void) => ReactNode`  | —        |
-| `onEnd`    | `() => void`                                        | —        |
+| `action`   | `ReactNode` \| `(dismiss: () => void) => ReactNode`  | -        |
+| `onEnd`    | `() => void`                                        | -        |
 
 `onEnd` viene chiamata quando la notifica è finita, dalla barra o da `dismiss`.
 La imposta il `NotificationProvider`; senza, la notifica si smonta da sola.

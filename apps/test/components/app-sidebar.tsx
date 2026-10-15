@@ -74,6 +74,16 @@ function NavTree({
   depth?: number
 }) {
   const isActive = item.href === pathname
+  const activeInBranch = containsActive(item, pathname)
+  // Controllato: `defaultOpen` cambierebbe a ogni navigazione client-side
+  // (pathname cambia dopo l'init) e Base UI avverte di uncontrolled->cambio.
+  const [open, setOpen] = React.useState(activeInBranch)
+
+  // Auto-espandi quando la navigazione entra in questo ramo.
+  // Non collassare in automatico all'uscita: rispetta il toggle manuale.
+  React.useEffect(() => {
+    if (activeInBranch) setOpen(true)
+  }, [activeInBranch])
 
   if (!item.items) {
     const link = (
@@ -102,7 +112,8 @@ function NavTree({
     <Item>
       <Collapsible
         className="group/collapsible [&[data-open]>button>svg:first-child]:rotate-90"
-        defaultOpen={containsActive(item, pathname)}
+        open={open}
+        onOpenChange={setOpen}
       >
         <SidebarMenuButton render={<CollapsibleTrigger />}>
           <ChevronRightIcon className="transition-transform" />

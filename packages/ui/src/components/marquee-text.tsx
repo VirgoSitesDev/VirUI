@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -20,10 +20,10 @@ import { cl } from "../lib/utils"
  * spazio che ha. Nato per le voci WeDo della sidebar: da quando le scrive
  * WeDoPlanner i titoli sono frasi vere ("Raccogliere la documentazione
  * catastale dal cliente"), non più etichette corte, e la colonna della sidebar
- * è larga una griglia — il troncamento con i puntini lasciava illeggibile
+ * è larga una griglia - il troncamento con i puntini lasciava illeggibile
  * proprio la parte che distingue una task dall'altra.
  *
- * ── Perché serve misurare, e non si può fare in solo CSS ─────────────────
+ * -- Perché serve misurare, e non si può fare in solo CSS -----------------
  * L'animazione deve scorrere ESATTAMENTE di quanto il testo sporge: di meno e
  * la coda resta nascosta, di più e il testo esce dalla parte opposta lasciando
  * la riga vuota. Quel numero è `scrollWidth - clientWidth`, che esiste solo a
@@ -34,12 +34,12 @@ import { cl } from "../lib/utils"
  * fissa: a durata costante un'etichetta appena più lunga del contenitore
  * striscerebbe lentissima e una molto più lunga sfreccerebbe.
  *
- * ── Perché le trasformazioni non falsano la misura ───────────────────────
+ * -- Perché le trasformazioni non falsano la misura -----------------------
  * `translateX` non tocca il layout, quindi `scrollWidth` resta quello del testo
  * fermo anche mentre scorre: la misura non si insegue da sola e il
  * ResizeObserver non entra in un ciclo.
  *
- * ── Il testo che non ci sta MAI ──────────────────────────────────────────
+ * -- Il testo che non ci sta MAI ------------------------------------------
  * Se il testo entra tutto, `overflow` è 0, la classe non viene applicata e non
  * c'è nessuna animazione in pagina: il costo lo pagano solo le etichette che
  * lo richiedono davvero.

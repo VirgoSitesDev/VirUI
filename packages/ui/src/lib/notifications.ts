@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -20,17 +20,17 @@ import type { NotificationProps } from "../components/notification"
  *
  * Prima era la notifica stessa: allo scadere della barra tornava `null` e
  * moriva dentro di sé, restando però montata nell'albero di chi l'aveva
- * scritta. Da lì i due difetti che questo file esiste per togliere — l'istanza
- * era monouso (`{errore && <Notification …/>}` mostrava la prima notifica e
+ * scritta. Da lì i due difetti che questo file esiste per togliere - l'istanza
+ * era monouso (`{errore && <Notification .../>}` mostrava la prima notifica e
  * poi mai più, perché `errore` restava valorizzato e l'effect di entrata era
  * già girato) e nessuno poteva sapere che se n'era andata, quindi i nodi che
  * rendevano `null` si accumulavano.
  *
- * ── Perché uno store a modulo e non un Context ──────────────────────────────
+ * -- Perché uno store a modulo e non un Context ------------------------------
  * Perché `notify()` deve poter essere chiamata da POSTI CHE NON SONO
  * COMPONENTI: il wrapper attorno a un fetch, il `catch` di una server action,
  * un handler registrato all'avvio. Un Context si legge solo dentro un albero
- * React e sotto il suo provider; una variabile di modulo no. È la stessa
+ * React e sotto il suo provider; una variabile di modulo no. E' la stessa
  * scelta già fatta per `animate()` in transition.ts, che per lo stesso motivo
  * è un globale di modulo e non un hook: chi scrive lo stato non è sempre un
  * componente, e non deve diventarlo per forza.
@@ -39,11 +39,11 @@ import type { NotificationProps } from "../components/notification"
  * pensata per questo: sottoscrizione + fotografia dello stato, senza uno stato
  * React duplicato da tenere allineato a mano.
  *
- * ── Perché ogni scrittura passa da `animate()` ──────────────────────────────
+ * -- Perché ogni scrittura passa da `animate()` ------------------------------
  * Non è una rifinitura: è il motivo per cui l'insieme delle notifiche si
  * muove come una cosa sola. Togliendo un elemento dalla lista cambiano TRE
- * cose insieme — quella che esce, quelle rimaste sotto che risalgono, il
- * contenitore che si accorcia — e la View Transition API le anima tutte
+ * cose insieme - quella che esce, quelle rimaste sotto che risalgono, il
+ * contenitore che si accorcia - e la View Transition API le anima tutte
  * perché sono lo stesso cambio di DOM fra due fotografie. Con un `setState`
  * nudo l'ultima sparirebbe di scatto e le altre salterebbero su.
  */
@@ -105,10 +105,10 @@ export function notify(item: NotificationProps): string {
 /**
  * Toglie una notifica dalla lista, animando l'uscita.
  *
- * È l'UNICA porta d'uscita, non una alternativa allo scadere del tempo: anche
+ * E' l'UNICA porta d'uscita, non una alternativa allo scadere del tempo: anche
  * quando la barra arriva in fondo si finisce qui, perché è il provider a
  * chiamarla nell'`onEnd` della notifica. Chiamarla a mano vuol dire solo
- * arrivarci prima — un bottone "Ok", o l'app che si accorge che la notifica
+ * arrivarci prima - un bottone "Ok", o l'app che si accorge che la notifica
  * non ha più senso (la connessione è tornata, il lavoro è finito). Per una
  * notifica con `duration: 0` è l'unico modo di chiuderla.
  * @param id string - l'id restituito da `notify`

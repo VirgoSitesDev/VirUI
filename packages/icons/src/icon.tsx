@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -28,7 +28,7 @@
  * "use client": da quando gli id interni degli SVG sono unici per istanza le
  * icone usano `useId`, e un hook non gira in un Server Component. Oggi le
  * renderizzano solo componenti client, quindi la direttiva non sposta nessun
- * confine — serve a evitare che il primo import lato server rompa la build con
+ * confine - serve a evitare che il primo import lato server rompa la build con
  * un errore che punterebbe all'hook e non alla causa.
  */
 "use client"
@@ -39,8 +39,8 @@ import { IconDirection, WezyIcon } from "../../ui/src/lib/types"
 /**
  * @review - 2026-08-10
  * Suffisso UNICO per gli id interni di un'icona (gradienti, mask, filtri,
- * clipPath). Gli id uscivano da Figma cablati nell'SVG — `paint0_radial_1_844`,
- * `mask0_19_1264`, … — quindi ogni istanza della STESSA icona ne ridichiarava
+ * clipPath). Gli id uscivano da Figma cablati nell'SVG - `paint0_radial_1_844`,
+ * `mask0_19_1264`, ... - quindi ogni istanza della STESSA icona ne ridichiarava
  * una copia: due Word nella pagina, due elementi con lo stesso id, e
  * `fill="url(#paint0_radial_568_7894)"` che in tutte e due risolve al primo in
  * ordine di documento.
@@ -50,13 +50,13 @@ import { IconDirection, WezyIcon } from "../../ui/src/lib/types"
  * file: il trascinamento monta una copia dell'icona nel livello di
  * trascinamento, il rilascio ne monta un'altra nella riga in attesa di import e
  * la toglie a conferma arrivata. Ogni volta il browser deve ri-risolvere quei
- * riferimenti, e nel frattempo le icone dello stesso tipo — tutte quelle di
- * quel mime, in albero e in sidebar — restano senza il loro gradiente e si
+ * riferimenti, e nel frattempo le icone dello stesso tipo - tutte quelle di
+ * quel mime, in albero e in sidebar - restano senza il loro gradiente e si
  * vedono slavate.
  *
  * `useId` dà un valore stabile fra server e client (niente mismatch di
  * idratazione) e diverso per ogni istanza. Le parentesi uncinate che React ci
- * mette attorno vanno tolte: finiscono dentro `url(#…)`, dove ci si aspetta un
+ * mette attorno vanno tolte: finiscono dentro `url(#...)`, dove ci si aspetta un
  * frammento, e non è il posto per caratteri non ASCII.
  */
 function useIconId() {
@@ -224,7 +224,19 @@ export function PlusIcon({ size = 24, className }: IconProps) {
   )
 }
 
-export function External({ size = 39, className, direction = IconDirection.tr }: IconProps) {
+/**
+ * @deprecated use `Arrow` instead
+ */
+export function External({ size = 16, className, direction = IconDirection.tr }: IconProps) {
+  return <Arrow size={size} className={className} direction={direction} />
+}
+
+export function Arrow({
+  size = 16,
+  className,
+  direction = IconDirection.tr,
+  color = "#FDFDFD",
+}: IconProps) {
   let rotation
   switch (direction) {
     case IconDirection.tl:
@@ -239,23 +251,54 @@ export function External({ size = 39, className, direction = IconDirection.tr }:
     case IconDirection.br:
       rotation = 0
       break
+
+    case IconDirection.t:
+      rotation = 0
+      break
+    case IconDirection.r:
+      rotation = 90
+      break
+    case IconDirection.b:
+      rotation = 180
+      break
+    case IconDirection.l:
+      rotation = 270
+      break
     default:
       throw new Error('Direction must be one of the following: "tl" "tr" "bl" "br".')
   }
 
+  if ((direction = IconDirection.tl | IconDirection.tr | IconDirection.bl | IconDirection.br)) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        style={{ transform: `rotate(${rotation}deg)` }}
+        className={className}
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M11.6094 4.39075C12.4913 3.50886 13.9998 4.13291 14 5.38V12.6007C13.9998 13.3737 13.3727 14.0001 12.5996 14.0001H5.37988C4.13262 14.0001 3.50771 12.4924 4.38965 11.6105L5.87793 10.1212L4.74707 8.99036C4.20039 8.44368 4.20051 7.55761 4.74707 7.01086L7.00976 4.74719C7.55638 4.20087 8.44258 4.20096 8.98925 4.74719L10.1201 5.87903L11.6094 4.39075Z"
+          fill={color}
+        />
+      </svg>
+    )
+  }
   return (
     <svg
       width={size}
       height={size}
       style={{ transform: `rotate(${rotation}deg)` }}
       className={className}
-      viewBox="0 0 39 39"
+      viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        d="M24 13.8462L22.3077 13.8462L22.3077 21.1146L14.1931 13L13 14.1931L21.1146 22.3077L13.8462 22.3077L13.8462 24L24 24L24 13.8462Z"
-        fill="#FAFAFA"
+        d="M2.89387 7.90527C1.64695 7.90489 1.02289 6.39748 1.90461 5.51562L7.01008 0.410156C7.55681 -0.136574 8.44284 -0.136576 8.98957 0.410156L14.095 5.51562C14.9767 6.3976 14.352 7.90527 13.1048 7.90527L10.9993 7.90527L10.9993 9.50488C10.9993 10.278 10.373 10.9052 9.59992 10.9053L6.39973 10.9053C5.62653 10.9053 4.99934 10.2781 4.99934 9.50488L4.99934 7.90527L2.89387 7.90527Z"
+        fill={color}
       />
     </svg>
   )
@@ -635,8 +678,8 @@ export function GoogleDrive({ size = 24 }: IconProps) {
           y2="13.7428"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.09" stop-color="#FFE921" />
-          <stop offset="1" stop-color="#FEC700" />
+          <stop offset="0.09" stopColor="#FFE921" />
+          <stop offset="1" stopColor="#FEC700" />
         </linearGradient>
         <linearGradient
           id="paint1_linear_1_836"
@@ -646,9 +689,9 @@ export function GoogleDrive({ size = 24 }: IconProps) {
           y2="14.9562"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.15" stop-color="#A9A8FF" />
-          <stop offset="0.33" stop-color="#6D97FF" />
-          <stop offset="0.48" stop-color="#3186FF" />
+          <stop offset="0.15" stopColor="#A9A8FF" />
+          <stop offset="0.33" stopColor="#6D97FF" />
+          <stop offset="0.48" stopColor="#3186FF" />
         </linearGradient>
         <linearGradient
           id="paint2_linear_1_836"
@@ -658,8 +701,8 @@ export function GoogleDrive({ size = 24 }: IconProps) {
           y2="10.6983"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.55" stop-color="#0EBC5F" />
-          <stop offset="0.85" stop-color="#78C9FF" />
+          <stop offset="0.55" stopColor="#0EBC5F" />
+          <stop offset="0.85" stopColor="#78C9FF" />
         </linearGradient>
       </defs>
     </svg>
@@ -669,68 +712,95 @@ export function GoogleDrive({ size = 24 }: IconProps) {
 export function GoogleCalendar({ size = 24 }: IconProps) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M4.66663 5.21666C4.66663 3.39409 6.14406 1.91666 7.96663 1.91666H16.0333C17.8559 1.91666 19.3333 3.39409 19.3333 5.21666V8.69999C19.3333 10.5226 17.8559 12 16.0333 12H7.96663C6.14406 12 4.66663 10.5226 4.66663 8.69999V5.21666Z"
+        fill="#BBE2FF"
+      />
+      <path
+        d="M3.27643 6.65949C3.04165 4.8752 4.43063 3.29166 6.23016 3.29166H17.7698C19.5695 3.29166 20.9584 4.8752 20.7236 6.65949L20.0208 12L20.7236 17.3405C20.9584 19.1248 19.5695 20.7083 17.7698 20.7083H6.23016C4.43051 20.7083 3.04165 19.1248 3.27643 17.3405L3.97917 12L3.27643 6.65949Z"
+        fill="#3C90FF"
+      />
       <mask
-        id="mask0_1_836"
+        id="mask0_1512_16918"
         style={{ maskType: "alpha" }}
         maskUnits="userSpaceOnUse"
-        x="2"
+        x="3"
         y="3"
-        width="20"
+        width="18"
         height="18"
       >
         <path
-          d="M8.2291 5.2396C9.905 2.33686 14.095 2.33674 15.7709 5.2396L20.9309 14.1771C22.6068 17.08 20.5119 20.7085 17.16 20.7085H6.84001C3.4881 20.7085 1.39318 17.08 3.06907 14.1771L8.2291 5.2396Z"
-          fill="#B43333"
+          d="M3.27643 6.65949C3.04165 4.8752 4.43063 3.29166 6.23016 3.29166H17.7698C19.5695 3.29166 20.9584 4.8752 20.7236 6.65949L20.0208 12L20.7236 17.3405C20.9584 19.1248 19.5695 20.7083 17.7698 20.7083H6.23016C4.43051 20.7083 3.04165 19.1248 3.27643 17.3405L3.97917 12L3.27643 6.65949Z"
+          fill="#3C90FF"
         />
       </mask>
-      <g mask="url(#mask0_1_836)">
+      <g mask="url(#mask0_1512_16918)">
         <path
-          d="M24.7079 20.7106H14.179L12.0002 16.9369L17.2647 7.8186L24.7079 20.7106Z"
-          fill="url(#paint0_linear_1_836)"
-        />
-        <path
-          d="M-0.709473 20.709L6.73375 7.81699V7.81722L4.55575 11.59H8.9122L14.1771 20.7088L-0.709358 20.7089L-0.709473 20.709Z"
-          fill="url(#paint1_linear_1_836)"
-        />
-        <path
-          d="M12.0007 -1.30145L17.2655 7.81766L15.0871 11.5907H4.5575L12.0007 -1.30145Z"
-          fill="url(#paint2_linear_1_836)"
+          d="M2.48962 20.7084H21.5105V12H2.48962V20.7084Z"
+          fill="url(#paint0_linear_1512_16918)"
         />
       </g>
+      <mask
+        id="mask1_1512_16918"
+        style={{ maskType: "alpha" }}
+        maskUnits="userSpaceOnUse"
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+      >
+        <path
+          d="M3.27643 6.65949C3.04165 4.8752 4.43063 3.29166 6.23016 3.29166H17.7698C19.5695 3.29166 20.9584 4.8752 20.7236 6.65949L20.0208 12L20.7236 17.3405C20.9584 19.1248 19.5695 20.7083 17.7698 20.7083H6.23016C4.43051 20.7083 3.04165 19.1248 3.27643 17.3405L3.97917 12L3.27643 6.65949Z"
+          fill="#3186FF"
+        />
+      </mask>
+      <g mask="url(#mask1_1512_16918)">
+        <g filter="url(#filter0_f_1512_16918)">
+          <path
+            d="M4.66663 4.11669C4.66663 2.90165 5.65158 1.91669 6.86663 1.91669H17.1333C18.3483 1.91669 19.3333 2.90165 19.3333 4.11669V12H4.66663V4.11669Z"
+            fill="url(#paint1_linear_1512_16918)"
+          />
+        </g>
+      </g>
+      <path
+        d="M9.63421 16.2781C9.15434 16.2781 8.74271 16.2 8.39935 16.044C8.05598 15.8879 7.76532 15.6792 7.52737 15.4178C7.29324 15.1524 7.1274 14.8929 7.02985 14.6394C6.9323 14.3859 6.8933 14.2318 6.91286 14.1771C6.93413 14.1209 6.97594 14.0748 7.02985 14.0483L7.67953 13.7908C7.73408 13.7635 7.78869 13.7596 7.84339 13.7791C7.89793 13.7947 7.96229 13.8844 8.03646 14.0483C8.11453 14.2121 8.22377 14.3858 8.36417 14.5692C8.50464 14.7455 8.67998 14.8909 8.87922 14.9963C9.07829 15.0978 9.32407 15.1485 9.61657 15.1485C10.0886 15.1485 10.4632 15.012 10.7403 14.7389C11.0212 14.4658 11.1616 14.1186 11.1616 13.6972C11.1616 13.2407 11.0133 12.8895 10.7168 12.6437C10.4203 12.394 10.0282 12.2691 9.54048 12.2691H8.92609C8.86971 12.2701 8.81516 12.2491 8.77392 12.2107C8.73496 12.1678 8.71544 12.119 8.71537 12.0644V11.4382C8.71537 11.3796 8.73485 11.3308 8.77381 11.2919C8.79346 11.2713 8.8171 11.255 8.84329 11.2439C8.86948 11.2328 8.89765 11.2272 8.92609 11.2275H9.45855C9.89558 11.2275 10.2467 11.1084 10.512 10.8704C10.7773 10.6324 10.91 10.3242 10.91 9.94573C10.91 9.57127 10.791 9.26893 10.5529 9.03869C10.3149 8.80845 9.9872 8.69334 9.56982 8.69334C9.33568 8.69334 9.13279 8.73237 8.96115 8.81044C8.79139 8.88702 8.63978 8.99871 8.51634 9.13815C8.39432 9.27097 8.28645 9.41613 8.19447 9.57127C8.10479 9.71955 8.0326 9.80147 7.97791 9.81706C7.92337 9.82874 7.8707 9.819 7.8199 9.78784L7.20539 9.48935C7.15467 9.462 7.12151 9.41907 7.10593 9.36056C7.09035 9.30204 7.13717 9.1655 7.24641 8.95092C7.35954 8.73245 7.53119 8.51004 7.76135 8.2837C7.99228 8.05542 8.26703 7.87624 8.56904 7.75696C8.87727 7.63207 9.23623 7.56966 9.6459 7.56973C10.4067 7.56973 11.0095 7.77064 11.4543 8.17244C11.8991 8.57043 12.1215 9.09717 12.1215 9.75266C12.1215 10.2053 12.0122 10.5974 11.7938 10.929C11.5791 11.2605 11.2748 11.4946 10.8808 11.6314V11.6547C11.3567 11.7951 11.7313 12.0526 12.0044 12.4271C12.2814 12.7979 12.4199 13.2407 12.4198 13.7556C12.4198 14.4931 12.1623 15.0979 11.6473 15.5699C11.1325 16.042 10.4615 16.2781 9.63421 16.2781ZM15.5066 16.1434C15.4403 16.1434 15.3817 16.1181 15.331 16.0673C15.2848 16.0184 15.2596 15.9533 15.2608 15.886V9.37809L13.944 10.3261C13.8971 10.3613 13.8425 10.373 13.7801 10.3613C13.7238 10.351 13.6736 10.3196 13.6397 10.2736L13.2593 9.73501C13.225 9.68771 13.2103 9.62902 13.2183 9.57116C13.23 9.50883 13.2612 9.46009 13.3119 9.42495L15.647 7.75696C15.6665 7.74138 15.688 7.72969 15.7114 7.7219C15.7348 7.71021 15.7621 7.70437 15.7933 7.70437H16.285C16.3513 7.70437 16.4039 7.72778 16.443 7.77461C16.4859 7.81739 16.5074 7.872 16.5074 7.93846V15.886C16.5074 15.9562 16.482 16.0167 16.4313 16.0673C16.4092 16.0919 16.3821 16.1115 16.3518 16.1246C16.3215 16.1377 16.2887 16.1442 16.2556 16.1434H15.5066Z"
+        fill="white"
+      />
       <defs>
+        <filter
+          id="filter0_f_1512_16918"
+          x="3.29163"
+          y="0.541687"
+          width="17.4166"
+          height="12.8333"
+          filterUnits="userSpaceOnUse"
+          color-interpolation-filters="sRGB"
+        >
+          <feFlood floodOpacity="0" result="BackgroundImageFix" />
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+          <feGaussianBlur stdDeviation="0.6875" result="effect1_foregroundBlur_1512_16918" />
+        </filter>
         <linearGradient
-          id="paint0_linear_1_836"
-          x1="23.1833"
-          y1="19.975"
-          x2="12.8124"
-          y2="13.7428"
+          id="paint0_linear_1512_16918"
+          x1="12"
+          y1="12"
+          x2="12"
+          y2="20.7084"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.09" stop-color="#FFE921" />
-          <stop offset="1" stop-color="#FEC700" />
+          <stop stopColor="#4FA0FF" />
+          <stop offset="1" stopColor="#3186FF" />
         </linearGradient>
         <linearGradient
-          id="paint1_linear_1_836"
-          x1="14.1083"
-          y1="21.8094"
-          x2="2.77948"
-          y2="14.9562"
+          id="paint1_linear_1512_16918"
+          x1="11.2048"
+          y1="3.49221"
+          x2="11.2048"
+          y2="12.0447"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.15" stop-color="#A9A8FF" />
-          <stop offset="0.33" stop-color="#6D97FF" />
-          <stop offset="0.48" stop-color="#3186FF" />
-        </linearGradient>
-        <linearGradient
-          id="paint2_linear_1_836"
-          x1="15.7674"
-          y1="5.34037"
-          x2="4.28845"
-          y2="10.6983"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0.55" stop-color="#0EBC5F" />
-          <stop offset="0.85" stop-color="#78C9FF" />
+          <stop stopColor="#A9A8FF" />
+          <stop offset="0.8" stopColor="#3C90FF" />
         </linearGradient>
       </defs>
     </svg>
@@ -793,9 +863,9 @@ export function GoogleDocs({ size = 24 }: IconProps) {
           width="13.5416"
           height="20.4167"
           filterUnits="userSpaceOnUse"
-          color-interpolation-filters="sRGB"
+          colorInterpolationFilters="sRGB"
         >
-          <feFlood flood-opacity="0" result="BackgroundImageFix" />
+          <feFlood floodOpacity="0" result="BackgroundImageFix" />
           <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
           <feGaussianBlur stdDeviation="0.625" result="effect1_foregroundBlur_19_1264" />
         </filter>
@@ -807,8 +877,8 @@ export function GoogleDocs({ size = 24 }: IconProps) {
           y2="19.8477"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.33" stop-color="#3186FF" />
-          <stop offset="1" stop-color="#A9A8FF" />
+          <stop offset="0.33" stopColor="#3186FF" />
+          <stop offset="1" stopColor="#A9A8FF" />
         </linearGradient>
       </defs>
     </svg>
@@ -860,7 +930,7 @@ export function GoogleSlides({ size = 24 }: IconProps) {
         </g>
       </g>
       <path
-        fill-rule="evenodd"
+        fillRule="evenodd"
         clip-rule="evenodd"
         d="M17.4167 8.04169C17.5825 8.04169 17.7414 8.10753 17.8586 8.22475C17.9759 8.34196 18.0417 8.50093 18.0417 8.66669V15.3334C18.0417 15.4991 17.9759 15.6581 17.8586 15.7753C17.7414 15.8925 17.5825 15.9584 17.4167 15.9584H6.58337L6.55119 15.9575C6.39121 15.9493 6.24051 15.8799 6.1302 15.7638C6.01988 15.6476 5.95838 15.4935 5.95837 15.3334V8.66669C5.95838 8.5065 6.01988 8.35243 6.1302 8.23628C6.24051 8.12013 6.39121 8.05077 6.55119 8.04252L6.58337 8.04169H17.4167ZM7.20837 14.7084H16.7917V9.29169H7.20837V14.7084Z"
         fill="white"
@@ -873,9 +943,9 @@ export function GoogleSlides({ size = 24 }: IconProps) {
           width="20.1281"
           height="22.0557"
           filterUnits="userSpaceOnUse"
-          color-interpolation-filters="sRGB"
+          colorInterpolationFilters="sRGB"
         >
-          <feFlood flood-opacity="0" result="BackgroundImageFix" />
+          <feFlood floodOpacity="0" result="BackgroundImageFix" />
           <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
           <feGaussianBlur stdDeviation="0.625" result="effect1_foregroundBlur_19_1267" />
         </filter>
@@ -887,9 +957,9 @@ export function GoogleSlides({ size = 24 }: IconProps) {
           y2="18.7521"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.2" stop-color="#FFDB0F" />
-          <stop offset="0.67" stop-color="#FFBE00" />
-          <stop offset="0.91" stop-color="#FFA8E3" />
+          <stop offset="0.2" stopColor="#FFDB0F" />
+          <stop offset="0.67" stopColor="#FFBE00" />
+          <stop offset="0.91" stopColor="#FFA8E3" />
         </linearGradient>
         <linearGradient
           id="paint1_linear_19_1267"
@@ -899,8 +969,8 @@ export function GoogleSlides({ size = 24 }: IconProps) {
           y2="18.6666"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stop-color="#FFBE00" />
-          <stop offset="1" stop-color="#FEC700" />
+          <stop stopColor="#FFBE00" />
+          <stop offset="1" stopColor="#FEC700" />
         </linearGradient>
         <linearGradient
           id="paint2_linear_19_1267"
@@ -910,8 +980,8 @@ export function GoogleSlides({ size = 24 }: IconProps) {
           y2="4.6323"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.07" stop-color="#FFF549" />
-          <stop offset="0.78" stop-color="#FFBE00" stop-opacity="0" />
+          <stop offset="0.07" stopColor="#FFF549" />
+          <stop offset="0.78" stopColor="#FFBE00" stopOpacity="0" />
         </linearGradient>
       </defs>
     </svg>
@@ -958,8 +1028,8 @@ export function GoogleSheets({ size = 24 }: IconProps) {
       <path
         d="M10.3334 14.6042H19.0834M17 16.5834V9.91669"
         stroke="white"
-        stroke-width="1.25"
-        stroke-linecap="round"
+        strokeWidth="1.25"
+        strokeLinecap="round"
       />
       <defs>
         <filter
@@ -969,9 +1039,9 @@ export function GoogleSheets({ size = 24 }: IconProps) {
           width="17.5"
           height="13.125"
           filterUnits="userSpaceOnUse"
-          color-interpolation-filters="sRGB"
+          colorInterpolationFilters="sRGB"
         >
-          <feFlood flood-opacity="0" result="BackgroundImageFix" />
+          <feFlood floodOpacity="0" result="BackgroundImageFix" />
           <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
           <feGaussianBlur stdDeviation="0.625" result="effect1_foregroundBlur_19_1270" />
         </filter>
@@ -983,8 +1053,8 @@ export function GoogleSheets({ size = 24 }: IconProps) {
           y2="12.801"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stop-color="#0EBC5F" />
-          <stop offset="0.95" stop-color="#78C9FF" />
+          <stop stopColor="#0EBC5F" />
+          <stop offset="0.95" stopColor="#78C9FF" />
         </linearGradient>
       </defs>
     </svg>
@@ -1031,8 +1101,8 @@ export function GoogleForms({ size = 24 }: IconProps) {
       <path
         d="M10.3334 14.6042H19.0834M17 16.5834V9.91669"
         stroke="white"
-        stroke-width="1.25"
-        stroke-linecap="round"
+        strokeWidth="1.25"
+        strokeLinecap="round"
       />
       <defs>
         <filter
@@ -1042,9 +1112,9 @@ export function GoogleForms({ size = 24 }: IconProps) {
           width="17.5"
           height="13.125"
           filterUnits="userSpaceOnUse"
-          color-interpolation-filters="sRGB"
+          colorInterpolationFilters="sRGB"
         >
-          <feFlood flood-opacity="0" result="BackgroundImageFix" />
+          <feFlood floodOpacity="0" result="BackgroundImageFix" />
           <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
           <feGaussianBlur stdDeviation="0.625" result="effect1_foregroundBlur_19_1270" />
         </filter>
@@ -1056,8 +1126,8 @@ export function GoogleForms({ size = 24 }: IconProps) {
           y2="12.801"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stop-color="#0EBC5F" />
-          <stop offset="0.95" stop-color="#78C9FF" />
+          <stop stopColor="#0EBC5F" />
+          <stop offset="0.95" stopColor="#78C9FF" />
         </linearGradient>
       </defs>
     </svg>
@@ -1433,12 +1503,12 @@ export function Gmail({ size = 24 }: IconProps) {
           y2="19.2916"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stop-color="#60D673" />
-          <stop offset="0.17" stop-color="#42C868" />
-          <stop offset="0.39" stop-color="#0EBC5F" />
-          <stop offset="0.62" stop-color="#00A9BB" />
-          <stop offset="0.86" stop-color="#3C90FF" />
-          <stop offset="1" stop-color="#3186FF" />
+          <stop stopColor="#60D673" />
+          <stop offset="0.17" stopColor="#42C868" />
+          <stop offset="0.39" stopColor="#0EBC5F" />
+          <stop offset="0.62" stopColor="#00A9BB" />
+          <stop offset="0.86" stopColor="#3C90FF" />
+          <stop offset="1" stopColor="#3186FF" />
         </linearGradient>
         <linearGradient
           id="paint1_linear_568_6215"
@@ -1448,14 +1518,14 @@ export function Gmail({ size = 24 }: IconProps) {
           y2="6.80522"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.08" stop-color="#FF63A0" />
-          <stop offset="0.3" stop-color="#FC413D" />
-          <stop offset="0.5" stop-color="#FC413D" />
-          <stop offset="0.65" stop-color="#FC413D" />
-          <stop offset="0.72" stop-color="#FC5C30" />
-          <stop offset="0.86" stop-color="#FEB10C" />
-          <stop offset="0.91" stop-color="#FEC700" />
-          <stop offset="0.96" stop-color="#FFDB0F" />
+          <stop offset="0.08" stopColor="#FF63A0" />
+          <stop offset="0.3" stopColor="#FC413D" />
+          <stop offset="0.5" stopColor="#FC413D" />
+          <stop offset="0.65" stopColor="#FC413D" />
+          <stop offset="0.72" stopColor="#FC5C30" />
+          <stop offset="0.86" stopColor="#FEB10C" />
+          <stop offset="0.91" stopColor="#FEC700" />
+          <stop offset="0.96" stopColor="#FFDB0F" />
         </linearGradient>
       </defs>
     </svg>
@@ -1475,6 +1545,337 @@ export function Microsoft({ size = 24 }: IconProps) {
       <path d="M22.0001 11.5035H12.495V1.99823H22.0001V11.5035Z" fill="#80CC28" />
       <path d="M11.505 22.0018H2V12.4966H11.505V22.0018Z" fill="#07A6F0" />
       <path d="M22.0001 22.0018H12.495V12.4966H22.0001V22.0018Z" fill="#FBBC09" />
+    </svg>
+  )
+}
+
+export function Outlook({ size = 24 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <g clip-path="url(#clip0_1512_15767)">
+        <path
+          d="M16.5919 3.50564L3.30177 11.9298L2.15881 10.1266V8.57291C2.15882 8.29449 2.22846 8.02049 2.36139 7.77584C2.49432 7.5312 2.68632 7.32368 2.91991 7.17218L10.6454 2.15917C11.8224 1.39538 13.3384 1.39526 14.5156 2.15886L16.5919 3.50564Z"
+          fill="url(#paint0_linear_1512_15767)"
+        />
+        <path
+          d="M14.3965 2.08512C14.4366 2.10895 14.4763 2.13358 14.5154 2.15899L20.5445 6.06992L5.59525 15.5458L3.30127 11.9267L14.2727 4.95892C15.3119 4.29886 15.3574 2.81422 14.3965 2.08512Z"
+          fill="url(#paint1_linear_1512_15767)"
+        />
+        <path
+          d="M14.3965 2.08512C14.4366 2.10895 14.4763 2.13358 14.5154 2.15899L20.5445 6.06992L5.59525 15.5458L3.30127 11.9267L14.2727 4.95892C15.3119 4.29886 15.3574 2.81422 14.3965 2.08512Z"
+          fill="url(#paint2_linear_1512_15767)"
+        />
+        <path
+          d="M11.5597 17.3552L5.59534 15.546L18.2763 7.5076C19.3443 6.83064 19.3416 5.27147 18.2712 4.59833L18.2141 4.56244L18.3785 4.66468L22.2379 7.16823C22.4715 7.31975 22.6636 7.52731 22.7965 7.772C22.9295 8.01669 22.9991 8.29075 22.9991 8.56923V10.073L11.5597 17.3552Z"
+          fill="url(#paint3_linear_1512_15767)"
+        />
+        <path
+          d="M11.5597 17.3552L5.59534 15.546L18.2763 7.5076C19.3443 6.83064 19.3416 5.27147 18.2712 4.59833L18.2141 4.56244L18.3785 4.66468L22.2379 7.16823C22.4715 7.31975 22.6636 7.52731 22.7965 7.772C22.9295 8.01669 22.9991 8.29075 22.9991 8.56923V10.073L11.5597 17.3552Z"
+          fill="url(#paint4_linear_1512_15767)"
+        />
+        <path
+          d="M14.5156 2.15885C13.3385 1.39524 11.8224 1.3954 10.6452 2.15916L2.91987 7.17216C2.68629 7.32367 2.4943 7.53118 2.36138 7.77582C2.22846 8.02045 2.15883 8.29445 2.15881 8.57286V8.64889C2.16806 8.92919 2.24584 9.20295 2.38534 9.44624C2.52485 9.68953 2.72184 9.89493 2.95908 10.0445L12.5649 16.1005L22.195 10.0537C22.441 9.89921 22.6438 9.68481 22.7844 9.43056C22.925 9.17632 22.9987 8.89055 22.9987 8.60003V10.0731L22.999 8.56927C22.999 8.00347 22.7124 7.47626 22.2378 7.16823L14.5156 2.15885Z"
+          fill="url(#paint5_radial_1512_15767)"
+        />
+        <path
+          d="M10.8715 22.4136H19.3797C21.3781 22.4136 22.998 20.7936 22.998 18.7953V8.59998C22.998 9.19052 22.6945 9.73961 22.1945 10.0537L9.53885 18C9.20303 18.2109 8.92623 18.5036 8.73438 18.8507C8.54252 19.1977 8.44189 19.5878 8.44189 19.9843C8.44205 21.326 9.52966 22.4136 10.8715 22.4136V22.4136Z"
+          fill="url(#paint6_linear_1512_15767)"
+        />
+        <path
+          d="M10.8715 22.4136H19.3797C21.3781 22.4136 22.998 20.7936 22.998 18.7953V8.59998C22.998 9.19052 22.6945 9.73961 22.1945 10.0537L9.53885 18C9.20303 18.2109 8.92623 18.5036 8.73438 18.8507C8.54252 19.1977 8.44189 19.5878 8.44189 19.9843C8.44205 21.326 9.52966 22.4136 10.8715 22.4136V22.4136Z"
+          fill="url(#paint7_radial_1512_15767)"
+        />
+        <path
+          d="M10.8715 22.4136H19.3797C21.3781 22.4136 22.998 20.7936 22.998 18.7953V8.59998C22.998 9.19052 22.6945 9.73961 22.1945 10.0537L9.53885 18C9.20303 18.2109 8.92623 18.5036 8.73438 18.8507C8.54252 19.1977 8.44189 19.5878 8.44189 19.9843C8.44205 21.326 9.52966 22.4136 10.8715 22.4136V22.4136Z"
+          fill="url(#paint8_radial_1512_15767)"
+        />
+        <path
+          d="M14.3308 22.413H5.77564C3.7773 22.413 2.15735 20.7931 2.15735 18.7947V8.59247C2.15734 8.88245 2.2308 9.1677 2.37087 9.42161C2.51094 9.67552 2.71306 9.8898 2.95835 10.0445L15.6014 18.0151C15.9419 18.2298 16.2225 18.5273 16.4169 18.8798C16.6114 19.2323 16.7133 19.6282 16.7133 20.0308C16.7132 21.3465 15.6465 22.413 14.3308 22.413H14.3308Z"
+          fill="url(#paint9_radial_1512_15767)"
+        />
+        <path
+          d="M14.3308 22.413H5.77564C3.7773 22.413 2.15735 20.7931 2.15735 18.7947V8.59247C2.15734 8.88245 2.2308 9.1677 2.37087 9.42161C2.51094 9.67552 2.71306 9.8898 2.95835 10.0445L15.6014 18.0151C15.9419 18.2298 16.2225 18.5273 16.4169 18.8798C16.6114 19.2323 16.7133 19.6282 16.7133 20.0308C16.7132 21.3465 15.6465 22.413 14.3308 22.413H14.3308Z"
+          fill="url(#paint10_linear_1512_15767)"
+        />
+        <path
+          d="M2.88151 11.412H8.38132C9.42053 11.412 10.2628 12.2543 10.2628 13.2935V18.7933C10.2628 19.8325 9.42053 20.6748 8.38132 20.6748H2.88151C1.8423 20.6748 1 19.8325 1 18.7933V13.2935C1 12.2543 1.8423 11.412 2.88151 11.412Z"
+          fill="url(#paint11_radial_1512_15767)"
+        />
+        <path
+          d="M2.88151 11.412H8.38132C9.42053 11.412 10.2628 12.2543 10.2628 13.2935V18.7933C10.2628 19.8325 9.42053 20.6748 8.38132 20.6748H2.88151C1.8423 20.6748 1 19.8325 1 18.7933V13.2935C1 12.2543 1.8423 11.412 2.88151 11.412Z"
+          fill="url(#paint12_radial_1512_15767)"
+        />
+        <path
+          d="M5.60765 18.7065C4.84162 18.7065 4.21294 18.4668 3.72132 17.9877C3.22965 17.5085 2.98376 16.8832 2.98376 16.1117C2.98376 15.297 3.23328 14.6382 3.73232 14.1349C4.23147 13.6319 4.88488 13.3804 5.69283 13.3804C6.45628 13.3804 7.07759 13.6211 7.55686 14.1027C8.03869 14.5842 8.2796 15.2192 8.2796 16.0074C8.2796 16.8173 8.02992 17.4701 7.53093 17.9661C7.03432 18.4597 6.39326 18.7065 5.60765 18.7065ZM5.62981 17.6894C6.04725 17.6894 6.3833 17.5468 6.6378 17.2617C6.89229 16.9767 7.0195 16.58 7.0195 16.0721C7.0195 15.5426 6.89592 15.1306 6.64899 14.8358C6.40187 14.5411 6.07199 14.3938 5.65949 14.3938C5.23452 14.3938 4.89229 14.5459 4.63297 14.8502C4.3735 15.1521 4.24386 15.5522 4.24386 16.0505C4.24386 16.5562 4.37354 16.9563 4.63297 17.2509C4.89229 17.5432 5.22456 17.6894 5.62981 17.6894Z"
+          fill="white"
+        />
+        <path
+          d="M5.60563 18.7778C4.84261 18.7778 4.21621 18.5318 3.7264 18.0395C3.2367 17.5473 2.9917 16.9049 2.9917 16.1125C2.9917 15.2756 3.24033 14.5988 3.73755 14.082C4.23473 13.5651 4.88576 13.3066 5.6905 13.3066C6.45094 13.3066 7.06997 13.5541 7.54747 14.0487C8.02748 14.5435 8.26734 15.1958 8.26734 16.0055C8.26734 16.8372 8.01872 17.508 7.52169 18.0174C7.0269 18.5244 6.38823 18.7778 5.60563 18.7778ZM5.62763 17.7332C6.04361 17.7332 6.37842 17.5866 6.63188 17.2939C6.88545 17.0009 7.01208 16.5936 7.01208 16.0718C7.01208 15.5279 6.88907 15.1047 6.64303 14.8019C6.39683 14.4992 6.06835 14.3478 5.65731 14.3478C5.23385 14.3478 4.89297 14.504 4.63454 14.8167C4.37618 15.1267 4.24697 15.5378 4.24697 16.0496C4.24697 16.569 4.37618 16.98 4.63458 17.2827C4.89297 17.583 5.22404 17.7332 5.62763 17.7332Z"
+          fill="white"
+        />
+      </g>
+      <defs>
+        <linearGradient
+          id="paint0_linear_1512_15767"
+          x1="4.46727"
+          y1="11.0444"
+          x2="16.5917"
+          y2="3.52417"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#20A7FA" />
+          <stop offset="0.4" stopColor="#3BD5FF" />
+          <stop offset="1" stopColor="#C4B0FF" />
+        </linearGradient>
+        <linearGradient
+          id="paint1_linear_1512_15767"
+          x1="8.64014"
+          y1="13.6085"
+          x2="15.3898"
+          y2="2.80106"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#165AD9" />
+          <stop offset="0.501" stopColor="#1880E5" />
+          <stop offset="1" stopColor="#8587FF" />
+        </linearGradient>
+        <linearGradient
+          id="paint2_linear_1512_15767"
+          x1="13.5633"
+          y1="13.7555"
+          x2="6.06912"
+          y2="7.64957"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0.237" stopColor="#448AFF" stopOpacity="0" />
+          <stop offset="0.792" stopColor="#0032B1" stopOpacity="0.2" />
+        </linearGradient>
+        <linearGradient
+          id="paint3_linear_1512_15767"
+          x1="12.6092"
+          y1="16.1071"
+          x2="24.4523"
+          y2="8.52782"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#1A43A6" />
+          <stop offset="0.492" stopColor="#2052CB" />
+          <stop offset="1" stopColor="#5F20CB" />
+        </linearGradient>
+        <linearGradient
+          id="paint4_linear_1512_15767"
+          x1="15.9525"
+          y1="15.6538"
+          x2="8.75585"
+          y2="9.42689"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#0045B9" stopOpacity="0" />
+          <stop offset="0.67" stopColor="#0D1F69" stopOpacity="0.2" />
+        </linearGradient>
+        <radialGradient
+          id="paint5_radial_1512_15767"
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(12.5797 2.04376) rotate(-90) scale(15.6326 16.9198)"
+        >
+          <stop offset="0.568" stopColor="#275FF0" stopOpacity="0" />
+          <stop offset="0.992" stopColor="#002177" />
+        </radialGradient>
+        <linearGradient
+          id="paint6_linear_1512_15767"
+          x1="22.998"
+          y1="15.4315"
+          x2="12.4928"
+          y2="15.4315"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#4DC4FF" />
+          <stop offset="0.196" stopColor="#0FAFFF" />
+        </linearGradient>
+        <radialGradient
+          id="paint7_radial_1512_15767"
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(14.9453 20.0431) rotate(-45) scale(6.69934)"
+        >
+          <stop offset="0.259" stopColor="#0060D1" stopOpacity="0.4" />
+          <stop offset="0.908" stopColor="#0383F1" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient
+          id="paint8_radial_1512_15767"
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(4.83908 25.0006) rotate(-52.6577) scale(22.7411 20.5637)"
+        >
+          <stop offset="0.732" stopColor="#F4A7F7" stopOpacity="0" />
+          <stop offset="1" stopColor="#F4A7F7" stopOpacity="0.501961" />
+        </radialGradient>
+        <radialGradient
+          id="paint9_radial_1512_15767"
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(9.43539 14.0357) rotate(123.339) scale(11.9987 31.1381)"
+        >
+          <stop stopColor="#49DEFF" />
+          <stop offset="0.724" stopColor="#29C3FF" />
+        </radialGradient>
+        <linearGradient
+          id="paint10_linear_1512_15767"
+          x1="0.686179"
+          y1="20.0218"
+          x2="10.8006"
+          y2="20.0149"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0.206" stopColor="#6CE0FF" />
+          <stop offset="0.535" stopColor="#50D5FF" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient
+          id="paint11_radial_1512_15767"
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(0.966983 11.7682) rotate(46.924) scale(12.1932)"
+        >
+          <stop offset="0.039" stopColor="#0091FF" />
+          <stop offset="0.919" stopColor="#183DAD" />
+        </radialGradient>
+        <radialGradient
+          id="paint12_radial_1512_15767"
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(5.63142 17.053) rotate(90) scale(6.48398 7.47904)"
+        >
+          <stop offset="0.558" stopColor="#0FA5F7" stopOpacity="0" />
+          <stop offset="1" stopColor="#74C6FF" stopOpacity="0.501961" />
+        </radialGradient>
+        <clipPath id="clip0_1512_15767">
+          <rect width="22" height="20.8286" fill="white" transform="translate(1 1.58563)" />
+        </clipPath>
+      </defs>
+    </svg>
+  )
+}
+
+export function OutlookCalendar({ size = 24 }: IconProps) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M2.18176 7.63642L11.6084 6.58901C11.8686 6.56009 12.1313 6.56009 12.3915 6.58901L21.8181 7.63642V18.2728C21.8181 20.2309 20.2307 21.8182 18.2727 21.8182H5.72722C3.76912 21.8182 2.18176 20.2309 2.18176 18.2728V7.63642Z"
+        fill="url(#paint0_linear_1512_16909)"
+      />
+      <path
+        d="M2.18176 5.72728C2.18176 3.76917 3.76911 2.18182 5.72722 2.18182H18.2727C20.2307 2.18182 21.8181 3.76917 21.8181 5.72728V7.63637H2.18176V5.72728Z"
+        fill="url(#paint1_linear_1512_16909)"
+      />
+      <g filter="url(#filter0_dd_1512_16909)">
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M7.36364 10.3636C6.61052 10.3636 6 10.9741 6 11.7273C6 12.4804 6.61052 13.0909 7.36364 13.0909C8.11676 13.0909 8.72727 12.4804 8.72727 11.7273C8.72727 10.9741 8.11676 10.3636 7.36364 10.3636ZM7.36364 14.7273C6.61052 14.7273 6 15.3378 6 16.0909C6 16.8441 6.61052 17.4546 7.36364 17.4546C8.11676 17.4546 8.72727 16.8441 8.72727 16.0909C8.72727 15.3378 8.11676 14.7273 7.36364 14.7273ZM10.6364 11.7273C10.6364 10.9741 11.2468 10.3636 12 10.3636C12.7532 10.3636 13.3636 10.9741 13.3636 11.7273C13.3636 12.4804 12.7532 13.0909 12 13.0909C11.2468 13.0909 10.6364 12.4804 10.6364 11.7273ZM12 14.7273C11.2468 14.7273 10.6364 15.3378 10.6364 16.0909C10.6364 16.8441 11.2468 17.4546 12 17.4546C12.7532 17.4546 13.3636 16.8441 13.3636 16.0909C13.3636 15.3378 12.7532 14.7273 12 14.7273ZM15.2727 11.7273C15.2727 10.9741 15.8832 10.3636 16.6364 10.3636C17.3895 10.3636 18 10.9741 18 11.7273C18 12.4804 17.3895 13.0909 16.6364 13.0909C15.8832 13.0909 15.2727 12.4804 15.2727 11.7273Z"
+          fill="url(#paint2_linear_1512_16909)"
+        />
+      </g>
+      <defs>
+        <filter
+          id="filter0_dd_1512_16909"
+          x="5.27273"
+          y="10"
+          width="13.4545"
+          height="8.54543"
+          filterUnits="userSpaceOnUse"
+          colorInterpolationFilters="sRGB"
+        >
+          <feFlood floodOpacity="0" result="BackgroundImageFix" />
+          <feColorMatrix
+            in="SourceAlpha"
+            type="matrix"
+            values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+            result="hardAlpha"
+          />
+          <feOffset dy="0.363636" />
+          <feGaussianBlur stdDeviation="0.363636" />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.0156863 0 0 0 0 0.286275 0 0 0 0 0.811765 0 0 0 0.32 0"
+          />
+          <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1512_16909" />
+          <feColorMatrix
+            in="SourceAlpha"
+            type="matrix"
+            values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+            result="hardAlpha"
+          />
+          <feOffset dy="0.0727273" />
+          <feGaussianBlur stdDeviation="0.0363636" />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.0156863 0 0 0 0 0.286275 0 0 0 0 0.811765 0 0 0 0.24 0"
+          />
+          <feBlend
+            mode="normal"
+            in2="effect1_dropShadow_1512_16909"
+            result="effect2_dropShadow_1512_16909"
+          />
+          <feBlend
+            mode="normal"
+            in="SourceGraphic"
+            in2="effect2_dropShadow_1512_16909"
+            result="shape"
+          />
+        </filter>
+        <linearGradient
+          id="paint0_linear_1512_16909"
+          x1="11.9999"
+          y1="21.8182"
+          x2="11.9999"
+          y2="9.09096"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#0091EB" />
+          <stop offset="1" stopColor="#3DCBFF" />
+        </linearGradient>
+        <linearGradient
+          id="paint1_linear_1512_16909"
+          x1="11.2986"
+          y1="-0.272722"
+          x2="22.5329"
+          y2="14.1714"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#0078D4" />
+          <stop offset="1" stopColor="#0068C6" />
+        </linearGradient>
+        <linearGradient
+          id="paint2_linear_1512_16909"
+          x1="12"
+          y1="10.3636"
+          x2="12"
+          y2="17.4546"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#EBFBFF" />
+          <stop offset="1" stopColor="#BDF2FF" />
+        </linearGradient>
+      </defs>
     </svg>
   )
 }
@@ -1816,7 +2217,7 @@ export function Word({ size = 24 }: IconProps) {
  * Il cast a CSSProperties serve perché `shapePadding`, `solidColor` e
  * `solidOpacity` sono proprietà SVG 2 che csstype non conosce ancora.
  * Stesso trattamento per il path del testo "PDF" (`letter-spacing` e
- * `word-spacing` → camelCase): lì è caduto solo
+ * `word-spacing` -> camelCase): lì è caduto solo
  * `-inkscape-font-specification`, che è metadato dell'editor senza effetto sul
  * rendering e che React rifiuterebbe comunque (chiave non camelCase e non
  * custom property, quindi warning a ogni render).
@@ -1915,7 +2316,7 @@ export function PrivateServer({ size = 24 }: IconProps) {
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        fill-rule="evenodd"
+        fillRule="evenodd"
         clip-rule="evenodd"
         d="M21.1013 4H2.8977C2.36766 4 1.93152 4.43615 1.93152 4.96618V10.1138C1.93152 10.6438 2.36766 11.08 2.8977 11.08H21.1022C21.3685 11.08 21.61 10.9716 21.7858 10.7966L21.7841 10.7949C21.9591 10.6191 22.0684 10.3784 22.0684 10.113L22.0675 4.9662C22.0675 4.43617 21.6322 4 21.1013 4ZM21.1013 12.92H2.8977C2.36766 12.92 1.93152 13.3562 1.93152 13.8862V19.0338C1.93152 19.5639 2.36766 20 2.8977 20H21.1022C21.3685 20 21.61 19.8916 21.7858 19.7166L21.7841 19.7149C21.9591 19.54 22.0684 19.2984 22.0684 19.033L22.0675 13.8862C22.0675 13.3562 21.6322 12.92 21.1013 12.92ZM5.79281 15.28C6.44405 15.28 6.97236 15.8084 6.97236 16.4596C6.97236 17.1117 6.44403 17.6391 5.79281 17.6391C5.1416 17.6391 4.61327 17.1108 4.61327 16.4596C4.61327 15.8083 5.1416 15.28 5.79281 15.28ZM5.79281 6.36001C6.44405 6.36001 6.97236 6.88834 6.97236 7.53956C6.97236 8.19079 6.44403 8.7191 5.79281 8.7191C5.1416 8.7191 4.61327 8.19077 4.61327 7.53956C4.61327 6.88832 5.1416 6.36001 5.79281 6.36001Z"
         fill="#3C3C3C"
@@ -2339,7 +2740,7 @@ export function CloseIcon({ size = 24, color = "#3C3C3C" }: IconProps) {
         height="31"
         rx="9.5"
         stroke={color}
-        stroke-opacity="0.1"
+        strokeOpacity="0.1"
         style={{ mixBlendMode: "multiply" }}
       />
       <path
@@ -2369,10 +2770,23 @@ export function ChevronRight({ size = 24, className, color = "#3C3C3C" }: IconPr
 }
 
 export function Folder({ size = 24, className, color = "#3C3C3C" }: IconProps) {
-  return (    
-    <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0.720703 2.83333C0.720703 1.82081 1.54151 1 2.55404 1H12.9432C13.9557 1 14.7766 1.82081 14.7766 2.83333V5.27778C14.7766 6.2903 13.9557 7.11111 12.9432 7.11111H2.55404C1.54152 7.11111 0.720703 6.2903 0.720703 5.27778V2.83333Z" fill={color} />
-      <path d="M0.720703 10.7778C0.720703 9.76525 1.54151 8.94445 2.55404 8.94445H20.8874C21.8999 8.94445 22.7207 9.76526 22.7207 10.7778V21.1667C22.7207 22.1792 21.8999 23 20.8874 23H2.55404C1.54151 23 0.720703 22.1792 0.720703 21.1667V10.7778Z" fill={color} />
+  return (
+    <svg
+      width={size}
+      height={size}
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M0.720703 2.83333C0.720703 1.82081 1.54151 1 2.55404 1H12.9432C13.9557 1 14.7766 1.82081 14.7766 2.83333V5.27778C14.7766 6.2903 13.9557 7.11111 12.9432 7.11111H2.55404C1.54152 7.11111 0.720703 6.2903 0.720703 5.27778V2.83333Z"
+        fill={color}
+      />
+      <path
+        d="M0.720703 10.7778C0.720703 9.76525 1.54151 8.94445 2.55404 8.94445H20.8874C21.8999 8.94445 22.7207 9.76526 22.7207 10.7778V21.1667C22.7207 22.1792 21.8999 23 20.8874 23H2.55404C1.54151 23 0.720703 22.1792 0.720703 21.1667V10.7778Z"
+        fill={color}
+      />
     </svg>
   )
 }

@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -12,9 +12,9 @@
  * Risoluzione del TIPO di un file da mostrare in preview. Modulo puro (nessun
  * import, nessun DOM): è la sola fonte di verità su "cosa so renderizzare",
  * così aggiungere un formato significa toccare una mappa qui e registrare un
- * viewer in components/viewers/file-view.tsx — non sparpagliare `if` nella UI.
+ * viewer in components/viewers/file-view.tsx - non sparpagliare `if` nella UI.
  *
- * L'ordine di risoluzione è: URL Google Workspace → mimeType dichiarato →
+ * L'ordine di risoluzione è: URL Google Workspace -> mimeType dichiarato ->
  * estensione (dal titolo, poi dal path). Il Google embed viene PRIMA perché un
  * documento Drive non ha byte scaricabili same-origin: l'unico rendering
  * possibile è l'iframe ufficiale, e vale anche quando il mimeType dice "docx".
@@ -122,7 +122,7 @@ const EXTENSION_KINDS: Record<string, FileKind> = {
 
 /**
  * Ricostruisce l'URL di anteprima ufficiale di un documento Google a partire da
- * un link Drive/Docs. Ritorna null (→ nessun embed) se l'host non è in
+ * un link Drive/Docs. Ritorna null (-> nessun embed) se l'host non è in
  * allowlist, se lo schema non è https o se non si riconosce un file id valido.
  */
 export function googleEmbedUrl(rawUrl: string): string | null {
@@ -138,13 +138,13 @@ export function googleEmbedUrl(rawUrl: string): string | null {
 
   const segments = parsed.pathname.split("/").filter(Boolean)
 
-  // https://docs.google.com/<app>/d/<id>/edit → .../preview
+  // https://docs.google.com/<app>/d/<id>/edit -> .../preview
   const [app, marker, id] = segments
   if (app && GOOGLE_APPS.has(app) && marker === "d" && id && GOOGLE_FILE_ID.test(id)) {
     return `https://docs.google.com/${app}/d/${id}/preview`
   }
 
-  // https://drive.google.com/file/d/<id>/view → .../preview
+  // https://drive.google.com/file/d/<id>/view -> .../preview
   if (app === "file" && marker === "d" && id && GOOGLE_FILE_ID.test(id)) {
     return `https://drive.google.com/file/d/${id}/preview`
   }
@@ -179,8 +179,8 @@ function normalizeMime(mimeType: string | null | undefined): string | undefined 
  * Tipo di un file dai soli METADATI (mimeType dichiarato, poi estensione del
  * nome). Estratto da resolvePreview, che ne era l'unico consumatore, perché
  * serve anche a scegliere l'ICONA di una riga: prima l'icona la decideva il
- * solo provider e ogni file senza provider — cioè tutto quello che sta nel
- * nostro bucket — ne riceveva una sbagliata.
+ * solo provider e ogni file senza provider - cioè tutto quello che sta nel
+ * nostro bucket - ne riceveva una sbagliata.
  *
  * Niente URL fra i parametri: la parte che guarda l'URL (embed Google, path)
  * resta in resolvePreview, dove è il rendering a dipenderne. Un'icona non
@@ -216,11 +216,11 @@ function urlExtension(url: string): string | undefined {
  * @review - 2026-08-10
  * Etichetta breve del tipo di un file, per il badge dell'intestazione di
  * preview. Prima lì si stampava il `mimeType` grezzo, che è la scelta peggiore
- * su entrambi i fronti: quando manca — ed è il caso NORMALE, i riferimenti non
- * lo portano — il badge resta vuoto, e quando c'è è illeggibile
+ * su entrambi i fronti: quando manca - ed è il caso NORMALE, i riferimenti non
+ * lo portano - il badge resta vuoto, e quando c'è è illeggibile
  * (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).
  *
- * L'ordine è: estensione (dal titolo, poi dal path dell'URL) → categoria
+ * L'ordine è: estensione (dal titolo, poi dal path dell'URL) -> categoria
  * risolta. L'estensione viene prima perché è l'etichetta più precisa e più
  * corta possibile ("XLSX" dice più di "Foglio di calcolo"); la categoria copre
  * i file che un'estensione non ce l'hanno, cioè i documenti nativi Google e i
@@ -248,7 +248,7 @@ export function fileTypeLabel(source: PreviewSource): string {
 /**
  * @review - 2026-08-10
  * Estensione canonica dei mimeType che conosciamo. Non è l'inverso di
- * MIME_KINDS — quella mappa porta a una CATEGORIA, e da "sheet" non si torna
+ * MIME_KINDS - quella mappa porta a una CATEGORIA, e da "sheet" non si torna
  * indietro a xlsx piuttosto che a csv. Serve solo a dare un nome sensato al
  * file scaricato, quindi copre i tipi che sappiamo nominare e tace sugli altri.
  */
@@ -292,7 +292,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
  * Nome con cui salvare il file scaricato dalla preview.
  *
  * Il titolo da solo non basta: i preventivi si chiamano "Preventivo Mario
- * Rossi — 10/08/2026" e vivono su una route senza estensione nell'URL, quindi
+ * Rossi - 10/08/2026" e vivono su una route senza estensione nell'URL, quindi
  * il file finirebbe sul disco senza estensione e il sistema operativo non
  * saprebbe con che cosa aprirlo. Quando il titolo un'estensione non ce l'ha, la
  * si aggiunge da mimeType o dal path dell'URL.

@@ -33,7 +33,7 @@ export const meta = {
 ## Tipi: cosa può finire dove
 
 `type` sul trascinabile e `accept` sulla destinazione formano una coppia: una
-destinazione si illumina **solo** per i tipi che accetta. È ciò che impedisce di
+destinazione si illumina **solo** per i tipi che accetta. E' ciò che impedisce di
 lasciar cadere un file in un posto che non saprebbe cosa farne.
 
 Il pacchetto ne esporta tre già usati nell'app:
@@ -63,9 +63,9 @@ Sono classi distinte perché rispondono a due domande diverse:
 | `possibleTargetClassName` | C'è un trascinamento in corso **compatibile** con questa destinazione. |
 | `targetClassName`         | Il puntatore è **sopra** questa destinazione.              |
 
-La prima risponde a «dove posso lasciarlo?» e si accende su tutte le
-destinazioni valide appena parte il trascinamento; la seconda a «cosa succede se
-mollo adesso?».
+La prima risponde a "dove posso lasciarlo?" e si accende su tutte le
+destinazioni valide appena parte il trascinamento; la seconda a "cosa succede se
+mollo adesso?".
 
 ## Portarsi dietro dei dati
 
@@ -74,10 +74,10 @@ cosa ha ricevuto senza doverlo ricercare per id:
 
 ```tsx
 <Draggable id={file.id} type={DRAG_PROVIDER_FILE} data={{ mimeType: file.mimeType }}>
-  …
+  ...
 </Draggable>
 
-<Droppable onDrop={(id, data) => attach(id, data?.mimeType)}>…</Droppable>
+<Droppable onDrop={(id, data) => attach(id, data?.mimeType)}>...</Droppable>
 ```
 
 <Note>
@@ -92,23 +92,23 @@ cosa ha ricevuto senza doverlo ricercare per id:
 
 | Prop        | Tipo                          | Default |
 | ----------- | ----------------------------- | ------- |
-| `id`        | `string`                      | —       |
-| `children`  | `ReactNode`                   | —       |
-| `type`      | `string`                      | —       |
-| `data`      | `Record<string, unknown>`     | —       |
-| `className` | `string`                      | —       |
+| `id`        | `string`                      | -       |
+| `children`  | `ReactNode`                   | -       |
+| `type`      | `string`                      | -       |
+| `data`      | `Record<string, unknown>`     | -       |
+| `className` | `string`                      | -       |
 
 ### Droppable
 
 | Prop                      | Tipo                                                     | Default |
 | ------------------------- | -------------------------------------------------------- | ------- |
-| `id`                      | `string`                                                 | —       |
-| `children`                | `ReactNode`                                              | —       |
-| `accept`                  | `string` \| `string[]`                                   | —       |
-| `onDrop`                  | `(draggableId: string, data?: Record<string, unknown>) => void` | — |
-| `targetClassName`         | `string`                                                 | —       |
-| `possibleTargetClassName` | `string`                                                 | —       |
-| `className`               | `string`                                                 | —       |
+| `id`                      | `string`                                                 | -       |
+| `children`                | `ReactNode`                                              | -       |
+| `accept`                  | `string` \| `string[]`                                   | -       |
+| `onDrop`                  | `(draggableId: string, data?: Record<string, unknown>) => void` | - |
+| `targetClassName`         | `string`                                                 | -       |
+| `possibleTargetClassName` | `string`                                                 | -       |
+| `className`               | `string`                                                 | -       |
 
 `id` dev'essere unico nella pagina: è ciò che `onDrop` riceve per sapere cosa è
 stato lasciato.

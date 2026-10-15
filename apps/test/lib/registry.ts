@@ -129,12 +129,13 @@ export const getNavigation = cache(async (): Promise<NavItem[]> => {
   return [
     { title: "Installation", href: "/", documented: true },
     { title: "Contributions", href: "/contributions", documented: true },
+    { title: "Playground", href: "/playground", documented: true },
     {
       title: "icons",
       /**
        * Una voce per GRUPPO d'uso (gui / branding / misc), non una per icona:
        * la pagina del gruppo è un catalogo con tutte le sue icone, e le regole
-       * d'uso — misure, colore, import — ci stanno scritte una volta sola.
+       * d'uso - misure, colore, import - ci stanno scritte una volta sola.
        *
        * Elencare qui ogni singola icona faceva una sidebar lunga decine di
        * voci in cui si cerca per nome, ma un'icona la si cerca guardandola:
@@ -154,7 +155,7 @@ export const getNavigation = cache(async (): Promise<NavItem[]> => {
         /**
          * Non è un gruppo del catalogo, ed è scritta a mano per questo:
          * `file-icon.tsx` non esporta icone, esporta la scelta di quale icona
-         * spetti a un file. Sta comunque qui perché è dove la si cerca —
+         * spetti a un file. Sta comunque qui perché è dove la si cerca -
          * chi apre "icons" sta cercando l'icona di qualcosa.
          */
         { title: "file", href: "/icons/files", documented: true },

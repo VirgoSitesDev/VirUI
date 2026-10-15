@@ -10,7 +10,7 @@ import { Profile } from "@virgositesdev/icons/icon"
  * Serve un componente a parte perché il badge di modifica compare solo con
  * `canEdit && onPicChange`: senza un gestore il controllo non farebbe nulla, e
  * infatti l'Avatar non lo disegna. Ma `onPicChange` è una funzione, e le pagine
- * .mdx sono Server Component — non possono passarne una a un componente client.
+ * .mdx sono Server Component - non possono passarne una a un componente client.
  *
  * Quindi il gestore vive qui, dentro un client component, e mostra il caso vero
  * invece di un `canEdit` inerte: si sceglie un file e l'anteprima cambia

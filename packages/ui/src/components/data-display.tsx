@@ -23,7 +23,7 @@ export interface DataDisplayProps {
  * `optional` esce con un `return null` invece che dentro il JSX: scritto come
  * `{optional == false || (optional && data && <div/>)}` il caso NORMALE
  * (`optional` assente, quindi `false`) faceva corto-circuitare l'`||` sul
- * valore `true`, e React non disegna nulla per un booleano — la riga spariva
+ * valore `true`, e React non disegna nulla per un booleano - la riga spariva
  * sempre, tranne quando era opzionale e piena.
  *
  * Il test è su `data.toString().trim()` e non su `data`: questi campi arrivano

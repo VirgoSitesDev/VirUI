@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved.
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
  *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -9,32 +9,34 @@
  * @author @Riky04-theSwagOne
  */
 
+import { GoogleCalendar, Outlook, OutlookCalendar } from "./icon"
+
 /**
  * La classificazione delle icone, tenuta nel pacchetto e non nella
- * documentazione: è una decisione di prodotto — quali icone si possono
- * ricolorare, quali no, quali rappresentano un marchio altrui — e chi la
+ * documentazione: è una decisione di prodotto - quali icone si possono
+ * ricolorare, quali no, quali rappresentano un marchio altrui - e chi la
  * consulta non è solo il sito delle docs.
  *
  * I tre gruppi non sono estetici, sono regole d'uso diverse:
  *
- * - `gui` — icone dell'interfaccia. Disegnate sulla griglia del design system,
+ * - `gui` - icone dell'interfaccia. Disegnate sulla griglia del design system,
  *   ereditano dimensione e colore dal contesto: si ricolorano liberamente.
- * - `branding` — marchi di terzi (Google, Microsoft, Dropbox…) e i marchi
+ * - `branding` - marchi di terzi (Google, Microsoft, Dropbox...) e i marchi
  *   propri. NON si ricolorano né si deformano: un logo alterato è un logo
  *   sbagliato, e per quelli altrui è anche una questione di linee guida del
  *   proprietario.
- * - `misc` — tutto ciò che non è né l'una né l'altra: stati, illustrazioni,
+ * - `misc` - tutto ciò che non è né l'una né l'altra: stati, illustrazioni,
  *   avatar di ripiego.
  */
 export type IconCategory = "gui" | "branding" | "misc"
 
 /**
  * Le icone che non compaiono qui finiscono in `misc`: la mappa elenca le
- * eccezioni, non tutto. Così un'icona nuova non rompe niente — al più
+ * eccezioni, non tutto. Così un'icona nuova non rompe niente - al più
  * si documenta nel gruppo generico finché non la si classifica.
  */
 const CATEGORIES: Record<string, IconCategory> = {
-  // ─── gui ──────────────────────────────────────────────────────────────
+  // --- gui --------------------------------------------------------------
   Search: "gui",
   Alert: "gui",
   PlusIcon: "gui",
@@ -53,7 +55,7 @@ const CATEGORIES: Record<string, IconCategory> = {
   CloseIcon: "gui",
   ChevronRight: "gui",
 
-  // ─── branding ─────────────────────────────────────────────────────────
+  // --- branding ---------------------------------------------------------
   // Marchi propri.
   Wezy: "branding",
   VirgoExtended: "branding",
@@ -64,16 +66,19 @@ const CATEGORIES: Record<string, IconCategory> = {
   GoogleSlides: "branding",
   GoogleSheets: "branding",
   GoogleForms: "branding",
+  GoogleCalendar: "branding",
   Dropbox: "branding",
   Google: "branding",
   Gmail: "branding",
   Microsoft: "branding",
+  Outlook: "branding",
+  OutlookCalendar: "branding",
   Excel: "branding",
   Word: "branding",
   Pdf: "branding",
   Apple: "branding",
 
-  // ─── misc ─────────────────────────────────────────────────────────────
+  // --- misc -------------------------------------------------------------
   // Stati e ruoli: hanno una variante attiva/inattiva invece di un colore
   // libero, quindi non stanno con le icone d'interfaccia.
   PersonalAccess: "misc",

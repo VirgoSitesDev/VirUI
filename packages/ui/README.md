@@ -9,9 +9,9 @@
 -->
 
 `npx shadcn@latest init` **non funziona** qui e non deve essere eseguito: il CLI
-cerca un framework (next.config, vite.config…) e questo è un package di libreria,
+cerca un framework (next.config, vite.config...) e questo è un package di libreria,
 non un'app. Il blocco è solo in `init`; `shadcn add` invece funziona benissimo
-con un `components.json` scritto a mano — che è quello che c'è in questa
+con un `components.json` scritto a mano - che è quello che c'è in questa
 cartella.
 
 ### Come aggiungere un componente
@@ -23,7 +23,7 @@ npx shadcn@latest add @kibo-ui/<nome>   # componente Kibo UI
 npx shadcn@latest add <nome>            # primitiva shadcn/ui
 ```
 
-Il namespace `@kibo-ui` è dichiarato in `components.json` → `registries` e punta
+Il namespace `@kibo-ui` è dichiarato in `components.json` -> `registries` e punta
 a `https://www.kibo-ui.com/r/{name}.json`.
 
 ### Cosa aspettarsi
@@ -47,7 +47,7 @@ a `https://www.kibo-ui.com/r/{name}.json`.
 ### Temi
 
 Kibo supporta solo la variante "CSS variables" di shadcn. I token semantici
-(`--background`, `--muted-foreground`, `--border`…) sono definiti in
+(`--background`, `--muted-foreground`, `--border`...) sono definiti in
 `src/stylesheets/global.css` e rimappati sulla palette virgo: un componente
 scaricato eredita i nostri colori senza modifiche al suo codice. Il file spiega
 anche le due omissioni volute (`--color-destructive` e la scala `--radius-*`).

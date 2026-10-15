@@ -1,5 +1,5 @@
 /**
- * @copyright © 2026 VIRGO Srl. All rights reserved. 
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved. 
  * 
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
@@ -24,8 +24,8 @@ export interface AccordionProps {
      * @review - 2026-08-04
      * Apertura IMPOSTA dall'esterno, che si somma a quella locale invece di
      * sostituirla: serve alla sezione dei riferimenti permanenti, che è un
-     * bersaglio di drop. Da chiusa il bersaglio è la sola riga del titolo —
-     * una trentina di pixel — e rilasciarci sopra un file è quasi impossibile,
+     * bersaglio di drop. Da chiusa il bersaglio è la sola riga del titolo -
+     * una trentina di pixel - e rilasciarci sopra un file è quasi impossibile,
      * tanto più che durante il trascinamento la sidebar mostra anche il
      * riquadro del cestino subito sotto. Con `forceOpen` la sezione si apre
      * mentre un drag è in corso e torna al suo stato appena finisce, senza che
@@ -56,7 +56,7 @@ export interface AccordionProps {
  * @review - 2026-09-03
  * Ad aprirsi è il CONTENUTO, che scorre fuori dal suo bordo basso:
  * `<Motion space="y">` (components/motion.tsx). Non servono più né un nome di
- * transizione per istanza né lo stato `animating` della versione framer —
+ * transizione per istanza né lo stato `animating` della versione framer -
  * quello teneva `overflow: hidden` durante il movimento e lo rimetteva a
  * `visible` alla fine, perché il ritaglio mangiava gli eventi puntatore e il
  * PointerSensor di @dnd-kit raggiungeva un solo draggable. Qui il ritaglio è
@@ -67,8 +67,8 @@ export interface AccordionProps {
  * Allineato al merge portato in cui: anche qui il contenuto resta MONTATO
  * anche da chiuso (`space="y"` lo apre e lo richiude scorrendo, e da chiuso
  * riassorbe il `gap` della colonna con `gap={12}`), così l'uscita si anima
- * davvero. L'apertura che anima è `isOpen` — cioè anche `forceOpen` e il
- * valore controllato — e non il solo stato interno.
+ * davvero. L'apertura che anima è `isOpen` - cioè anche `forceOpen` e il
+ * valore controllato - e non il solo stato interno.
  */
 
 /**
