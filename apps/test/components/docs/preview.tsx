@@ -209,7 +209,14 @@ export function Variant({
       )}
     >
       <ReplayScope autoReplay={autoReplay} replayOnHover={replayOnHover}>
-        <div className="flex flex-1 flex-wrap items-center justify-center gap-3">
+        {/*
+          `w-full` e non solo `flex-1`: il genitore e una colonna con
+          `items-center`, quindi senza una larghezza esplicita questo div
+          sarebbe largo quanto il contenuto (shrink-to-fit) e i figli con
+          `w-full` - come il Carousel, che misura il contenitore per
+          calcolare le celle - collasserebbero sul min-content.
+        */}
+        <div className="flex w-full flex-1 flex-wrap items-center justify-center gap-3">
           <PreviewBoundary>
             <ReplayableStage>{children}</ReplayableStage>
           </PreviewBoundary>

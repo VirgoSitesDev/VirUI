@@ -4,6 +4,7 @@ import * as React from "react"
 import { Apple, ChevronRight, Google, Microsoft } from "@virgositesdev/icons/icon"
 import { Accordion } from "@virgositesdev/ui/components/accordion"
 import { Button } from "@virgositesdev/ui/components/button"
+import { Carousel, type CarouselSlide } from "@virgositesdev/ui/components/carousel"
 import {
   DnDOverlay,
   DnDOverlayProvider,
@@ -399,6 +400,130 @@ export function DynamicPromptStreamingDemo() {
           Inviato in blocco: {result}
         </p>
       ) : null}
+    </div>
+  )
+}
+
+/**
+ * Slide di prova per le anteprime del Carousel: immagini segnaposto da picsum,
+ * titolo e descrizione su ognuna. In produzione si passano URL propri.
+ */
+function carouselSlides(count: number): CarouselSlide[] {
+  return Array.from({ length: count }, (_, i) => ({
+    image: `https://picsum.photos/seed/carousel-${i}/900/540`,
+    title: `Slide ${i + 1}`,
+    description: `La descrizione della slide ${i + 1}: si vede solo quando e' in primo piano.`,
+  }))
+}
+
+/**
+ * Anteprima base del Carousel, senza stato: il click sulle vicine fa avanzare
+ * da solo, quindi per mostrarlo non serve nessun gestore - solo le slide.
+ */
+export function CarouselDemo({
+  count = 3,
+  autoScroll = false,
+  scrollMs = 4000,
+  noOverlay = false,
+  height = 320,
+  customContent = false,
+}: {
+  count?: number
+  autoScroll?: boolean
+  scrollMs?: number
+  noOverlay?: boolean
+  height?: number
+  customContent?: boolean
+}) {
+  const slides = React.useMemo(() => {
+    const base = carouselSlides(count)
+    if (customContent && base[1]) {
+      base[1] = {
+        ...base[1],
+        content: (
+          <div className="rounded-[12px] bg-black/50 px-3 py-2 text-sm font-semibold text-white">
+            Contenuto libero: sostituisce il blocco titolo/descrizione.
+          </div>
+        ),
+      }
+    }
+    return base
+  }, [count, customContent])
+
+  return (
+    <Carousel
+      slides={slides}
+      autoScroll={autoScroll}
+      scrollMs={scrollMs}
+      noOverlay={noOverlay}
+      height={height}
+    />
+  )
+}
+
+/**
+ * Carousel controllato: `index`/`setIndex` tengono lo stato fuori, i bottoni
+ * sotto lo muovono con il modulo (il giro e' infinito, come il click interno).
+ */
+export function CarouselControlledDemo({ count = 4 }: { count?: number }) {
+  const [index, setIndex] = React.useState(0)
+  const slides = React.useMemo(() => carouselSlides(count), [count])
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <Carousel index={index} setIndex={setIndex} slides={slides} height={320} />
+      <div className="flex items-center justify-center gap-3">
+        <Button
+          onClick={() => setIndex((i) => (i + count - 1) % count)}
+          variant="secondary"
+        >
+          Precedente
+        </Button>
+        <span className="font-mono text-sm text-muted-foreground">
+          {index + 1} / {count}
+        </span>
+        <Button onClick={() => setIndex((i) => (i + 1) % count)} variant="secondary">
+          Successiva
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Solo la slide in primo piano conserva `onClick`: qui conta i click su di
+ * lei, mentre cliccare le vicine le porta in primo piano senza contare nulla.
+ */
+export function CarouselClickDemo() {
+  const [hits, setHits] = React.useState(0)
+  const slides = React.useMemo<CarouselSlide[]>(
+    () => [
+      {
+        image: "https://picsum.photos/seed/carousel-click/900/540",
+        title: "Cliccami",
+        description: "Sono in primo piano: il mio onClick funziona.",
+        onClick: () => setHits((n) => n + 1),
+      },
+      {
+        image: "https://picsum.photos/seed/carousel-1/900/540",
+        title: "Vicina",
+        description: "Cliccami e prendo il posto della prima.",
+      },
+      {
+        image: "https://picsum.photos/seed/carousel-2/900/540",
+        title: "Lontana",
+        description: "Vale anche per me.",
+      },
+    ],
+    []
+  )
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <Carousel slides={slides} height={320} />
+      <p className="text-center text-sm text-muted-foreground">
+        Click sulla slide in primo piano: {hits}
+      </p>
     </div>
   )
 }

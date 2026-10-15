@@ -1,0 +1,138 @@
+import { CarouselClickDemo, CarouselControlledDemo, CarouselDemo } from "@/components/docs/demos"
+
+export const meta = {
+  title: "Carousel",
+  description:
+    "Una fila di schede-immagine con la prima in evidenza: il click sulle vicine le porta al suo posto.",
+}
+
+La vetrina che riassume le altre sezioni del sito: una slide grande in primo
+piano, le altre in striscia a destra. Stessi componenti ovunque, quindi le
+transizioni sono fluide - la tacca con la freccia si accende solo sulla prima.
+
+<Preview>
+  <CarouselDemo count={3} />
+</Preview>
+
+## Le misure
+
+La prima slide resta sempre la piu larga, le altre si dividono il resto:
+
+- 2 slide: `3/5` + `2/5`
+- 3 slide: `3/5` + `1/5` + `1/5`
+- 4 o piu: `3/5` + `1/5` + `1/10` + `1/10`
+
+<Variants columns={2}>
+  <Variant label="2 slide">
+    <CarouselDemo count={2} height={240} />
+  </Variant>
+  <Variant label="4 slide">
+    <CarouselDemo count={4} height={240} />
+  </Variant>
+</Variants>
+
+## Il giro
+
+Dopo l'ultima slide si ricomincia dalla prima senza salti: e' l'effetto
+pacman, la slide che entra arriva sempre da destra e quella che esce va a
+sinistra. Vale per qualsiasi numero di slide, anche con due sole.
+
+## Il click
+
+Cliccare una vicina la porta al posto della prima. Solo la slide in primo
+piano conserva `href` e `onClick`: sulle altre i due vengono tolti, cosi il
+click avanza sempre e non segue mai un link per sbaglio. Una prima slide
+senza `href` e senza `onClick` non fa nulla.
+
+<Preview>
+  <CarouselClickDemo />
+</Preview>
+
+## Controllato
+
+Di base il carosello e libero: tiene lui l'indice corrente. Con
+`index`/`setIndex` lo stato sta fuori, e i bottoni sotto lo muovono con il
+modulo - il giro resta infinito anche da fuori.
+
+<Preview>
+  <CarouselControlledDemo count={4} />
+</Preview>
+
+## Automatico
+
+Con `autoScroll` avanza da solo ogni `scrollMs` millisecondi. Il timer
+riparte a ogni cambio slide, quindi un click manuale non crea mai un doppio
+scatto ravvicinato.
+
+<Preview>
+  <CarouselDemo count={5} autoScroll scrollMs={4000} height={280} />
+</Preview>
+
+## Testi
+
+Il titolo si vede anche sulle slide strette da `1/5`, piccolo e troncato a
+una riga; sulle mezze da `1/10` non c'e testo. La descrizione compare solo
+sulla prima, con un ingresso animato (dissolvenza + salita, con un piccolo
+ritardo), e sparisce subito al cambio.
+
+Con `content` si sostituisce in blocco il riquadro titolo/descrizione con un
+contenuto libero:
+
+<Preview>
+  <CarouselDemo count={3} customContent height={280} />
+</Preview>
+
+## Overlay e altezza
+
+Fra immagine e testo c'e sempre un velo nero al 20%, anche dove non c'e
+testo: le anteprime restano leggibili. Con `noOverlay` si toglie. `height`
+imposta l'altezza in pixel (540 di default).
+
+<Variants columns={2}>
+  <Variant label="con overlay">
+    <CarouselDemo count={2} height={240} />
+  </Variant>
+  <Variant label="noOverlay">
+    <CarouselDemo count={2} height={240} noOverlay />
+  </Variant>
+</Variants>
+
+## Uso
+
+```tsx
+import { Carousel } from "@virgositesdev/ui/components/carousel"
+
+const slides = [
+  { image: "/a.jpg", title: "A", description: "Prima", href: "/a" },
+  { image: "/b.jpg", title: "B", onClick: () => select("b") },
+  { image: "/c.jpg", title: "C" },
+]
+
+<Carousel slides={slides} autoScroll />
+```
+
+## Props
+
+| Prop         | Tipo                      | Default | Note                                                  |
+| ------------ | ------------------------- | ------- | ----------------------------------------------------- |
+| `slides`     | `CarouselSlide[]`         | -       | Le schede, in ordine - minimo 1                       |
+| `index`      | `number`                  | -       | Indice corrente da uno `useState` esterno             |
+| `setIndex`   | `(index: number) => void` | -       | Il setter di quello `useState` - va con `index`       |
+| `autoScroll` | `boolean`                | `false` | Avanza da solo ogni `scrollMs` millisecondi           |
+| `scrollMs`   | `number`                  | `4000`  | Pausa fra uno scatto automatico e l'altro             |
+| `noOverlay`  | `boolean`                 | `false` | Toglie il velo nero fra immagine e testo              |
+| `height`     | `number`                  | `540`   | Altezza in pixel                                      |
+
+| Campo di `CarouselSlide` | Tipo          | Note                                    |
+| ------------------------ | ------------- | --------------------------------------- |
+| `image`                  | `ReactNode`   | URL, `<img>` o `<svg>` - obbligatoria  |
+| `title`                  | `string`      | Anche piccolo sulle slide da `1/5`      |
+| `description`            | `string`      | Solo sulla prima, con ingresso animato  |
+| `content`                | `ReactNode`   | Sostituisce il blocco titolo/descrizione |
+| `href`                   | `string`      | Solo sulla prima; esclusivo con `onClick` |
+| `onClick`                | `() => void`  | Solo sulla prima; esclusivo con `href`  |
+
+<Warning title="Immagini segnaposto negli esempi">
+  Le anteprime usano picsum.photos come segnaposto: in produzione passare
+  sempre URL propri, o le schede dipendono da un servizio di terzi.
+</Warning>
