@@ -139,24 +139,17 @@ A seconda del valore, `Arrow` disegna tre forme distinte:
 - `center`: un quadrato arrotondato, privo di punta, utilizzabile come
   segnaposto ove la direzione non sia ancora nota o non sia richiesta.
 
-<Preview
-  code={`<Arrow direction={IconDirection.tr} />
-<Arrow direction={IconDirection.b} />
-<Arrow direction={IconDirection.center} />`}
->
-  <div className="flex flex-row items-center gap-8">
-    <div className="flex flex-col items-center gap-3">
-      <Arrow direction={IconDirection.tr} />
-      <span className="font-mono text-[11px] text-muted-foreground">tr</span>
-    </div>
-    <div className="flex flex-col items-center gap-3">
-      <Arrow direction={IconDirection.b} />
-      <span className="font-mono text-[11px] text-muted-foreground">b</span>
-    </div>
-    <div className="flex flex-col items-center gap-3">
-      <Arrow direction={IconDirection.center} />
-      <span className="font-mono text-[11px] text-muted-foreground">center</span>
-    </div>
+<Preview>
+  <div className="grid grid-flow-row grid-cols-3">
+    <Arrow size={40} direction={IconDirection.tl} />
+    <Arrow size={40} direction={IconDirection.t} />
+    <Arrow size={40} direction={IconDirection.tr} />
+    <Arrow size={40} direction={IconDirection.l} />
+    <Arrow size={40} direction={IconDirection.center} />
+    <Arrow size={40} direction={IconDirection.r} />
+    <Arrow size={40} direction={IconDirection.bl} />
+    <Arrow size={40} direction={IconDirection.b} />
+    <Arrow size={40} direction={IconDirection.br} />
   </div>
 </Preview>
 

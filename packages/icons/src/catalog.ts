@@ -40,7 +40,7 @@ const CATEGORIES: Record<string, IconCategory> = {
   Search: "gui",
   Alert: "gui",
   PlusIcon: "gui",
-  External: "gui",
+  Arrow: "gui",
   Modify: "gui",
   ModifyPic: "gui",
   Stop: "gui",

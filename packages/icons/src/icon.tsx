@@ -280,7 +280,12 @@ export function Arrow({
       )
   }
 
-  if ((direction = IconDirection.tl | IconDirection.tr | IconDirection.bl | IconDirection.br)) {
+  if (
+    direction === IconDirection.tl ||
+    direction === IconDirection.tr ||
+    direction === IconDirection.bl ||
+    direction === IconDirection.br
+  ) {
     return (
       <svg
         width={size}
@@ -299,7 +304,12 @@ export function Arrow({
     )
   }
 
-  if ((direction = IconDirection.t | IconDirection.r | IconDirection.b | IconDirection.l)) {
+  if (
+    direction === IconDirection.t ||
+    direction === IconDirection.r ||
+    direction === IconDirection.b ||
+    direction === IconDirection.l
+  ) {
     return (
       <svg
         width={size}
