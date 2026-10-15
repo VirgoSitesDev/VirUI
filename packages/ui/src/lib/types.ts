@@ -100,6 +100,7 @@ export enum IconDirection {
   br,
   b,
   bl,
+  center,
 }
 
 /**

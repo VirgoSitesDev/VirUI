@@ -264,6 +264,10 @@ export function Arrow({
     case IconDirection.l:
       rotation = 270
       break
+
+    case IconDirection.center:
+      break
+
     default:
       throw new Error('Direction must be one of the following: "tl" "tr" "bl" "br".')
   }
@@ -286,6 +290,26 @@ export function Arrow({
       </svg>
     )
   }
+
+  if ((direction = IconDirection.t | IconDirection.r | IconDirection.b | IconDirection.l)) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        style={{ transform: `rotate(${rotation}deg)` }}
+        className={className}
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M2.89387 7.90527C1.64695 7.90489 1.02289 6.39748 1.90461 5.51562L7.01008 0.410156C7.55681 -0.136574 8.44284 -0.136576 8.98957 0.410156L14.095 5.51562C14.9767 6.3976 14.352 7.90527 13.1048 7.90527L10.9993 7.90527L10.9993 9.50488C10.9993 10.278 10.373 10.9052 9.59992 10.9053L6.39973 10.9053C5.62653 10.9053 4.99934 10.2781 4.99934 9.50488L4.99934 7.90527L2.89387 7.90527Z"
+          fill={color}
+        />
+      </svg>
+    )
+  }
+
   return (
     <svg
       width={size}
@@ -296,8 +320,11 @@ export function Arrow({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path
-        d="M2.89387 7.90527C1.64695 7.90489 1.02289 6.39748 1.90461 5.51562L7.01008 0.410156C7.55681 -0.136574 8.44284 -0.136576 8.98957 0.410156L14.095 5.51562C14.9767 6.3976 14.352 7.90527 13.1048 7.90527L10.9993 7.90527L10.9993 9.50488C10.9993 10.278 10.373 10.9052 9.59992 10.9053L6.39973 10.9053C5.62653 10.9053 4.99934 10.2781 4.99934 9.50488L4.99934 7.90527L2.89387 7.90527Z"
+      <rect
+        width="8"
+        height="8"
+        rx="1.4"
+        transform="matrix(-1 0 0 1 11.9999 3.99971)"
         fill={color}
       />
     </svg>
