@@ -1,6 +1,6 @@
 "use client"
 
-import {
+import React, {
   useEffect,
   useLayoutEffect,
   useId,
@@ -16,9 +16,10 @@ import { IconDirection } from "../lib/types"
 
 export interface CarouselProps {
   slides: Array<{
-    image: string | React.ReactElement | React.ReactNode
+    image: React.ReactNode
     title?: string
     description?: string
+    content?: React.ReactNode
     href?: string
     onClick?: () => void
   }>
@@ -26,6 +27,7 @@ export interface CarouselProps {
   setIndex?: (index: number) => void
   autoScroll?: boolean
   scrollMs?: number
+  noOverlay?: boolean
 }
 
 /** Gap fisso tra le celle della track, in px. */
@@ -34,17 +36,11 @@ const GAP = 10
 /** Durata del volo (traslazione + allargamento), in ms. */
 const FLY_MS = 500
 
-export function Carousel({
-  slides,
-  index,
-  setIndex,
-  autoScroll,
-  scrollMs = 4000,
-}: CarouselProps) {
+export function Carousel({ slides, index, setIndex, autoScroll, scrollMs = 4000, noOverlay = false }: CarouselProps) {
   const n = slides.length
   const controlled = index !== undefined
   /** Riporta qualsiasi intero (fuori scala o negativo) in [0, n). */
-  const norm = (v: number): number => (((v % n) + n) % n)
+  const norm = (v: number): number => ((v % n) + n) % n
 
   /**
    * Posizione lineare sulla striscia cloni (vedi sotto). A riposo sta in
@@ -193,7 +189,7 @@ export function Carousel({
    * Finestra in base a n: a riposo si vedono solo le slide distinte (mai
    * duplicati), i cloni stanno a 0 e servono solo come appoggio invisibile
    * durante il volo:
-    * - n = 2: 3u + 2u = 5u, più 1 gap = viewport (la prima è sempre 3/5);
+   * - n = 2: 3u + 2u = 5u, più 1 gap = viewport (la prima è sempre 3/5);
    * - n = 3: 3u + u + u = 5u, più 2 gap = viewport;
    * - n ≥ 4: 3u + u + u/2 + u/2 = 5u, più 3 gap = viewport.
    * Con 1 slide sola, tutta la viewport.
@@ -254,12 +250,18 @@ export function Carousel({
     >
       {ready &&
         cells.map((p) => {
-          const slide = slides[(((p % n) + n) % n)]
+          const slide = slides[((p % n) + n) % n]
           const offset = offsetOf(p)
           const isFirst = offset === 0
           /** 1..n-1 = quelle vicine, cliccabili; fuori = invisibili. */
           const near = offset >= 1 && offset <= Math.min(3, n - 1)
           const m = marginFor(p)
+          const w = widthFor(p)
+          /**
+           * Titolo mini sulle vicine larghe almeno 1/5 (le u/2 da 1/10
+           * restano senza testo: troppo strette anche per una riga troncata).
+           */
+          const showMiniTitle = near && unit > 0 && w >= unit
           return (
             <div
               key={p}
@@ -274,7 +276,7 @@ export function Carousel({
                  * (vedi "Contenimento dell'overflow" sopra).
                  */
                 flex: "0 1 auto",
-                width: widthFor(p),
+                width: w,
                 marginLeft: m,
                 marginRight: m,
                 pointerEvents: isFirst || near ? "auto" : "none",
@@ -282,20 +284,23 @@ export function Carousel({
               }}
             >
               {/**
-                * Tutte le celle montano lo stesso componente con la stessa
-                * struttura e non si rimontano mai (l'ordine nel DOM non
-                * cambia, le chiavi `p` sono stabili): solo la corrente ha la
-                * tacca (`notch`), le altre la hanno a 0. Il testo segue la
-                 * stessa regola con l'opacità. L'`overflow-hidden` è sulla
-                 * singola cella e serve a ritagliare il suo contenuto mentre
-                 * collassa; quello sul contenitore copre solo scarti
-                 * sub-pixel e i margini negativi delle celle di bordo.
-                *
-                * Solo la corrente tiene `href`/`onClick` della slide:
-                * cliccare una delle vicine la porta al posto della prima
-                * (`requestGo`) invece di navigare. La corrente senza link non
-                * fa nulla, così non si apre una scheda vuota su `href="#"`.
-                */}
+               * Tutte le celle montano lo stesso componente con la stessa
+               * struttura e non si rimontano mai (l'ordine nel DOM non
+               * cambia, le chiavi `p` sono stabili): solo la corrente ha la
+               * tacca (`notch`), le altre la hanno a 0. Il testo invece si
+               * vede anche sulle vicine larghe almeno 1/5 (titolo mini
+               * troncato a una riga, descrizione solo sulla corrente); se
+               * la slide ha `content` si monta quello al posto del blocco
+               * titolo/descrizione. L'`overflow-hidden` è sulla
+               * singola cella e serve a ritagliare il suo contenuto mentre
+               * collassa; quello sul contenitore copre solo scarti
+               * sub-pixel e i margini negativi delle celle di bordo.
+               *
+               * Solo la corrente tiene `href`/`onClick` della slide:
+               * cliccare una delle vicine la porta al posto della prima
+               * (`requestGo`) invece di navigare. La corrente senza link non
+               * fa nulla, così non si apre una scheda vuota su `href="#"`.
+               */}
               <CarouselButton
                 className="h-full w-full"
                 image={slide.image}
@@ -312,18 +317,53 @@ export function Carousel({
                 }
                 notch={isFirst ? undefined : 0}
                 notchHover={isFirst ? undefined : 0}
+                noOverlay={noOverlay}
               >
-                <div
-                  className="absolute bottom-4 left-4 right-4 flex flex-col gap-1 transition-opacity duration-500"
-                  style={{ opacity: isFirst ? 1 : 0 }}
-                >
-                  {slide.title !== undefined && (
-                    <span className="text-lg font-semibold text-white">{slide.title}</span>
-                  )}
-                  {slide.description !== undefined && (
-                    <span className="text-sm text-white/80">{slide.description}</span>
-                  )}
-                </div>
+                {slide.content ?? (
+                  <div
+                    className={
+                      isFirst
+                        ? "absolute bottom-[20px] left-[20px] right-[20px] flex flex-col transition-opacity duration-500"
+                        : "absolute bottom-[12px] left-[12px] right-[12px] flex flex-col transition-opacity duration-500"
+                    }
+                    style={{ opacity: isFirst || showMiniTitle ? 1 : 0 }}
+                  >
+                    {slide.title !== undefined && (
+                      <span
+                        className={
+                          isFirst
+                            ? "text-[24px] font-ibm-plex-sans font-semibold text-virgo-gray-140"
+                            : "truncate text-[16px] font-ibm-plex-sans font-semibold text-virgo-gray-140"
+                        }
+                      >
+                        {slide.title}
+                      </span>
+                    )}
+                    {/**
+                      * Sempre montata quando definita (mai smontata): l'entrata
+                      * è fade + risalita di 8px con 200ms di ritardo (entra
+                      * dopo che la slide si è allargata), l'uscita è immediata.
+                      * `maxHeight` invece di `hidden` così l'uscita si anima
+                      * anche lei; il `marginTop` animato sostituisce il gap del
+                      * contenitore, così da chiusa occupa zero spazio e il
+                      * titolo mini resta dov'è.
+                      */}
+                    {slide.description !== undefined && (
+                      <span
+                        className="overflow-hidden text-[20px] font-ibm-plex-sans font-regular text-virgo-gray-140 transition-all duration-500"
+                        style={{
+                          maxHeight: isFirst ? 120 : 0,
+                          opacity: isFirst ? 1 : 0,
+                          transform: isFirst ? "translateY(0)" : "translateY(8px)",
+                          marginTop: isFirst ? 4 : 0,
+                          transitionDelay: isFirst ? "200ms" : "0ms",
+                        }}
+                      >
+                        {slide.description}
+                      </span>
+                    )}
+                  </div>
+                )}
               </CarouselButton>
             </div>
           )
@@ -344,6 +384,8 @@ type CarouselButtonProps = {
   onClick?: () => void
   href?: string
   blank?: boolean
+  /** quando `true` non disegna l'overlay nero 20% sopra l'immagine. Default `false`. */
+  noOverlay?: boolean
   hoverBorderWidth?: number
   hoverBorderColor?: string
   children?: ReactNode
@@ -450,6 +492,7 @@ function clampNotch(w: number, h: number, r: number, raw: number): number {
  * @param animationMs number? - the notch resizing animation duration in ms. Default `400`.
  * @param href string? - the href for the click. Default `#`.
  * @param blank boolean? - when `true` the click opens `href` in a new tab (`noopener,noreferrer`); when `false` it navigates the current one. Default `true`.
+ * @param noOverlay boolean? - when `true` skips the 20% black overlay above the image. Default `false`.
  * @param hoverBorderWidth number? - the width of the border drawn on hover, in px. Default `2`.
  * @param hoverBorderColor string? - the color of that border. Default `#f20050`.
  * @param children ReactNode? - content laid out on top of the image, inset from the right by the notch when `fitChildren` is `true`.
@@ -469,6 +512,7 @@ export function CarouselButton({
   onClick,
   href = "#",
   blank = true,
+  noOverlay = false,
   hoverBorderWidth = 2,
   hoverBorderColor = "#f20050",
   children,
@@ -660,7 +704,24 @@ export function CarouselButton({
           ) : null}
 
           {/**
-           * Bordo interno: la stroke SVG è centrata sul path, quindi
+            * Overlay nero 20% tra immagine e testo, su tutta la slide
+            * (anche dove non c'è testo). Passa nella stessa maschera della
+            * foto così segue la tacca e non sporca l'angolo tagliato.
+            */}
+          {!noOverlay && (
+            <rect
+              x={0}
+              y={0}
+              width={w}
+              height={h}
+              fill="#000"
+              opacity={0.2}
+              mask={`url(#${maskId})`}
+            />
+          )}
+
+          {/**
+            * Bordo interno: la stroke SVG è centrata sul path, quindi
            * metà cadrebbe fuori dalla box e verrebbe tagliata dai
            * limiti dell'SVG. Disegnandola a spessore doppio e passandola
            * nella stessa maschera della foto sopravvive solo la metà
