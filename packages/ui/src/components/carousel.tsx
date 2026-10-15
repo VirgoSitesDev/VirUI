@@ -602,8 +602,6 @@ function CarouselCaption({ slide, isFirst, showMiniTitle }: CarouselCaptionProps
 
 interface CarouselButtonProps {
   image?: string | React.ReactElement | ReactNode
-  /** @deprecated use `image` instead */
-  src?: string
   notch?: number
   notchHover?: number
   radius?: number
@@ -729,7 +727,6 @@ function clampNotch(w: number, h: number, r: number, raw: number): number {
  */
 function CarouselButton({
   image = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",
-  src,
   notch = 50,
   notchHover = 80,
   radius = 20,
@@ -744,16 +741,6 @@ function CarouselButton({
   children,
   fitChildren = false,
 }: CarouselButtonProps) {
-  /**
-   * @deprecated @todo remove once `src` is dropped
-   */
-  if (src != undefined) {
-    image = src
-    console.warn(
-      "CarouselButton's `src` tag is deprecated, and will be removed in future upgrade. Please switch to `image` as soon as possible.",
-    )
-  }
-
   if (typeof image != "string" && !isValidElement<React.HTMLAttributes<HTMLElement>>(image)) {
     throw new Error("The `image` tag accepts either an url or an `<img>` or `<svg>` tag")
   }
