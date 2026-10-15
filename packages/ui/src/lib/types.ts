@@ -87,32 +87,36 @@ export enum SectionState {
 // =========================== ICONE ============================
 // ==============================================================
 
-/**
- * Used in: `packages/ui/src/components/icon.tsx`, `packages/ui/src/components/notched-button.tsx`
- * Description: `orientamento a 8 punti (cardinali + diagonali) di un'icona direzionale, es. la freccia di <External>. Era `Direction` in icon.tsx: rinominata perché collideva con la Direction dei messaggi di chat.`
- */
-export enum IconDirection {
-  r,
-  tr,
-  t,
-  tl,
-  l,
-  br,
-  b,
-  bl,
-  center,
-}
-
-/**
- * Used in: `packages/ui/src/components/icon.tsx`, `apps/wezy/app/(auth)/sign-in/page.tsx`, `apps/wezy/app/(auth)/company-sign-in/page.tsx`
- * Description: `variante cromatica del logo Wezy (colore pieno o grigio, su fondo chiaro o scuro).`
- */
-export enum WezyIcon {
-  default,
-  defaultLight,
-  gray,
-  grayLight,
-}
+export {
+  /**
+   * @deprecated Use `@virgositesdev/icons/lib/types`.
+   */
+  IconDirection,
+  /**
+   * @deprecated Use `@virgositesdev/icons/lib/types`.
+   */
+  WezyIcon,
+  /**
+   * @deprecated Use `@virgositesdev/icons/lib/types`.
+   */
+  FileProviderEnum,
+  /**
+   * @deprecated Use `@virgositesdev/icons/lib/types`.
+   */
+  type FileProvider,
+  /**
+   * @deprecated Use `@virgositesdev/icons/lib/types`.
+   */
+  type FileKind,
+  /**
+   * @deprecated Use `@virgositesdev/icons/lib/types`.
+   */
+  type PreviewSource,
+  /**
+   * @deprecated Use `@virgositesdev/icons/lib/types`.
+   */
+  type ResolvedPreview,
+} from "@virgositesdev/icons/types"
 
 /**
  * Used in: `packages/ui/src/components/notched-button.tsx`, `packages/ui/src/index.tsx`, `apps/visualizer/app/page.tsx`
@@ -135,66 +139,10 @@ export type NotchSizes = Record<NotchSide, number>
 // ============================ FILE ============================
 // ==============================================================
 
-/**
- * Used in: `packages/ui/src/components/sidebarItem.tsx`, `packages/ui/src/blocks/sidebar.tsx`
- * Description: `servizio che ospita un file, per scegliere l'icona da mostrare accanto al titolo. Rispecchia l'enum FileProvider di schema.prisma.`
- */
-export enum FileProviderEnum {
-  googleDrive,
-  googleDocs,
-  googleSheets,
-  googleSlides,
-  googleForms,
-  dropbox,
-  oneDrive,
-  /**
-   * @review - 2026-07-09
-   * File generati internamente da Wezy (per ora i PDF dei preventivi):
-   * non hanno un provider esterno, servono per i riferimenti della
-   * conversazione e per la preview.
-   */
-  pdf,
-}
-
-/**
- * Used in: `packages/ui/src/lib/types.ts` (contratto pubblico del package)
- * Description: `wrapper minimo per un valore di FileProviderEnum, dove serve passarlo come proprietà di un oggetto.`
- */
-export type FileProvider = {
-  provider: FileProviderEnum
-}
-
-/**
- * Used in: `packages/ui/src/lib/file-kind.ts`, `packages/ui/src/components/viewers/file-view.tsx`, `packages/ui/src/components/viewers/unsupported-view.tsx`
- * Description: `categoria di file che la preview sa renderizzare: decide quale viewer montare. "unsupported" è la categoria esplicita per cui resta solo il download.`
- */
-export type FileKind =
-  "pdf" | "image" | "docx" | "sheet" | "slides" | "markdown" | "text" | "embed" | "unsupported"
-
-/**
- * Used in: `packages/ui/src/lib/file-kind.ts`, `packages/ui/src/components/viewers/file-view.tsx`
- * Description: `contratto minimo che la risoluzione del tipo conosce di un file (URL più i suggerimenti opzionali mimeType/provider). Sottoinsieme di PreviewFile.`
- */
-export type PreviewSource = {
-  url: string
-  title?: string
-  /** Content-Type dichiarato dal server, quando disponibile. */
-  mimeType?: string | null
-  /** Valore dell'enum Prisma FileProvider, come stringa (la UI non importa il client Prisma). */
-  provider?: string | null
-}
-
-/**
- * Used in: `packages/ui/src/lib/file-kind.ts`, `packages/ui/src/components/viewers/file-view.tsx`
- * Description: `esito della risoluzione del tipo di un file: la categoria scelta, l'URL di embed ricostruito (solo per i documenti Google) e l'estensione normalizzata.`
- */
-export type ResolvedPreview = {
-  kind: FileKind
-  /** Valorizzato solo per kind "embed": URL ricostruito, sicuro come src dell'iframe. */
-  embedUrl?: string
-  /** Estensione normalizzata senza punto, quando deducibile. */
-  extension?: string
-}
+// I tipi di file (`FileProviderEnum`, `FileProvider`, `FileKind`,
+// `PreviewSource`, `ResolvedPreview`) sono riesportati in testa al file da
+// `@virgositesdev/icons/types`. `PreviewFile` resta qui: è il contratto
+// wire server -> UI, non un tipo di icona.
 
 /**
  * Used in: `packages/ui/src/blocks/preview.tsx`, `packages/ui/src/blocks/chat.tsx`, `apps/wezy/app/(app)/workspace-state.tsx`, `apps/wezy/lib/references.ts`, `apps/wezy/lib/ai/tools/utils.ts`

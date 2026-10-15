@@ -31,6 +31,18 @@
       "import": "./dist/catalog.mjs",
       "require": "./dist/catalog.js"
     },
+    "./types": {
+      "types": "./dist/lib/types.d.ts",
+      "development": "./src/lib/types.ts",
+      "import": "./dist/lib/types.mjs",
+      "require": "./dist/lib/types.js"
+    },
+    "./file-kind": {
+      "types": "./dist/lib/file-kind.d.ts",
+      "development": "./src/lib/file-kind.ts",
+      "import": "./dist/lib/file-kind.mjs",
+      "require": "./dist/lib/file-kind.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

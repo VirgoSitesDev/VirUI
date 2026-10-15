@@ -23,8 +23,8 @@
  * per i formati nativi Google, che un tipo locale non ce l'hanno.
  */
 
-import { fileKindOf } from "../../ui/src/lib/file-kind"
-import { FileProviderEnum, type FileKind } from "../../ui/src/lib/types"
+import { fileKindOf } from "./lib/file-kind"
+import { FileProviderEnum, type FileKind } from "./lib/types"
 import {
   Dropbox,
   Excel,

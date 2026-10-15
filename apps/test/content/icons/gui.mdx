@@ -1,4 +1,5 @@
-import { Modify, Search } from "@virgositesdev/icons/icon"
+import { Arrow, Modify, Search } from "@virgositesdev/icons/icon"
+import { IconDirection } from "@virgositesdev/icons/types"
 
 export const meta = {
   title: "gui",
@@ -7,25 +8,25 @@ export const meta = {
 }
 
 Sono le icone disegnate sulla griglia del design system: quelle dei pulsanti,
-dei menu, degli stati di un controllo. Si comportano come testo - prendono la
-misura e il colore di chi le contiene - quindi non c'è quasi mai bisogno di
-dirgli qualcosa.
+dei menu, degli stati di un controllo. Si comportano come testo - ereditano la
+misura e il colore dal contesto - pertanto nella maggior parte dei casi non
+richiedono parametri.
 
 ## Import
 
-Arrivano tutte dallo stesso modulo, una per nome. Il nome è quello scritto
-sotto ogni icona nel catalogo qui in fondo.
+Arrivano tutte dallo stesso modulo, una per nome. Il nome è quello riportato
+sotto ciascuna icona nel catalogo in fondo alla pagina.
 
 ```tsx
 import { Search, Check, Menu } from "@virgositesdev/icons/icon"
 
-<Search />
+;<Search />
 ```
 
 ## Dimensione
 
-`size` è il lato in pixel, e vale sia in larghezza sia in altezza: le icone
-sono quadrate, non esiste il caso di deformarle.
+`size` è il lato in pixel, valido sia in larghezza sia in altezza: le icone
+sono quadrate e non prevedono deformazioni.
 
 <Preview
   code={`<Search size={16} />
@@ -49,29 +50,121 @@ sono quadrate, non esiste il caso di deformarle.
   </div>
 </Preview>
 
-Le tre misure d'uso sono **16** (dentro una riga di testo o un pulsante
-piccolo), **24** (il default, per i controlli normali) e **40** (per gli stati
-vuoti e le intestazioni). Fuori da queste il disegno perde l'allineamento alla
-griglia e i tratti non cadono più sul pixel.
+Le tre misure di riferimento sono **16** (all'interno di righe di testo o
+pulsanti di piccole dimensioni), **24** (il valore predefinito, per i controlli
+ordinari) e **40** (per gli stati vuoti e le intestazioni). Al di fuori di tali
+misure il disegno perde l'allineamento alla griglia e i tratti cessano di
+cadere sul pixel.
 
 ## Colore
 
-Il colore si eredita dal contesto: basta colorare chi le contiene, e l'icona
-segue. E' il modo da preferire, perché un'icona dentro un pulsante deve cambiare
-colore insieme al pulsante - al passaggio del mouse, da disabilitata, in un
-tema scuro - e ereditandolo lo fa da sola.
+Il colore viene ereditato dal contesto: è sufficiente colorare il contenitore
+e l'icona segue. Tale comportamento è quello previsto, poiché un'icona
+all'interno di un pulsante deve variarne il colore insieme al pulsante stesso
+
+- al passaggio del mouse, nello stato disabilitato, nel tema scuro - e
+  l'ereditarietà lo garantisce automaticamente.
 
 <Preview>
   <div className="flex flex-row items-center gap-8">
-      <Modify size={24} />
-      <Modify size={24} color="#F20050" />
+    <Modify size={24} />
+    <Modify size={24} color="#F20050" />
   </div>
 </Preview>
 
 <Note>
-  `className` è la strada normale, così il colore resta una classe del tema.
-  Esiste anche una prop `color` per i casi in cui il valore arriva a runtime e
-  non è una classe.
+  `className` è la modalità ordinaria, in modo che il colore resti una classe del tema. Esiste
+  inoltre una prop `color` per i casi in cui il valore viene determinato a runtime e non è
+  esprimibile come classe.
+</Note>
+
+## Frecce
+
+`Arrow` costituisce l'eccezione del gruppo: è l'unica icona dell'interfaccia a
+esporre parametri propri, in quanto una freccia priva di direzione non veicola
+alcun significato.
+
+```tsx
+import { Arrow } from "@virgositesdev/icons/icon"
+import { IconDirection } from "@virgositesdev/icons/types"
+
+;<Arrow direction={IconDirection.tr} />
+```
+
+I parametri sono quattro. `size` e `color` seguono le regole del gruppo, con
+valori predefiniti differenti; `direction` determina la direzione della punta;
+`className` resta la modalità ordinaria per il colore a tema.
+
+- `size` (predefinito **16**, anziché 24): le frecce sono impiegate
+  all'interno di pulsanti e righe di testo, contesti di dimensioni ridotte.
+- `color` (predefinito `"#FDFDFD"`): l'impiego prevalente avviene su fondi
+  scuri. Per il resto si applica la regola del gruppo: eredità dal contesto
+  tramite `className` ove possibile, `color` unicamente per valori determinati
+  a runtime.
+- `direction` (predefinito `IconDirection.tr`): la direzione della punta. È
+  descritto nel paragrafo seguente.
+- `className`: come per le altre icone, la modalità prevista per colore e
+  posizionamento a tema.
+
+### `IconDirection`
+
+È l'enum che descrive la direzione della freccia. È definito in
+`packages/icons/src/lib/types.ts` e viene importato da
+`@virgositesdev/icons/types` (è inoltre riesportato da
+`@virgositesdev/ui/lib/types` per retrocompatibilità):
+
+```tsx
+import { IconDirection } from "@virgositesdev/icons/types"
+```
+
+Era denominato `Direction` in `icon.tsx` ed è stato rinominato in
+`IconDirection` in occasione del consolidamento dei tipi nel file unico: nel
+medesimo file era già presente un'omonima `Direction` relativa ai messaggi di
+chat (`sent` / `received`, oggi `MessageDirection`), con la quale non era
+possibile coesistere.
+
+I valori corrispondono ai punti della bussola, in inglese e in minuscolo: `t`
+indica l'alto, `b` il basso, `l` la sinistra, `r` la destra. Le diagonali ne
+costituiscono la combinazione: `tl` alto-sinistra, `tr` alto-destra, `bl`
+basso-sinistra, `br` basso-destra. A essi si aggiunge `center`, introdotto
+successivamente: non indica una direzione, bensì la sua assenza.
+
+A seconda del valore, `Arrow` disegna tre forme distinte:
+
+- diagonali (`tl`, `tr`, `bl`, `br`): la freccia di "collegamento esterno",
+  il caso ordinario - da cui il valore predefinito `tr`, con punta in alto a
+  destra;
+- cardinali (`t`, `r`, `b`, `l`): la freccia rettilinea, ruotata sui quattro
+  lati;
+- `center`: un quadrato arrotondato, privo di punta, utilizzabile come
+  segnaposto ove la direzione non sia ancora nota o non sia richiesta.
+
+<Preview
+  code={`<Arrow direction={IconDirection.tr} />
+<Arrow direction={IconDirection.b} />
+<Arrow direction={IconDirection.center} />`}
+>
+  <div className="flex flex-row items-center gap-8">
+    <div className="flex flex-col items-center gap-3">
+      <Arrow direction={IconDirection.tr} />
+      <span className="font-mono text-[11px] text-muted-foreground">tr</span>
+    </div>
+    <div className="flex flex-col items-center gap-3">
+      <Arrow direction={IconDirection.b} />
+      <span className="font-mono text-[11px] text-muted-foreground">b</span>
+    </div>
+    <div className="flex flex-col items-center gap-3">
+      <Arrow direction={IconDirection.center} />
+      <span className="font-mono text-[11px] text-muted-foreground">center</span>
+    </div>
+  </div>
+</Preview>
+
+<Note>
+  `External` corrisponde al medesimo componente con la denominazione precedente: accetta `size`,
+  `className` e `direction` e li inoltra a `Arrow`. È deprecato; per le nuove importazioni va
+  utilizzato `Arrow`. Nel catalogo sottostante compare ancora la denominazione `External` in quanto
+  nome registrato, ma l'elemento visualizzato è la freccia di `Arrow`.
 </Note>
 
 ## Catalogo

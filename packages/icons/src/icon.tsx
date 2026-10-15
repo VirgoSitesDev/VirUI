@@ -22,6 +22,12 @@
  * (lib/types.ts). `Direction` ha dovuto cambiare nome in `IconDirection`:
  * collideva con l'omonima enum dei messaggi di chat (sent/received) e le due
  * non potevano coesistere nello stesso file.
+ *
+ * @review - 2026-10-15
+ * Le due enum sono tornate in questo pacchetto (`src/types.ts`, fonte di
+ * verità): l'import relativo verso `packages/ui` scavalcava il confine di
+ * pacchetto nel verso opposto alla dipendenza dichiarata (UI -> icone).
+ * La UI le riesporta per retrocompatibilità.
  */
 /**
  * @review - 2026-08-10
@@ -34,7 +40,7 @@
 "use client"
 
 import { useId, type CSSProperties } from "react"
-import { IconDirection, WezyIcon } from "../../ui/src/lib/types"
+import { IconDirection, WezyIcon } from "./lib/types"
 
 /**
  * @review - 2026-08-10
@@ -269,7 +275,9 @@ export function Arrow({
       break
 
     default:
-      throw new Error('Direction must be one of the following: "tl" "tr" "bl" "br".')
+      throw new Error(
+        'Direction must be one of the following: "t" "tl" "l" "bl" "b" "br" "r" "tr" "center".',
+      )
   }
 
   if ((direction = IconDirection.tl | IconDirection.tr | IconDirection.bl | IconDirection.br)) {
