@@ -28,6 +28,7 @@ import { External } from "@virgositesdev/icons/icon"
  * `Direction` di icon.tsx si chiama ora `IconDirection`.
  */
 import { IconDirection, NotchSide, type NotchSizes } from "../lib/types"
+import { isTestingEnvironment } from "../lib/utils"
 
 type NotchedButtonProps = {
   image?: React.ReactNode
@@ -244,9 +245,11 @@ export function NotchedButton({
    */
   if (src != undefined) {
     image = src
-    console.warn(
-      "NotchedButton's `src` tag is deprecated, and will be removed in future upgrade. Please switch to `image` as soon as possible.",
-    )
+    if (isTestingEnvironment()) {
+      console.warn(
+        "NotchedButton's `src` tag is deprecated, and will be removed in future upgrade. Please switch to `image` as soon as possible.",
+      )
+    }
   }
 
   if (typeof image != "string" && !isValidElement<React.HTMLAttributes<HTMLElement>>(image)) {

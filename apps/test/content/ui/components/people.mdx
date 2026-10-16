@@ -1,0 +1,146 @@
+import { Person, Team } from "@virgositesdev/ui/components/people"
+
+export const meta = {
+  title: "People",
+  description:
+    "La riga di una persona e la scheda espandibile di un team, con ripieghi automatici quando mancano i parametri.",
+}
+
+`Person` disegna una riga — foto, nome, contatto. `Team` raggruppa più
+`Person` sotto ruoli, dentro una scheda che si apre e si chiude. Entrambi
+seguono la regola dei componenti: tutte le prop sono facoltative, se manca
+qualcosa scatta un avviso e un ripiego, così la pagina si struttura senza
+dover scrivere mockup a mano.
+
+<Preview code={`<Person />`}>
+  <Person ignoreWarnings />
+</Preview>
+
+Il ripiego di `Person` è già l'esempio: senza parametri mostra nome, contatto
+e foto di riserva.
+
+## Team
+
+<Preview
+  code={`<Team
+  name="Dipreisti"
+  image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCp-WtRFX2q6thFSJcH7RfMA-A7_6mMwHx8rREKuWIhA&s=10"
+  color="#f20050"
+  roles={[
+    {
+      name: "Sindaco di Fermo",
+      members: [
+        {
+          name: "Andrea Dipré",
+          contact: "sindaco@comunedifermo.gov.it",
+          image:
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPazu2WQqBSA5IF_-deHLXK6foKA2hNIgHh7C4vJvu9Q&s=10",
+        },
+      ],
+    },
+  ]}
+/>`}
+>
+  <Team
+    name="Dipreisti"
+    image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCp-WtRFX2q6thFSJcH7RfMA-A7_6mMwHx8rREKuWIhA&s=10"
+    color="#f20050"
+    roles={[
+      {
+        name: "Sindaco di Fermo",
+        members: [
+          {
+            name: "Andrea Dipré",
+            contact: "sindaco@comunedifermo.gov.it",
+            image:
+              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPazu2WQqBSA5IF_-deHLXK6foKA2hNIgHh7C4vJvu9Q&s=10",
+          },
+        ],
+      },
+    ]}
+    ignoreWarnings
+  />
+</Preview>
+
+## Ripieghi
+
+Quando un parametro manca, il componente avvisa e usa il suo valore di
+riserva — gli stessi del playground:
+
+| Parametro | Ripiego di `Person`                                                      | Ripiego di `Team`                             |
+| --------- | ------------------------------------------------------------------------ | --------------------------------------------- |
+| `name`    | `Silvio Berlusconi` (e `contact` diventa `silvio@salviamogliagnelli.it`) | `Dipreisti`                                   |
+| `image`   | foto segnaposto                                                          | immagine dei Dipreisti                        |
+| `color`   | -                                                                        | `#A9A8FF`                                     |
+| `roles`   | -                                                                        | ruoli `Sindaco di Fermo e Messiah`, `Sudditi` |
+
+`image` accetta una URL o un singolo `<img>`: qualsiasi altro tipo avvisa
+(`VIRGO-DS302`) senza ripiego. Un `transitionMs` non numerico o negativo
+avvisa allo stesso modo e torna a `200`.
+
+## Apertura e animazione
+
+L'apertura è interna (`defaultOpen` decide solo lo stato iniziale): il
+contenuto resta sempre montato e il wrapper anima la sua altezza in pixel,
+misurata dal contenuto vero. Niente `display: none`, niente righe di griglia
+— genitore e figli si muovono insieme, in entrambe le direzioni.
+
+<Note title="Altezza sempre aggiornata">
+  Un `ResizeObserver` ricalcola l'altezza mentre la scheda è aperta: se il contenuto cambia (una
+  foto che carica dopo l'apertura, un ruolo in più) la misura segue senza tagliare niente.
+</Note>
+
+`transitionMs` imposta la durata in millisecondi (`200` se non si dice altro)
+e vale sia per l'altezza che per la freccia. Da chiusa la scheda riassorbe
+anche il `gap` esterno: non resta la spaziatura di un contenuto che non c'è.
+
+## Controllato dall'esterno
+
+Passando `expanded` la scheda diventa **completamente controllata**: riflette
+sempre quel valore invece del proprio stato interno, e avvisa del cambio con
+`setExpanded`. Serve quando l'apertura dipende da qualcosa fuori — una sola
+scheda aperta per volta, un'apertura che arriva dall'URL.
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<Team
+  name="Dipreisti"
+  expanded={open}
+  setExpanded={() => setOpen((prev) => !prev)}
+  roles={[...]}
+/>
+```
+
+Senza `expanded` la scheda usa il proprio stato interno e `defaultOpen`
+decide solo lo stato iniziale. Passare `expanded` senza `setExpanded` avvisa:
+il toggle non avrebbe a chi dirlo.
+
+## Compatto
+
+Con `compressed` la scheda diventa una pillola a misura di contenuto: niente
+freccia, niente apertura, solo immagine, striscia e nome. Serve dove la
+scheda è un oggetto da trascinare, non da aprire. Il nome resta su una riga
+sola e si tronca con i puntini oltre i 160px.
+
+## Props
+
+| Prop             | Tipo                  | Default             |
+| ---------------- | --------------------- | ------------------- |
+| `name`           | `string`              | `Silvio Berlusconi` |
+| `contact`        | `string`              | -                   |
+| `image`          | `string \| ReactNode` | foto segnaposto     |
+| `ignoreWarnings` | `boolean`             | `false`             |
+
+| Prop             | Tipo                         | Default                                       |
+| ---------------- | ---------------------------- | --------------------------------------------- |
+| `name`           | `string`                     | `Dipreisti`                                   |
+| `image`          | `string \| ReactNode`        | immagine dei Dipreisti                        |
+| `color`          | `string`                     | `#A9A8FF`                                     |
+| `roles`          | `Array<{ name?, members? }>` | ruoli `Sindaco di Fermo e Messiah`, `Sudditi` |
+| `defaultOpen`    | `boolean`                    | `false`                                       |
+| `transitionMs`   | `number`                     | `200`                                         |
+| `expanded`       | `boolean`                    | -                                             |
+| `setExpanded`    | `() => void`                 | -                                             |
+| `compressed`     | `boolean`                    | `false`                                       |
+| `ignoreWarnings` | `boolean`                    | `false`                                       |

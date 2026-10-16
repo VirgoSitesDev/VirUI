@@ -7,6 +7,10 @@ import {
   type IconCategory,
   iconCategory,
 } from "@virgositesdev/icons/catalog"
+import {
+  ERROR_CATEGORIES,
+  type ErrorCategory,
+} from "@virgositesdev/design-rules"
 
 import { kebab, titleize } from "@/lib/text"
 
@@ -172,6 +176,29 @@ export const getNavigation = cache(async (): Promise<NavItem[]> => {
             documented: componentDocs.has(slug),
           })),
         },
+      ],
+    },
+    {
+      title: "errors",
+      /**
+       * Una voce per CENTINAIA (`100`, `200`, ...), non una per codice: i
+       * codici di una categoria si usano tutti allo stesso modo - stesso
+       * formato, stesso comportamento warn/throw, stesso `ignoreWarnings` -
+       * quindi la spiegazione sta scritta una volta sola in cima alla pagina e
+       * sotto resta il catalogo dei codici (`201`, `202`, ...) con messaggio
+       * ed esempio di output. Le categorie arrivano dal pacchetto
+       * `@virgositesdev/design-rules`, non da una lista tenuta qui: un codice
+       * nuovo si documenta da solo.
+       */
+      items: [
+        { title: "Overview", href: "/errors", documented: true },
+        ...(Object.keys(ERROR_CATEGORIES) as ErrorCategory[]).map(
+          (category) => ({
+            title: category,
+            href: `/errors/${category}`,
+            documented: true,
+          })
+        ),
       ],
     },
   ]

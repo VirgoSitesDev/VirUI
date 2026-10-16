@@ -1,8 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Carousel } from "@virgositesdev/ui/components/carousel"
-import { NotchedButton } from "@virgositesdev/ui/components/notched-button"
+import { Person, Team } from "@virgositesdev/ui/components/people"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -42,6 +41,37 @@ function Section({
 export default function PlaygroundPage() {
   const [index, setIndex] = useState(0)
 
+  {
+    /* ================== EDIT FROM HERE ================== */
+  }
+
+  const roles = [
+    {
+      name: "Sindaco di Fermo e Messiah",
+      members: [
+        {
+          name: "Andrea Dipré",
+          contact: "sindaco@comunedifermo.gov.it",
+          image:
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPazu2WQqBSA5IF_-deHLXK6foKA2hNIgHh7C4vJvu9Q&s=10",
+        },
+      ],
+    },
+    {
+      name: "Sudditi",
+      members: [
+        {
+          name: "Tu",
+          contact: "coglione1.sudditi@comunedifermo.gov.it",
+          image: "https://media1.tenor.com/m/Q1VRv6clTvoAAAAd/you-yes-you.gif",
+        },
+      ],
+    },
+  ]
+  {
+    /* ============== DO NOT EDIT FROM HERE =============== */
+  }
+
   return (
     <div className="flex flex-col gap-10 p-8">
       <div>
@@ -52,61 +82,22 @@ export default function PlaygroundPage() {
         </p>
       </div>
 
-      <Section
-        title="Carousel - 2 slide"
-        hint="3/5 + 2/5: la prima resta sempre 3/5, niente duplicati."
-      >
-        <Carousel slides={makeSlides(2, "due")} />
+      {/* ==================================================== */}
+      {/* ================== EDIT FROM HERE ================== */}
+      {/* ==================================================== */}
+
+      <Section title="Person">
+        <Person ignoreWarnings />
       </Section>
 
-      <Section title="Carousel - 3 slide" hint="3/5 + 1/5 + 1/5: solo le tre slide distinte.">
-        <Carousel slides={makeSlides(3, "tre")} />
+      <Section title="Team">
+        <Team ignoreWarnings />
+        <Team compressed ignoreWarnings />
       </Section>
 
-      <Section title="Carousel - 4 slide" hint="Prima 3/5, seconda 1/5, terza e quarta 1/10.">
-        <Carousel slides={makeSlides(4, "quattro")} />
-      </Section>
-
-      <Section
-        title="Carousel - 6 slide con autoscroll"
-        hint="Si vedono solo corrente + 3 successive; alla fine riparte da capo (pacman)."
-      >
-        <Carousel slides={makeSlides(6, "sei")} autoScroll scrollMs={2500} />
-      </Section>
-
-      <Section
-        title="Carousel - 6 slide controllato"
-        hint={`Indice corrente: ${index}. Avanti/indietro per vedere finestra e pacman.`}
-      >
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="rounded-md border px-3 py-1 text-sm"
-            onClick={() => setIndex((i) => (i + 5) % 6)}
-          >
-            {"<-"} Indietro
-          </button>
-          <button
-            type="button"
-            className="rounded-md border px-3 py-1 text-sm"
-            onClick={() => setIndex((i) => (i + 1) % 6)}
-          >
-            Avanti {"->"}
-          </button>
-        </div>
-        <Carousel slides={makeSlides(6, "manuale")} index={index} setIndex={setIndex} />
-      </Section>
-
-      <Section title="Confronto - NotchedButton con gli stessi parametri">
-        <div className="h-[520px] w-[926px] max-w-full rounded-xl bg-zinc-900 p-4">
-          <NotchedButton
-            className="h-full w-full"
-            image="https://picsum.photos/seed/carousel-btn/926/520"
-            notch={50}
-            radius={20}
-          />
-        </div>
-      </Section>
+      {/* ==================================================== */}
+      {/* ============== DO NOT EDIT FROM HERE =============== */}
+      {/* ==================================================== */}
     </div>
   )
 }

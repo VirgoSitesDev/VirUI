@@ -6,7 +6,11 @@ const nextConfig: NextConfig = {
   // In dev @virgositesdev/icons e @virgositesdev/ui risolvono la condizione
   // "development" delle export -> compilano lo src/ direttamente (Turbopack) e
   // le modifiche si vedono live. In build risolvono dist/, già compilato da tsup.
-  transpilePackages: ["@virgositesdev/icons", "@virgositesdev/ui"],
+  transpilePackages: [
+    "@virgositesdev/icons",
+    "@virgositesdev/ui",
+    "@virgositesdev/design-rules",
+  ],
   // Le pagine di documentazione sono file .mdx sotto content/, caricati dalle
   // route dinamiche: l'estensione va comunque dichiarata perché la pipeline MDX
   // si attivi anche sugli import.

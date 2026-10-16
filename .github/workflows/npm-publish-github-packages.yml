@@ -5,8 +5,8 @@
 # version presente nel suo package.json esiste gia', quel package viene saltato.
 # Per rilasciare: bumpa "version" nel package.json e pusha su main.
 #
-# I due package hanno un job SEPARATO di proposito: sono rilasciabili in modo
-# indipendente, quindi un build rotto in uno non deve bloccare l'altro.
+# I package nella matrix hanno un job SEPARATO di proposito: sono rilasciabili in modo
+# indipendente, quindi un build rotto in uno non deve bloccare gli altri.
 
 name: Publish packages to GitHub Packages
 
@@ -38,6 +38,13 @@ jobs:
             build: "build"
           - name: "@virgositesdev/icons"
             dir: packages/icons
+            build: "build"
+          - name: "@virgositesdev/design-rules"
+            dir: packages/design-rules
+            # Build obbligatorio come per ui/icons: gli exports puntano a
+            # ./dist/* e @virgositesdev/ui lo importa a runtime come dipendenza
+            # esterna, quindi senza dist/ sul registry l'installazione di ui
+            # fuori dal monorepo si rompe.
             build: "build"
 
     # Due push ravvicinati non devono pubblicare lo stesso package in parallelo.

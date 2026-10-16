@@ -8,39 +8,13 @@
  *
  * @author @Riky04-theSwagOne
  */
-
-/**
- * @review - 2026-07-27
- * Rimosso `import { Icon } from "next/dist/lib/metadata/types/metadata-types"`:
- * import mai usato (auto-import dell'IDE) e per giunta da un path interno di Next,
- * che lega un package UI condiviso ai dettagli di build di Next.
- */
-
-/**
- * @review - 2026-07-30
- * `Direction` e `WezyIcon` sono state spostate nel file unico dei tipi
- * (lib/types.ts). `Direction` ha dovuto cambiare nome in `IconDirection`:
- * collideva con l'omonima enum dei messaggi di chat (sent/received) e le due
- * non potevano coesistere nello stesso file.
- *
- * @review - 2026-10-15
- * Le due enum sono tornate in questo pacchetto (`src/types.ts`, fonte di
- * verità): l'import relativo verso `packages/ui` scavalcava il confine di
- * pacchetto nel verso opposto alla dipendenza dichiarata (UI -> icone).
- * La UI le riesporta per retrocompatibilità.
- */
-/**
- * @review - 2026-08-10
- * "use client": da quando gli id interni degli SVG sono unici per istanza le
- * icone usano `useId`, e un hook non gira in un Server Component. Oggi le
- * renderizzano solo componenti client, quindi la direttiva non sposta nessun
- * confine - serve a evitare che il primo import lato server rompa la build con
- * un errore che punterebbe all'hook e non alla causa.
- */
 "use client"
 
 import { useId, type CSSProperties } from "react"
 import { IconDirection, WezyIcon } from "./lib/types"
+import { createWarnings } from "@virgositesdev/design-rules"
+
+const warn = createWarnings("Icon")
 
 /**
  * @review - 2026-08-10
@@ -72,9 +46,11 @@ function useIconId() {
 export interface IconProps {
   size?: number
   className?: string
+  style?: CSSProperties
   active?: boolean
   color?: string
   direction?: IconDirection
+  ignoreWarnings?: boolean
 }
 
 export function Wezy({
@@ -2796,6 +2772,9 @@ export function CloseIcon({ size = 24, color = "#3C3C3C" }: IconProps) {
   )
 }
 
+/**
+ * @deprecated use `Chevron` instead.
+ */
 export function ChevronRight({ size = 24, className, color = "#3C3C3C" }: IconProps) {
   return (
     <svg
@@ -2808,6 +2787,75 @@ export function ChevronRight({ size = 24, className, color = "#3C3C3C" }: IconPr
     >
       <path
         d="M5.19568 2.31503L5.19568 21.685C5.19568 23.7301 7.66857 24.7668 9.13875 23.3381L19.1048 13.6531C20.0376 12.7466 20.0376 11.2534 19.1048 10.3469L9.13874 0.661929C7.66857 -0.766793 5.19568 0.269947 5.19568 2.31503Z"
+        fill={color}
+      />
+    </svg>
+  )
+}
+
+export function Chevron({
+  size = 16,
+  className,
+  style,
+  direction = IconDirection.r,
+  color = "#3C3C3C",
+  ignoreWarnings,
+}: IconProps) {
+  const warnUser = () => {
+    warn({
+      id: "cmvatynws00032v6qn4204xem",
+      detail: "L'icona `Chevron` accetta come direzione solo `l`, `t`, `r` o `b`.",
+      ignoreWarnings,
+    })
+  }
+
+  let rotation
+  switch (direction) {
+    case IconDirection.tl:
+      warnUser
+      break
+    case IconDirection.tr:
+      warnUser
+      break
+    case IconDirection.bl:
+      warnUser
+      break
+    case IconDirection.br:
+      warnUser
+      break
+
+    case IconDirection.t:
+      rotation = 180
+      break
+    case IconDirection.r:
+      rotation = 270
+      break
+    case IconDirection.b:
+      rotation = 0
+      break
+    case IconDirection.l:
+      rotation = 90
+      break
+
+    case IconDirection.center:
+      warnUser
+      break
+
+    default:
+      warnUser
+  }
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      style={style}
+    >
+      <path
+        d="M2.89429 8.09521C1.64718 8.09541 1.02314 9.60297 1.90503 10.4849L7.00953 15.5903C7.55626 16.1371 8.44326 16.1371 8.99 15.5903L14.0955 10.4849C14.977 9.60287 14.3524 8.09522 13.1052 8.09522L2.89429 8.09521Z"
         fill={color}
       />
     </svg>

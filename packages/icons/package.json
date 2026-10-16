@@ -1,6 +1,6 @@
 {
   "name": "@virgositesdev/icons",
-  "version": "26.3.1",
+  "version": "26.3.2",
   "sideEffects": false,
   "license": "PROPRIETARY",
   "repository": {
@@ -63,7 +63,8 @@
     "react": ">=18"
   },
   "dependencies": {
-    "glob": "^13.0.6"
+    "glob": "^13.0.6",
+    "@virgositesdev/design-rules": "workspace:^"
   },
   "publishConfig": {
     "access": "restricted",

@@ -4,27 +4,26 @@ export const meta = {
     "@virgositesdev/ui e @virgositesdev/icons sono pubblicati su GitHub Packages e usati in diversi progetti: ecco le regole da seguire per le contribuzioni.",
 }
 
-
 ## Regole rapide
 
-- La repository è una monorepo di **Turborepo**, quindi ci sono 3 pacchetti: la documentazione 
-(`apps/test`, quella che stai guardando), pacchetto UI (`packages/ui`) e pacchetto icone (`packages/icons`).
+- La repository è una monorepo di **Turborepo**, quindi ci sono 3 pacchetti: la documentazione
+  (`apps/test`, quella che stai guardando), pacchetto UI (`packages/ui`) e pacchetto icone (`packages/icons`).
 - L'intera repository è gestita con `pnpm`, e bisogna continuare ad usare quello.
 - La build dei pacchetti e la pubblicazione è effettuata in automatico tramite
-GitHub Actions, non deve **MAI** essere effettuata al di fuori.
-- Perché il pacchetto buildi correttamente, è necessario (se ci sono modifiche ai due packages) 
-modificare la versione in `package.json` INTERNO DEL PACCHETTO **NON QUELLO DELLA MONOREPO**.
+  GitHub Actions, non deve **MAI** essere effettuata al di fuori.
+- Perché il pacchetto buildi correttamente, è necessario (se ci sono modifiche ai due packages)
+  modificare la versione in `package.json` INTERNO DEL PACCHETTO **NON QUELLO DELLA MONOREPO**.
 
 ### 1. Retro-compatibilità dei componenti
 
-I componenti devono sempre mantenere retrocompatibilità. Si può fare usando valori default che mantengono lo 
+I componenti devono sempre mantenere retrocompatibilità. Si può fare usando valori default che mantengono lo
 stesso comportamento del componente.
 Quando non fosse possibile, si prega di inserire un avviso nella documentazione:
 
 <Preview>
-<Callout tone="danger" title="Deprecation Warning">
-  Motivo della retrocompatibilità, con eventuali istruzioni su come adeguarsi.
-</Callout>
+  <Danger title="Deprecation Warning">
+    Motivo della retrocompatibilità, con eventuali istruzioni su come adeguarsi.
+  </Danger>
 </Preview>
 
 Per lo stesso motivo, va inserita una nota **JSDoc** per indicarlo:
@@ -50,18 +49,18 @@ Ad esempio: `26.2.1`
 
 La **`major version`** indica cambiamenti visivi, aggiunta o rimozione di componenti, deprecazioni, ...
 
-La **`minor version`** indica piccole correzioni, anche grafiche: risoluzione di glitch visivi, modifiche 
+La **`minor version`** indica piccole correzioni, anche grafiche: risoluzione di glitch visivi, modifiche
 non visibili, ...
 
 ### 3. documentazione
 
-La documentazione va tenuta aggiornata quando si effettuano cambiamenti. 
+La documentazione va tenuta aggiornata quando si effettuano cambiamenti.
 
 ### a\) aggiungere una pagina
 
 1. Aggiungere il file `mdx` alla sezione che ci interesa (`apps/test/content/[percorso]`).
-2. Rinominare il file `mdx` come il file `tsx` del componente: l'app si 
-arrangia a creare la route e la voce nella sidebar.
+2. Rinominare il file `mdx` come il file `tsx` del componente: l'app si
+   arrangia a creare la route e la voce nella sidebar.
 3. Pushare la commit e la documentazione si aggiorna in automatico.
 
 ### 4. Struttura dei componenti
@@ -72,24 +71,24 @@ Si prega di mantenere questa struttura dove possibile, per mantenere i component
 
 ```tsx
 /**
- * @copyright (c) [ANNO] VIRGO Srl. All rights reserved. 
- * 
+ * @copyright (c) [ANNO] VIRGO Srl. All rights reserved.
+ *
  * This source code is proprietary and confidential.
  * Unauthorized copying, distribution, modification, or use of this
  * file, via any medium, is strictly prohibited without the express
  * written permission of VIRGO Srl.
- * 
+ *
  * @author [tag github autore, ad esempio: @Riky04-theSwagOne]
  */
 ```
 
 #### b\) tipi specifici del componente
 
-I tipi e le enumerazioni che non ha senso mettere in `lib/types` (ad esempio sono utilizzati un unica volta) 
+I tipi e le enumerazioni che non ha senso mettere in `lib/types` (ad esempio sono utilizzati un unica volta)
 vanno messi all'interno dello stesso file:
 
 ```tsx
-type Tipo = 'opzione1' | 'opzione2'
+type Tipo = "opzione1" | "opzione2"
 
 enum Enumerazione {
   up,
@@ -111,7 +110,7 @@ export interface FunzioneProps {
 
 #### d\) documentazione della funzione
 
-Documentare sempre le funzioni usando `JSDoc`, inserendo almeno: breve spiegazione del componente, `@param` (uno per parametro, niente 
+Documentare sempre le funzioni usando `JSDoc`, inserendo almeno: breve spiegazione del componente, `@param` (uno per parametro, niente
 `param0` automatico di TS Server), `@return`, `@deprecated` (dove necessario) e `@example`:
 
 ```tsx
@@ -119,18 +118,18 @@ Documentare sempre le funzioni usando `JSDoc`, inserendo almeno: breve spiegazio
  * Bottone che scompare dopo un certo numero di click.
  * @param parametro1 string - Etichetta del bottone. Default `Ciao`.
  * @param parametro2 number - Numero di click prima che scompaia. Default `3`.
- * 
+ *
  * @deprecated `parametro2` sarà rinominato `clickNum`.
- * 
+ *
  * @return React.ReactNode
- * 
+ *
  * @example
  * <Funzione
  *    parametro1="Cliccami"
  *    parametro2={3}
  *  />
-*/
-export function Funzione({ parametro1, parametro2}: FunzioneProps) {
+ */
+export function Funzione({ parametro1, parametro2 }: FunzioneProps) {
   // CODICE
 }
 ```
@@ -139,3 +138,53 @@ export function Funzione({ parametro1, parametro2}: FunzioneProps) {
 
 Essendo la repository mantenuta da più persone, i commenti sono importanti. Si prega in ogni caso di evitare
 commenti troppo lunghi dove possibile, e di organizzarli in modo da renderli più leggibili.
+
+### 5. Gestione errori e Default
+
+È da preferire definire tutte le props come facoltative, e gestire gli errori all'interno della funzione.
+Ad esempio, alla seguente funzione:
+
+```tsx
+export interface FunctionProps {
+  prop1: string
+  notRequiredProp1: boolean?
+}
+
+function Function({ prop1, notRequiredProp1 }: FunctionProps) {
+  // codice
+}
+```
+
+è da preferire:
+
+```tsx
+export interface FunctionProps {
+  prop1?: string
+  notRequiredProp1?: boolean
+  ignoreWarnings?: boolean
+}
+
+const warn = createWarnings("NomeComponente")
+
+function Function({ prop1, notRequiredProp1, ignoreWarnings }: FunctionProps) {
+  if (image == undefined) {
+    warn({
+      ignoreWarnings,
+      id: "cmvapec5d00022v6q5ja8ue2c",
+      detail: "No `prop1` parameter was passed to the component.",
+    })
+    prop1 = "value1"
+  }
+  // resto del codice
+}
+```
+
+In questo modo, è possibile creare la struttura delle pagine senza dover inserire manualmente valori di mockup,
+per poi andare a definire il contenuto in seguito.
+
+<Warning>
+  Un'app con un warning attivo mostra warning in build locale e **NON BUILDA IN AMBIENTE
+  PRODUCTION**, a meno che non le venga passato `ignoreWarnings`.
+</Warning>
+
+Leggere l'[overview degli errori](http://localhost:3000/errors) per approfondimenti.

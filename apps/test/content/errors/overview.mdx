@@ -1,0 +1,58 @@
+export const meta = {
+  title: "Errors",
+  description:
+    "Il sistema di codici di @virgositesdev/design-rules: codici leggibili per le persone, CUID stabili per il codice.",
+}
+
+## Perché un codice
+
+I codici sono `VIRGO-DS` più tre cifre: la centinaia è la categoria (la pagina che lo documenta: `100`, `200`, …), le altre due la regola dentro la categoria (`201`, `202`, …). È ciò che si legge in console e ciò che si cerca: il messaggio inizia sempre dal codice, seguito dal link alla documentazione.
+
+## Perché anche un CUID
+
+Il codice è un'etichetta per le persone e come tale può cambiare (rinumerazioni, categorie che si spostano). L'CUID è invece l'identità stabile della regola: è ciò che si passa nelle chiamate, resta fermo per sempre e non viene mai riusato. In più è un'unione di letterali TypeScript, quindi l'editor lo autocompleta e un refuso diventa un errore di compilazione invece di un messaggio a vuoto. L'CUID di ogni errore è riportato nella sua pagina di categoria.
+
+<Note title="UUID vs CUID">
+  Il motivo per cui è stato scelto di utilizzare CUID invece di UUID è la resistenza alle
+  collisioni, la minore dimensione e la compatiblità con l'indicizzazione a DB.
+</Note>
+
+## Come sollevare un errore
+
+Il nome del componente si lega una volta sola per file con `createWarnings`, poi le chiamate prendono solo CUID ed eventuale dettaglio (una rilevazione davvero automatica non è affidabile: JS non offre introspezione del chiamante e gli stack trace sono minificati in produzione).
+
+```tsx
+import { createWarnings } from "@virgositesdev/design-rules"
+
+const warn = createWarnings("Section")
+
+warn({
+  id: "cmvapec5d00022v6q5ja8ue2c", // VIRGO-DS301
+  detail: "3 children, max 2",
+  ignoreWarnings,
+})
+```
+
+In sviluppo e preview la violazione scrive un `console.warn`, in produzione lancia un `Error` e blocca la build. Se la violazione è intenzionale, la prop `ignoreWarnings` sul componente la silenzia.
+
+## Come registrarne uno nuovo
+
+Si aggiunge una voce a `DESIGN_RULES` in `packages/design-rules/src/codes.ts`: CUID nuovo (generato con, ad esempio, [uuid.lol](https://www.uuid.lol/cuid)), messaggio breve in inglese, categoria e path della pagina. La pagina di categoria lo elenca da sola, senza altre modifiche. Due regole: **un CUID pubblicato non si cambia mai e un codice ritirato non si ricicla**.
+
+```ts
+"VIRGO-DS302": {
+  cuid: "…", // CUID generato
+  message: "Too many actions.",
+  docs: "/errors/300",
+  category: "300",
+},
+```
+
+## Dove punta il link Docs
+
+La base è la prima disponibile tra: parametro esplicito, `setDocsBaseUrl()` (chiamato una volta nel setup dell'app, funziona ovunque), `NEXT_PUBLIC_DOCS_BASE_URL`, `NEXT_PUBLIC_BASE_DOMAIN`, legacy `BASE_DOMAIN` (solo server). Senza nessuna, il link resta relativo e funziona in qualsiasi ambiente. La variabile va in `apps/test/.env.local`: Next carica gli env solo dalla cartella dell'app, mai da `packages/*`.
+
+<Note>
+  Nel browser arrivano solo le variabili `NEXT_PUBLIC_*` e Next le inietta all'avvio: dopo averne
+  aggiunta una, il dev server va riavviato.
+</Note>

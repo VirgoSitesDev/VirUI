@@ -1,6 +1,6 @@
 {
   "name": "@virgositesdev/ui",
-  "version": "26.4.0",
+  "version": "26.5.0",
   "license": "PROPRIETARY",
   "sideEffects": false,
   "repository": {
@@ -82,6 +82,7 @@
     "@dnd-kit/react": "^0.5.0",
     "@radix-ui/react-use-controllable-state": "^1.2.6",
     "@virgositesdev/icons": "workspace:^",
+    "@virgositesdev/design-rules": "workspace:^",
     "ai": "^6.0.206",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
