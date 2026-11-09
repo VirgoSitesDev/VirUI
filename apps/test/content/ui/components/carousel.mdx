@@ -113,26 +113,26 @@ const slides = [
 
 ## Props
 
-| Prop         | Tipo                      | Default | Note                                                  |
-| ------------ | ------------------------- | ------- | ----------------------------------------------------- |
-| `slides`     | `CarouselSlide[]`         | -       | Le schede, in ordine - minimo 1                       |
-| `index`      | `number`                  | -       | Indice corrente da uno `useState` esterno             |
-| `setIndex`   | `(index: number) => void` | -       | Il setter di quello `useState` - va con `index`       |
-| `autoScroll` | `boolean`                | `false` | Avanza da solo ogni `scrollMs` millisecondi           |
-| `scrollMs`   | `number`                  | `4000`  | Pausa fra uno scatto automatico e l'altro             |
-| `noOverlay`  | `boolean`                 | `false` | Toglie il velo nero fra immagine e testo              |
-| `height`     | `number`                  | `540`   | Altezza in pixel                                      |
+| Prop         | Tipo                      | Default | Note                                            |
+| ------------ | ------------------------- | ------- | ----------------------------------------------- |
+| `slides`     | `CarouselSlide[]`         | -       | Le schede, in ordine - minimo 1                 |
+| `index`      | `number`                  | -       | Indice corrente da uno `useState` esterno       |
+| `setIndex`   | `(index: number) => void` | -       | Il setter di quello `useState` - va con `index` |
+| `autoScroll` | `boolean`                 | `false` | Avanza da solo ogni `scrollMs` millisecondi     |
+| `scrollMs`   | `number`                  | `4000`  | Pausa fra uno scatto automatico e l'altro       |
+| `noOverlay`  | `boolean`                 | `false` | Toglie il velo nero fra immagine e testo        |
+| `height`     | `number`                  | `540`   | Altezza in pixel                                |
 
-| Campo di `CarouselSlide` | Tipo          | Note                                    |
-| ------------------------ | ------------- | --------------------------------------- |
-| `image`                  | `ReactNode`   | URL, `<img>` o `<svg>` - obbligatoria  |
-| `title`                  | `string`      | Anche piccolo sulle slide da `1/5`      |
-| `description`            | `string`      | Solo sulla prima, con ingresso animato  |
-| `content`                | `ReactNode`   | Sostituisce il blocco titolo/descrizione |
-| `href`                   | `string`      | Solo sulla prima; esclusivo con `onClick` |
-| `onClick`                | `() => void`  | Solo sulla prima; esclusivo con `href`  |
+| Campo di `CarouselSlide` | Tipo         | Note                                      |
+| ------------------------ | ------------ | ----------------------------------------- |
+| `image`                  | `ReactNode`  | URL, `<img>` o `<svg>` - obbligatoria     |
+| `title`                  | `string`     | Anche piccolo sulle slide da `1/5`        |
+| `description`            | `string`     | Solo sulla prima, con ingresso animato    |
+| `content`                | `ReactNode`  | Sostituisce il blocco titolo/descrizione  |
+| `href`                   | `string`     | Solo sulla prima; esclusivo con `onClick` |
+| `onClick`                | `() => void` | Solo sulla prima; esclusivo con `href`    |
 
 <Warning title="Immagini segnaposto negli esempi">
-  Le anteprime usano picsum.photos come segnaposto: in produzione passare
-  sempre URL propri, o le schede dipendono da un servizio di terzi.
+  Le anteprime usano picsum.photos come segnaposto: in produzione passare sempre URL propri, o le
+  schede dipendono da un servizio di terzi.
 </Warning>

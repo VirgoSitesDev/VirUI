@@ -20,6 +20,7 @@ import { Slider } from "@virgositesdev/ui/components/slider"
 import { SocialAccess } from "@virgositesdev/ui/components/social-access"
 import { notify } from "@virgositesdev/ui/lib/notifications"
 import { DynamicPrompt } from "@virgositesdev/ui/components/dynamic-prompt"
+import { Calendar } from "@virgositesdev/ui/components/calendar"
 
 /**
  * Le anteprime che hanno bisogno di stato o di gestori.
@@ -473,10 +474,7 @@ export function CarouselControlledDemo({ count = 4 }: { count?: number }) {
     <div className="flex w-full flex-col gap-3">
       <Carousel index={index} setIndex={setIndex} slides={slides} height={320} />
       <div className="flex items-center justify-center gap-3">
-        <Button
-          onClick={() => setIndex((i) => (i + count - 1) % count)}
-          variant="secondary"
-        >
+        <Button onClick={() => setIndex((i) => (i + count - 1) % count)} variant="secondary">
           Precedente
         </Button>
         <span className="font-mono text-sm text-muted-foreground">
@@ -515,7 +513,7 @@ export function CarouselClickDemo() {
         description: "Vale anche per me.",
       },
     ],
-    []
+    [],
   )
 
   return (
@@ -526,4 +524,50 @@ export function CarouselClickDemo() {
       </p>
     </div>
   )
+}
+
+export function CalendarDemo({ props }: { props?: "range" | "suggestions" | "back" }) {
+  const today = new Date()
+  switch (props) {
+    case "range":
+      return (
+        <div className="w-[385px] h-full">
+          <Calendar
+            isRange
+            selectedDate={[
+              new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2),
+              new Date(today.getFullYear(), today.getMonth(), today.getDate() + 4),
+            ]}
+          />
+        </div>
+      )
+    case "suggestions":
+      return (
+        <div className="w-[385px] h-full">
+          <Calendar
+            suggestedDates={[
+              { label: "Oggi", date: today },
+              {
+                label: "Domani",
+                date: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
+              },
+            ]}
+          />
+        </div>
+      )
+    case "back":
+      return (
+        <div className="w-[385px] h-full">
+          <Calendar
+            selectedDate={new Date(today.getFullYear() + 1, today.getMonth(), today.getDate())}
+          />
+        </div>
+      )
+    default:
+      return (
+        <div className="w-[385px]">
+          <Calendar />
+        </div>
+      )
+  }
 }

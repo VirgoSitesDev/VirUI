@@ -60,37 +60,37 @@
 
 :root {
   --card: oklch(1 0 0);
-  --card-foreground: #3C3C3C;
+  --card-foreground: #3c3c3c;
   --popover: oklch(1 0 0);
-  --popover-foreground: #3C3C3C;
-  --primary: #F20050;
+  --popover-foreground: #3c3c3c;
+  --primary: #f20050;
   --primary-foreground: oklch(0.969 0.015 12.422);
   --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: #3C3C3C;
+  --secondary-foreground: #3c3c3c;
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
-  --accent-foreground: #3C3C3C;
-  --destructive: #FF383C;
+  --accent-foreground: #3c3c3c;
+  --destructive: #ff383c;
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --chart-1: #F4DFEC;
-  --chart-2: #F39AB8;
-  --chart-3: #F20050;
-  --chart-4: #D70248;
-  --chart-5: #C50243;
+  --chart-1: #f4dfec;
+  --chart-2: #f39ab8;
+  --chart-3: #f20050;
+  --chart-4: #d70248;
+  --chart-5: #c50243;
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #D70248;
+  --sidebar-primary: #d70248;
   --sidebar-primary-foreground: oklch(0.969 0.015 12.422);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   --background: oklch(1 0 0);
-  --foreground: #3C3C3C;
+  --foreground: #3c3c3c;
 
   --warning: #edc603;
 }
@@ -98,34 +98,34 @@
 .dark {
   --background: #111111;
   --foreground: oklch(0.985 0 0);
-  --card: #2F2F2F;
+  --card: #2f2f2f;
   --card-foreground: oklch(0.985 0 0);
-  --popover: #2F2F2F;
+  --popover: #2f2f2f;
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #F20050;
+  --primary: #f20050;
   --primary-foreground: oklch(0.969 0.015 12.422);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: #2F2F2F;
+  --muted: #2f2f2f;
   --muted-foreground: oklch(0.708 0 0);
-  --accent: #2F2F2F;
+  --accent: #2f2f2f;
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: #FF383C;
+  --destructive: #ff383c;
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: #F4DFEC;
-  --chart-2: #F39AB8;
-  --chart-3: #F20050;
-  --chart-4: #D70248;
-  --chart-5: #C50243;
+  --chart-1: #f4dfec;
+  --chart-2: #f39ab8;
+  --chart-3: #f20050;
+  --chart-4: #d70248;
+  --chart-5: #c50243;
   --sidebar: #111111;
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #F20050;
+  --sidebar-primary: #f20050;
   --sidebar-primary-foreground: oklch(0.969 0.015 12.422);
-  --sidebar-accent: #2F2F2F;
+  --sidebar-accent: #2f2f2f;
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: #3C3C3C;
+  --sidebar-border: #3c3c3c;
   --sidebar-ring: oklch(0.556 0 0);
 }
 
@@ -186,17 +186,14 @@
 }
 
 /**
- * Il tab Code dentro <Preview>: un unico contenitore scrolla su entrambi gli
- * assi, così la barra orizzontale resta sempre sul bordo inferiore del
- * riquadro invece di stare alla fine del codice (raggiungibile solo dopo aver
- * scrollato tutto il verticale). Vince sul `overflow-y-auto` di
- * SandboxTabsContent: questo CSS non è in un layer, le utility Tailwind sì.
+ * Il tab Code dentro <Preview>: l'altezza segue il contenuto (è impilato
+ * nella stessa cella della preview, vedi Preview), quindi niente
+ * min-height/overflow forzati. La barra orizzontale sta in fondo al codice,
+ * che ora coincide con il bordo inferiore del riquadro.
  */
 .docs-code-tab {
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
 /**

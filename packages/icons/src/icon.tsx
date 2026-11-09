@@ -2796,7 +2796,6 @@ export function ChevronRight({ size = 24, className, color = "#3C3C3C" }: IconPr
 export function Chevron({
   size = 16,
   className,
-  style,
   direction = IconDirection.r,
   color = "#3C3C3C",
   ignoreWarnings,
@@ -2852,7 +2851,7 @@ export function Chevron({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      style={style}
+      style={{ transform: `rotate(${rotation}deg)` }}
     >
       <path
         d="M2.89429 8.09521C1.64718 8.09541 1.02314 9.60297 1.90503 10.4849L7.00953 15.5903C7.55626 16.1371 8.44326 16.1371 8.99 15.5903L14.0955 10.4849C14.977 9.60287 14.3524 8.09522 13.1052 8.09522L2.89429 8.09521Z"

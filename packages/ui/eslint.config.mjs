@@ -28,6 +28,14 @@ export default [
     },
   },
   {
-    ignores: ["dist/**", "node_modules/**", ".next/**", ".turbo/**"],
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      ".next/**",
+      ".turbo/**",
+      // Codice vendorizzato (react-day-picker, @date-fns/tz): di terzi, non
+      // segue le regole di questo package e va tenuto identico all'upstream.
+      "src/vendor/**",
+    ],
   },
 ];

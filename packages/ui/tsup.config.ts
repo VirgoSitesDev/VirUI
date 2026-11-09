@@ -4,14 +4,20 @@ import { glob } from 'glob'
 
 export default defineConfig({
   entry: glob.sync('src/**/*.{ts,tsx}', {
-    ignore: ['**/*.test.*', '**/*.stories.*'],
+    // `**/*.d.ts` serve per src/vendor: le dichiarazioni di react-day-picker e
+    // @date-fns/tz finirebbero altrimenti tra le entry, ma sono solo tipi da
+    // risolvere (tsc le copre con skipLibCheck) e il loro codice entra nel
+    // bundle di calendar.tsx come import relativi.
+    ignore: ['**/*.test.*', '**/*.stories.*', '**/*.d.ts'],
   }),
   format: ['esm', 'cjs'],
   dts: true,
   splitting: false,
   sourcemap: true,
   clean: true,
-  external: ['react', 'react-dom', 'next'],
+  // date-fns resta esterno: è già una dipendenza dichiarata del package e
+  // vendorizzare il calendario non deve duplicarla dentro dist/.
+  external: ['react', 'react-dom', 'next', 'date-fns', 'date-fns/*'],
   outDir: 'dist',
   // tsup compila solo .ts/.tsx: i fogli di stile (src/stylesheets/*.css) vanno
   // copiati a mano, altrimenti l'export "./stylesheets/*" -> "./dist/stylesheets/*"

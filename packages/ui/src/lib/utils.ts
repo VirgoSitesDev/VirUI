@@ -161,3 +161,36 @@ export async function deviceType() {
   }
   return "undefined"
 }
+
+/**
+ * Function that capitalizes the first letter
+ */
+
+export function capitalize(s: string) {
+  return s && String(s[0]).toUpperCase() + String(s).slice(1)
+}
+
+declare global {
+  interface Number {
+    roundUp(): number
+    roundDown(): number
+    round(): number
+    truncate(): number
+  }
+}
+
+Number.prototype.roundUp = function (this: number) {
+  return Math.ceil(this)
+}
+
+Number.prototype.roundDown = function (this: number) {
+  return Math.floor(this)
+}
+
+Number.prototype.round = function (this: number) {
+  return Math.round(this)
+}
+
+Number.prototype.truncate = function (this: number) {
+  return Math.trunc(this)
+}

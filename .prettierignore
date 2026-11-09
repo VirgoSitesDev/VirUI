@@ -10,3 +10,6 @@ dist
 build
 coverage
 pnpm-lock.yaml
+# Codice vendorizzato (react-day-picker, @date-fns/tz): sorgenti di terzi,
+# riscritte solo per gli import di @date-fns/tz, non vanno formattate.
+packages/ui/src/vendor

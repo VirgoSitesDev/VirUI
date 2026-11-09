@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Person, Team } from "@virgositesdev/ui/components/people"
+import { Calendar } from "@virgositesdev/ui/components/calendar"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -45,29 +45,7 @@ export default function PlaygroundPage() {
     /* ================== EDIT FROM HERE ================== */
   }
 
-  const roles = [
-    {
-      name: "Sindaco di Fermo e Messiah",
-      members: [
-        {
-          name: "Andrea Dipré",
-          contact: "sindaco@comunedifermo.gov.it",
-          image:
-            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPazu2WQqBSA5IF_-deHLXK6foKA2hNIgHh7C4vJvu9Q&s=10",
-        },
-      ],
-    },
-    {
-      name: "Sudditi",
-      members: [
-        {
-          name: "Tu",
-          contact: "coglione1.sudditi@comunedifermo.gov.it",
-          image: "https://media1.tenor.com/m/Q1VRv6clTvoAAAAd/you-yes-you.gif",
-        },
-      ],
-    },
-  ]
+  const [value, setValue] = useState<Date | [Date, Date] | undefined>(undefined)
   {
     /* ============== DO NOT EDIT FROM HERE =============== */
   }
@@ -86,13 +64,17 @@ export default function PlaygroundPage() {
       {/* ================== EDIT FROM HERE ================== */}
       {/* ==================================================== */}
 
-      <Section title="Person">
-        <Person ignoreWarnings />
+      <Section title="Internal state">
+        <div className="w-[385px]">
+          <Calendar isRange selectedDate={new Date()} />
+        </div>
       </Section>
 
-      <Section title="Team">
-        <Team ignoreWarnings />
-        <Team compressed ignoreWarnings />
+      <Section title="Controlled">
+        <div className="w-[385px]">
+          <Calendar isRange selectedDate={value} onSelectedChange={setValue} />
+        </div>
+        <span>Selected date is {value?.toLocaleString()}</span>
       </Section>
 
       {/* ==================================================== */}
