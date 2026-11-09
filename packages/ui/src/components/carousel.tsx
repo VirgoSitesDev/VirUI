@@ -110,7 +110,7 @@ function normIndex(v: number, n: number): number {
  * base in [0, n) and the position never leaves [-1, n].
  */
 function foldPosition(p: number, n: number): number {
-  return p === -1 || p === n ? normIndex(p, n) : p
+  return p < 0 || p >= n ? normIndex(p, n) : p
 }
 
 /** Offsets 1..n-1 are the visible neighbours (clickable); the rest stays at 0. */
@@ -338,8 +338,9 @@ function useCarouselLayout(n: number, pos: number, vw: number) {
      * zeroed by the browser while margins stayed put, leaking full gaps. */
     const unit = n >= 2 ? Math.max(0, (vw - gaps * GAP) / 5) : 0
     const cells: CellLayout[] = []
+    const k = Math.min(3, n - 1)
     const firstP = n <= 1 ? 0 : -1
-    const lastP = n <= 1 ? 0 : n + 3
+    const lastP = n <= 1 ? 0 : n - 1 + 2 * k
     for (let p = firstP; p <= lastP; p++) {
       const offset = p - pos
       const width = cellWidth(offset, n, unit, vw)
@@ -420,10 +421,9 @@ export function Carousel({
    */
   const goToOffset = useCallback(
     (offset: number) => {
-      const t = fold(pos) + offset
-      requestGo(t > n ? t - n : t)
+      requestGo(fold(pos) + offset)
     },
-    [fold, pos, n, requestGo],
+    [fold, pos, requestGo],
   )
 
   if (n === 0) return null
