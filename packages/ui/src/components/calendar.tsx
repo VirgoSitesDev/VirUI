@@ -22,7 +22,7 @@ const warn = createWarnings("Calendar")
 
 export interface CalendarProps {
   date?: Date
-  selectedDate?: Date | [Date, Date]
+  selectedDate?: Date | [Date, Date] | null
   onSelectedChange?: (value: Date | [Date, Date]) => void
   suggestedDates?: Array<{ label?: string; date: Date }>
   isDeadline?: boolean
@@ -63,9 +63,16 @@ export function Calendar({
   const [selectedDateState, setSelectedDate] = useState<Date | [Date, Date] | undefined>(
     selectedDate ?? undefined,
   )
-  const isControlled = selectedDate !== undefined
-  const selected = isControlled ? (selectedDate ?? undefined) : selectedDateState
-  // CONTROLLABLE
+  // Compared by day values, so an inline `new Date()` in the parent doesn't reset the state on every render
+  const selectedKey =
+    selectedDate == undefined ? "" : [selectedDate].flat().map(startOfDay).join(",")
+  const [prevSelectedKey, setPrevSelectedKey] = useState(selectedKey)
+  if (selectedKey !== prevSelectedKey) {
+    setPrevSelectedKey(selectedKey)
+    setSelectedDate(selectedDate ?? undefined)
+  }
+
+  const selected = selectedDateState
   const [viewDate, setViewDate] = useState(date)
   // INTERNAL
   const [hoveredDate, setHoveredDate] = useState<Date | undefined>(undefined)
