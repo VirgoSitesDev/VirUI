@@ -256,6 +256,12 @@ export const DESIGN_RULES = {
     docs: "/errors/300",
     category: "300",
   },
+  "VIRGO-DS303": {
+    cuid: "cmwdk1p3000002v6q5yowd5fu",
+    message: "Missing one or more props.",
+    docs: "/errors/300",
+    category: "300",
+  },
 } as const satisfies Record<string, DesignRule>
 
 /** Tutti i codici registrati, es. `VIRGO-DS301`. */
