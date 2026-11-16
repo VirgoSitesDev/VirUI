@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { Calendar } from "@virgositesdev/ui/components/calendar"
+import { Carousel } from "@virgositesdev/ui/components/carousel"
+import { useCarousel, CarouleMarco } from "@virgositesdev/ui/components/carousel2"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -45,7 +47,54 @@ export default function PlaygroundPage() {
     /* ================== EDIT FROM HERE ================== */
   }
 
-  const [value, setValue] = useState<Date | [Date, Date] | undefined>(undefined)
+  const slides = Array.from({ length: 20 }, (_, i) => ({
+    image: `https://loremflickr.com/320/240/${i}`,
+    // image: `https://d9x0j4yxg9m18.cloudfront.net/performer/e2d653e7-e83f-48bb-ae96-334af3455ab8.jpg`,
+    title: `Slide ${i + 1}`,
+    description: `La descrizione della slide ${i + 1}: si vede solo quando e' in primo piano.`,
+  }))
+
+  const slides2 = [
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf8mJdhd0Zj0py9PeloWG1xblSqr9wKZOQEXZeuBfbbTQNd2REXRqmBi0&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://img.redbull.com/images/c_limit,w_1500,h_1000/f_auto,q_auto/redbullcom/2023/10/26/hatws0pulmah0avzeqba/bello-figo-red-bull-posse",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRII_CjKkcVKa1KGqQ610pA73NGGqzSXm2VE2_f7jYbbWoyTTAU_XgYTw&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOgw3EtE5uTMvCfaUdgVsXlDjtFVfso_bFjL7kLs0xjtBvSy8X2tLyNCgy&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOgw3EtE5uTMvCfaUdgVsXlDjtFVfso_bFjL7kLs0xjtBvSy8X2tLyNCgy&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+  ]
+
+  const [mountedSlides, carouselControls] = useCarousel({ slides: slides2, mountedCount: 7 })
+
   {
     /* ============== DO NOT EDIT FROM HERE =============== */
   }
@@ -65,16 +114,7 @@ export default function PlaygroundPage() {
       {/* ==================================================== */}
 
       <Section title="Internal state">
-        <div className="w-[385px]">
-          <Calendar isRange selectedDate={new Date()} />
-        </div>
-      </Section>
-
-      <Section title="Controlled">
-        <div className="w-[385px]">
-          <Calendar isRange selectedDate={value} onSelectedChange={setValue} />
-        </div>
-        <span>Selected date is {value?.toLocaleString()}</span>
+        <CarouleMarco mountedSlides={mountedSlides} carouselControls={carouselControls} />
       </Section>
 
       {/* ==================================================== */}

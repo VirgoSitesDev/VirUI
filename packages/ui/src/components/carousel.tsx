@@ -1,3 +1,14 @@
+/**
+ * @copyright (c) 2026 VIRGO Srl. All rights reserved.
+ *
+ * This source code is proprietary and confidential.
+ * Unauthorized copying, distribution, modification, or use of this
+ * file, via any medium, is strictly prohibited without the express
+ * written permission of VIRGO Srl.
+ *
+ * @author @Riky04-theSwagOne
+ */
+
 "use client"
 
 import React, {
@@ -16,6 +27,9 @@ import React, {
 } from "react"
 import { Arrow } from "@virgositesdev/icons/icon"
 import { IconDirection } from "../lib/types"
+import { createWarnings } from "@virgositesdev/design-rules"
+
+const warn = createWarnings("Carousel")
 
 /**
  * Fixed-notch carousel.
@@ -82,7 +96,7 @@ export interface CarouselSlide {
 
 export interface CarouselProps {
   /** Slides to show. */
-  slides: CarouselSlide[]
+  slides?: CarouselSlide[]
   /** Controlled current index. Omit for uncontrolled mode. */
   index?: number
   /** Controlled index setter. */
@@ -95,6 +109,7 @@ export interface CarouselProps {
   noOverlay?: boolean
   /** Carousel height in px. Default `540`. */
   height?: number
+  ignoreWarnings?: boolean
 }
 
 /* -- Pure layout helpers (no React, no DOM) ------------------ */
@@ -403,7 +418,22 @@ export function Carousel({
   scrollMs = 4000,
   noOverlay = false,
   height = DEFAULT_HEIGHT,
+  ignoreWarnings,
 }: CarouselProps) {
+  if (slides == undefined || slides.length == 0) {
+    warn({
+      id: "cmwdk1p3000002v6q5yowd5fu",
+      detail: "`slides` must be defined and have at least one element.",
+      ignoreWarnings,
+    })
+
+    slides = Array.from({ length: 5 }, (_, i) => ({
+      image: `https://d9x0j4yxg9m18.cloudfront.net/performer/e2d653e7-e83f-48bb-ae96-334af3455ab8.jpg`,
+      title: `Slide ${i + 1}`,
+      description: `La descrizione della slide ${i + 1}: si vede solo quando e' in primo piano.`,
+    }))
+  }
+
   const n = slides.length
   const { pos, snap, fold, requestGo } = useLinearPosition({
     count: n,
