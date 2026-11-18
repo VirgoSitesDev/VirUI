@@ -470,3 +470,110 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 }
+/* NOTCH */
+
+/* Registered so the browser can interpolate it (an unregistered custom property would snap) */
+@property --notch {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+/* Appearance progress of the button: 0 = hidden, 1 = full size */
+@property --k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.notch-host {
+  --r: 20px; /* corner radius */
+  --notch-base: 50px; /* notch size on the main slide */
+  --notch-hover: 80px;
+  --border-w: 2px; /* constant: only its opacity is animated, never its size */
+  --border-color: #f20050;
+
+  --notch: 0px; /* every slot starts with no notch: a plain rounded rectangle */
+  --k: 0;
+
+  /* Radius of the notch's corners. It shrinks together with the notch (below 2 * --r the
+     arcs would overlap), so the shape stays valid on every frame of the 0 -> 50 growth */
+  --q: min(var(--r), calc(var(--notch) / 2));
+
+  transition:
+    --notch 400ms cubic-bezier(0.4, 0, 0.2, 1),
+    --k 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* The main slide grows its notch from 0 to the base size, and its button from 0 to full size */
+.notch-host[data-main] {
+  --notch: var(--notch-base);
+  --k: 1;
+}
+/* Hover counts only on the main slide, once it has finished moving (see `Slot`) */
+.notch-host[data-main][data-armed]:hover {
+  --notch: var(--notch-hover);
+}
+.notch-host[data-main][data-armed]:hover .notched-fill {
+  opacity: 1;
+}
+
+/* Outer layer: full shape. Holds the image, plus the pink fill that fades in on hover */
+.notched {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  --qc: var(--q); /* radius of the convex corners */
+  --qv: var(--q); /* radius of the concave corner (inner vertex of the notch) */
+}
+
+/* Pink layer over the outer image. Only the ring stays visible: the inner layer covers the rest */
+.notched-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--border-color);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+/* Inner layer: the same shape shrunk by `--border-w` on every side.
+   Shrinking a shape by `b`: convex radii become `q - b`, the concave one `q + b`,
+   while the notch size stays the same (the inset box already moves the edges) */
+.notched-inner {
+  position: absolute;
+  inset: var(--border-w);
+  overflow: hidden;
+  border-radius: max(0px, calc(var(--r) - var(--border-w)));
+  --qc: max(0px, calc(var(--q) - var(--border-w)));
+  --qv: calc(var(--q) + var(--border-w));
+}
+
+/* Shared by both layers: every `var()` is resolved on the element itself */
+.notched,
+.notched-inner {
+  --fill: linear-gradient(#000 0 0);
+  /* Overlap between tiles, avoids thin lines while `--notch` is fractional */
+  --o: 1px;
+  /* convex corner: black inside the circle, centered on the tile's bottom-left */
+  --arc-convex: radial-gradient(circle var(--qc) at 0 100%, #000 99%, #0000 100%);
+  /* concave corner: black outside the circle, centered on the tile's top-right */
+  --arc-concave: radial-gradient(circle var(--qv) at 100% 0, #0000 99%, #000 100%);
+
+  mask:
+    /* Body: everything left of the notch, below the top strip */
+    var(--fill) left 0 top calc(var(--qc) - var(--o)) / calc(100% - var(--notch))
+      calc(100% - var(--qc) + var(--o)),
+    /* Top: top strip, up to where the rounded corner starts */ var(--fill) left 0 top 0 /
+      calc(100% - var(--notch) - var(--qc) + var(--o)) var(--qc),
+    /* Convex rounded corner at the left of the notch */ var(--arc-convex) right var(--notch) top
+      0 / var(--qc) var(--qc),
+    /* Concave rounded corner at the inner vertex of the notch */ var(--arc-concave) right
+      calc(var(--notch) - var(--qv)) top calc(var(--notch) - var(--qv)) / calc(var(--qv) + var(--o))
+      calc(var(--qv) + var(--o)),
+    /* Under: strip below the notch, down to the bottom */ var(--fill) right
+      calc(var(--qc) - var(--o)) top var(--notch) / calc(var(--notch) - var(--qc) + 2 * var(--o))
+      calc(100% - var(--notch)),
+    /* Right: right edge below the notch's rounded corner */ var(--fill) right 0 bottom 0 /
+      calc(var(--qc) + var(--o)) calc(100% - var(--notch) - var(--qc) + var(--o)),
+    /* Convex rounded corner under the notch */ var(--arc-convex) right 0 top var(--notch) /
+      var(--qc) var(--qc);
+  mask-repeat: no-repeat;
+}

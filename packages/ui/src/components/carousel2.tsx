@@ -15,17 +15,22 @@
 "use client"
 
 import { Arrow } from "@virgositesdev/icons/icon"
+import { IconDirection } from "@virgositesdev/icons/types"
 import {
   cloneElement,
   CSSProperties,
   isValidElement,
+  memo,
   ReactNode,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react"
+import { useIsMobile } from "../hooks/hooks"
+import { cl } from "../lib/utils"
 
 type Slide = {
   // image of the slide. It can be a url or an `<img`/`<Image>` tag
@@ -54,17 +59,30 @@ export type MountedSlide = Slide & {
 }
 
 interface CarouselProps {
-  slides: Array<Slide>
+  mountedSlides: Array<MountedSlide>
+  carouselControls: CarouselControls
+  mountedCount?: number
 }
 
-export function Carousel({ slides }: CarouselProps) {}
+/**
+ * Carousel component
+ * @param mountedSlides
+ * @param carouselControls
+ * @returns
+ */
+export function Carousel({ mountedSlides, carouselControls }: CarouselProps) {
+  const isMobile = useIsMobile()
+  if (isMobile) {
+  }
+  return <CarouselDesktop mountedSlides={mountedSlides} carouselControls={carouselControls} />
+}
 
 interface SliderParams {
   slides: Array<Slide>
   mountedCount?: number
 }
 
-export function CarouleMarco({
+function CarouselDesktop({
   mountedSlides,
   carouselControls,
 }: {
@@ -72,67 +90,34 @@ export function CarouleMarco({
   carouselControls: CarouselControls
 }) {
   return (
-    <div className="flex flex-row w-full h-[540px] items-center gap-0 p-[10px] rounded-[32px] bg-virgo-gray-200">
-      {typeof mountedSlides[0].image == "string" ? (
-        <div
-          key={mountedSlides[0].key}
-          className="flex flex-row items-center basis-0 p-0 rounded-[20px] h-full overflow-hidden transition-[flex-basis,margin] duration-300"
-        >
-          <img src={mountedSlides[0].image} className="min-h-full min-w-full object-cover"></img>
-        </div>
-      ) : null}
-      {typeof mountedSlides[1].image == "string" ? (
-        <div
-          key={mountedSlides[1].key}
-          className="flex flex-row items-center basis-0 p-0 rounded-[20px] h-full overflow-hidden transition-[flex-basis,margin] duration-300"
-        >
-          <img src={mountedSlides[1].image} className="min-h-full min-w-full object-cover"></img>
-        </div>
-      ) : null}
-
-      {typeof mountedSlides[2].image == "string" ? (
-        <div
-          key={mountedSlides[2].key}
-          onClick={carouselControls.previous}
-          className="flex flex-row items-center basis-1/10 mr-[12px] rounded-[20px] h-full overflow-hidden transition-[flex-basis,margin] duration-300"
-        >
-          <img src={mountedSlides[2].image} className="min-h-full min-w-full object-cover"></img>
-        </div>
-      ) : null}
-      {typeof mountedSlides[3].image == "string" ? (
-        <div
-          key={mountedSlides[3].key}
-          className="flex flex-row items-center basis-3/5 mr-[12px] rounded-[20px] h-full overflow-hidden transition-[flex-basis,margin] duration-300"
-        >
-          <img src={mountedSlides[3].image} className="min-h-full min-w-full object-cover"></img>
-        </div>
-      ) : null}
-      {typeof mountedSlides[4].image == "string" ? (
-        <div
-          key={mountedSlides[4].key}
-          onClick={carouselControls.next}
-          className="flex flex-row items-center basis-1/5 mr-[12px] rounded-[20px] h-full overflow-hidden transition-[flex-basis,margin] duration-300"
-        >
-          <img src={mountedSlides[4].image} className="min-h-full min-w-full object-cover"></img>
-        </div>
-      ) : null}
-      {typeof mountedSlides[5].image == "string" ? (
-        <div
-          key={mountedSlides[5].key}
-          onClick={carouselControls.afterNext}
-          className="flex flex-row items-center basis-1/10 rounded-[20px] h-full overflow-hidden transition-[flex-basis,margin] duration-300"
-        >
-          <img src={mountedSlides[5].image} className="min-h-full min-w-full object-cover"></img>
-        </div>
-      ) : null}
-      {typeof mountedSlides[6].image == "string" ? (
-        <div
-          key={mountedSlides[6].key}
-          className="flex flex-row items-center basis-0 rounded-[20px] h-full overflow-hidden transition-[flex-basis,margin] duration-300"
-        >
-          <img src={mountedSlides[6].image} className="min-h-full min-w-full object-cover"></img>
-        </div>
-      ) : null}
+    <div className=" select-none **:select-none flex flex-row w-full h-[540px] items-center gap-0 p-[10px] rounded-[32px] bg-virgo-gray-200">
+      <Slot key={mountedSlides[0].key} slide={mountedSlides[0]} className="basis-0" />
+      <Slot key={mountedSlides[1].key} slide={mountedSlides[1]} className="basis-0" />
+      <Slot
+        key={mountedSlides[2].key}
+        slide={mountedSlides[2]}
+        className="basis-1/10 mr-[12px]"
+        onClick={carouselControls.previous}
+      />
+      <Slot
+        key={mountedSlides[3].key}
+        slide={mountedSlides[3]}
+        className="basis-3/5 mr-[12px]"
+        notched
+      />
+      <Slot
+        key={mountedSlides[4].key}
+        slide={mountedSlides[4]}
+        className="basis-1/5 mr-[12px]"
+        onClick={carouselControls.next}
+      />
+      <Slot
+        key={mountedSlides[5].key}
+        slide={mountedSlides[5]}
+        className="basis-1/10"
+        onClick={carouselControls.afterNext}
+      />
+      <Slot key={mountedSlides[6].key} slide={mountedSlides[6]} className="basis-0" />
     </div>
   )
 }
@@ -143,10 +128,8 @@ const mod = (n: number, m: number) => (m === 0 ? 0 : ((n % m) + m) % m)
 /**
  * Core
  */
-export function useCarousel({
-  slides,
-  mountedCount = 7,
-}: SliderParams): [Array<MountedSlide>, CarouselControls] {
+export function useCarousel({ slides }: SliderParams): [Array<MountedSlide>, CarouselControls] {
+  const MOUNTED_COUNT = 7
   // NOTE: the state `0` means that the slide `0` is mounted to mountedSlide `2`, as the `0` and the `1` are not visible
   const [index, setIndex] = useState(0)
 
@@ -164,7 +147,7 @@ export function useCarousel({
     // if there are no slides return none
     if (slides.length === 0) return []
     // done to make sure that, if there are less than 6 slides, they don't get repeated
-    const count = Math.min(mountedCount, slides.length + 1)
+    const count = Math.min(MOUNTED_COUNT, slides.length + 1)
     // The slides are displayed as `[ buffer, visible, visible, visible, visible, buffer ]`, so the
     // extremes never get displayed. The array compensates for this by populating as such:
     // `index-1  index   index+1  index+2  index+3`
@@ -175,7 +158,90 @@ export function useCarousel({
       result.push({ ...slides[mod(slideNumber, slides.length)], key: slideNumber })
     }
     return result
-  }, [slides, index, mountedCount, slides.length])
+  }, [slides, index, MOUNTED_COUNT, slides.length])
 
   return [mountedSlides, carouselControls]
+}
+
+/**
+ * Image layer. With `bleed` it grows by `--border-w` on every side: placed inside the inset
+ * inner layer it ends up exactly on top of the outer one, so the image never shifts or rescales
+ * when the border appears.
+ */
+function SlideImage({ image, bleed = false }: { image: React.ReactNode; bleed?: boolean }) {
+  return (
+    <div
+      className="absolute flex flex-row items-center"
+      style={{ inset: bleed ? "calc(-1 * var(--border-w))" : 0 }}
+    >
+      {typeof image === "string" ? (
+        <img src={image} className="select-none min-h-full min-w-full object-cover" />
+      ) : (
+        image
+      )}
+    </div>
+  )
+}
+
+function Slot({
+  slide,
+  className,
+  onClick,
+  notched = false,
+}: {
+  slide: MountedSlide
+  className: string
+  onClick?: () => void
+  notched?: boolean
+}) {
+  // Hover is enabled only after the slot reached the main position (unchanged)
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!notched) {
+      setArmed(false)
+      return
+    }
+    const id = setTimeout(() => setArmed(true), 300)
+    return () => clearTimeout(id)
+  }, [notched])
+
+  return (
+    <div
+      onClick={onClick}
+      className={cl(
+        className,
+        `cursor-pointer min-w-0 h-full overflow-hidden transition-[flex-basis,margin] duration-300`,
+      )}
+    >
+      {/* Owns the variables. Not masked, so the button can live in the cut corner */}
+      <div
+        className="notch-host relative h-full w-full"
+        data-main={notched ? "" : undefined}
+        data-armed={armed ? "" : undefined}
+      >
+        <div className="notched h-full w-full">
+          <SlideImage image={slide.image} />
+          <div className="notched-fill" />
+          <div className="notched-inner">
+            <SlideImage image={slide.image} bleed />
+          </div>
+        </div>
+
+        {/* Fixed position and size: it only scales with `--k` (0 -> 1 when the slide becomes main).
+            The diagonal slide only happens on hover, when the notch grows past its base size */}
+        <div
+          className="absolute flex flex-row items-center justify-center top-0 right-0 bg-virgo"
+          style={{
+            width: "calc(var(--notch-base) - var(--r) / 2)",
+            height: "calc(var(--notch-base) - var(--r) / 2)",
+            borderRadius: "calc(var(--r) - 10px)",
+            transform:
+              "translate(calc(-1 * max(0px, var(--notch) - var(--notch-base))), max(0px, calc(var(--notch) - var(--notch-base)))) scale(var(--k))",
+          }}
+        >
+          <Arrow direction={IconDirection.bl} size={16} color="#FDFDFD" />
+        </div>
+      </div>
+    </div>
+  )
 }

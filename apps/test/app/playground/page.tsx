@@ -2,8 +2,7 @@
 
 import { useState } from "react"
 import { Calendar } from "@virgositesdev/ui/components/calendar"
-import { Carousel } from "@virgositesdev/ui/components/carousel"
-import { useCarousel, CarouleMarco } from "@virgositesdev/ui/components/carousel2"
+import { useCarousel, Carousel } from "@virgositesdev/ui/components/carousel2"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -114,7 +113,7 @@ export default function PlaygroundPage() {
       {/* ==================================================== */}
 
       <Section title="Internal state">
-        <CarouleMarco mountedSlides={mountedSlides} carouselControls={carouselControls} />
+        <Carousel mountedSlides={mountedSlides} carouselControls={carouselControls} />
       </Section>
 
       {/* ==================================================== */}
