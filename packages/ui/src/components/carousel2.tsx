@@ -10,6 +10,10 @@
  *
  * @todo manca gestione caso slides tot < 7
  * @todo manca usare svg invece di div generico
+ *
+ * @todo error for > 2 tag
+ * @todo error for less than 7 mounted slides
+ * @todo error for onClick and href both defined
  */
 
 "use client"
@@ -39,6 +43,8 @@ type Slide = {
   title?: string
   // description displayed on the slide
   description?: string
+  // Tags shown in the top-left corner
+  tags?: Array<string>
   // arbitrary content inside the slide
   content?: React.ReactNode
   // url to go to when the user clicks on the slide
@@ -62,6 +68,7 @@ interface CarouselProps {
   mountedSlides: Array<MountedSlide>
   carouselControls: CarouselControls
   mountedCount?: number
+  noOverlay?: boolean
 }
 
 /**
@@ -70,11 +77,17 @@ interface CarouselProps {
  * @param carouselControls
  * @returns
  */
-export function Carousel({ mountedSlides, carouselControls }: CarouselProps) {
+export function Carousel({ mountedSlides, carouselControls, noOverlay }: CarouselProps) {
   const isMobile = useIsMobile()
   if (isMobile) {
   }
-  return <CarouselDesktop mountedSlides={mountedSlides} carouselControls={carouselControls} />
+  return (
+    <CarouselDesktop
+      mountedSlides={mountedSlides}
+      carouselControls={carouselControls}
+      noOverlay={noOverlay}
+    />
+  )
 }
 
 interface SliderParams {
@@ -85,39 +98,61 @@ interface SliderParams {
 function CarouselDesktop({
   mountedSlides,
   carouselControls,
+  noOverlay,
 }: {
   mountedSlides: Array<MountedSlide>
   carouselControls: CarouselControls
+  noOverlay?: boolean
 }) {
   return (
     <div className=" select-none **:select-none flex flex-row w-full h-[540px] items-center gap-0 p-[10px] rounded-[32px] bg-virgo-gray-200">
-      <Slot key={mountedSlides[0].key} slide={mountedSlides[0]} className="basis-0" />
-      <Slot key={mountedSlides[1].key} slide={mountedSlides[1]} className="basis-0" />
+      <Slot
+        key={mountedSlides[0].key}
+        slide={mountedSlides[0]}
+        className="basis-0"
+        noOverlay={noOverlay}
+      />
+      <Slot
+        key={mountedSlides[1].key}
+        slide={mountedSlides[1]}
+        className="basis-0"
+        noOverlay={noOverlay}
+      />
       <Slot
         key={mountedSlides[2].key}
         slide={mountedSlides[2]}
         className="basis-1/10 mr-[12px]"
         onClick={carouselControls.previous}
+        noOverlay={noOverlay}
       />
       <Slot
         key={mountedSlides[3].key}
         slide={mountedSlides[3]}
         className="basis-3/5 mr-[12px]"
-        notched
+        active
+        noOverlay={noOverlay}
       />
       <Slot
         key={mountedSlides[4].key}
         slide={mountedSlides[4]}
         className="basis-1/5 mr-[12px]"
         onClick={carouselControls.next}
+        secondary
+        noOverlay={noOverlay}
       />
       <Slot
         key={mountedSlides[5].key}
         slide={mountedSlides[5]}
         className="basis-1/10"
         onClick={carouselControls.afterNext}
+        noOverlay={noOverlay}
       />
-      <Slot key={mountedSlides[6].key} slide={mountedSlides[6]} className="basis-0" />
+      <Slot
+        key={mountedSlides[6].key}
+        slide={mountedSlides[6]}
+        className="basis-0"
+        noOverlay={noOverlay}
+      />
     </div>
   )
 }
@@ -154,7 +189,7 @@ export function useCarousel({ slides }: SliderParams): [Array<MountedSlide>, Car
     const result: Array<MountedSlide> = []
 
     for (let position = 0; position < count; position++) {
-      const slideNumber = index - 2 + position
+      const slideNumber = index - 3 + position
       result.push({ ...slides[mod(slideNumber, slides.length)], key: slideNumber })
     }
     return result
@@ -168,14 +203,25 @@ export function useCarousel({ slides }: SliderParams): [Array<MountedSlide>, Car
  * inner layer it ends up exactly on top of the outer one, so the image never shifts or rescales
  * when the border appears.
  */
-function SlideImage({ image, bleed = false }: { image: React.ReactNode; bleed?: boolean }) {
+function SlideImage({
+  image,
+  bleed = false,
+  noOverlay = false,
+}: {
+  image: React.ReactNode
+  bleed?: boolean
+  noOverlay?: boolean
+}) {
   return (
     <div
       className="absolute flex flex-row items-center"
       style={{ inset: bleed ? "calc(-1 * var(--border-w))" : 0 }}
     >
       {typeof image === "string" ? (
-        <img src={image} className="select-none min-h-full min-w-full object-cover" />
+        <img
+          src={image}
+          className={`select-none min-h-full min-w-full object-cover ${!noOverlay && "brightness-[80%]"}`}
+        />
       ) : (
         image
       )}
@@ -187,27 +233,39 @@ function Slot({
   slide,
   className,
   onClick,
-  notched = false,
+  noOverlay = false,
+  active = false,
+  secondary = false,
 }: {
   slide: MountedSlide
   className: string
   onClick?: () => void
-  notched?: boolean
+  noOverlay?: boolean
+  active?: boolean
+  secondary?: boolean
 }) {
   // Hover is enabled only after the slot reached the main position (unchanged)
   const [armed, setArmed] = useState(false)
   useEffect(() => {
-    if (!notched) {
+    if (!active) {
       setArmed(false)
       return
     }
     const id = setTimeout(() => setArmed(true), 300)
     return () => clearTimeout(id)
-  }, [notched])
+  }, [active])
+
+  const handleClick = () => {
+    if (slide.onClick) {
+      slide.onClick()
+    } else if (slide.href) {
+      window.location.href = slide.href
+    }
+  }
 
   return (
     <div
-      onClick={onClick}
+      onClick={active ? handleClick : onClick && onClick}
       className={cl(
         className,
         `cursor-pointer min-w-0 h-full overflow-hidden transition-[flex-basis,margin] duration-300`,
@@ -216,14 +274,14 @@ function Slot({
       {/* Owns the variables. Not masked, so the button can live in the cut corner */}
       <div
         className="notch-host relative h-full w-full"
-        data-main={notched ? "" : undefined}
+        data-main={active ? "" : undefined}
         data-armed={armed ? "" : undefined}
       >
-        <div className="notched h-full w-full">
-          <SlideImage image={slide.image} />
+        <div className={`notched h-full w-full`}>
+          <SlideImage image={slide.image} noOverlay={noOverlay} />
           <div className="notched-fill" />
           <div className="notched-inner">
-            <SlideImage image={slide.image} bleed />
+            <SlideImage image={slide.image} noOverlay={noOverlay} bleed />
           </div>
         </div>
 
@@ -241,6 +299,45 @@ function Slot({
         >
           <Arrow direction={IconDirection.bl} size={16} color="#FDFDFD" />
         </div>
+        {/* Inner content: title, description */}
+        {(slide.description || slide.title) && (
+          <div
+            className={`${active || secondary ? "w-fit" : "w-0"} overflow-hidden transition-all absolute left-[12px] bottom-[12px] flex flex-col max-w-[80%] h-fit max-h-[80%] gap-[12px] p-0`}
+          >
+            {slide.title && (
+              <span
+                role="heading"
+                className="font-ibm-plex-sans font-semibold text-[24px] text-virgo-gray-140 text-nowrap"
+              >
+                {slide.title}
+              </span>
+            )}
+            {slide.description && (
+              <span
+                className={`${active ? "h-fit" : "h-0"} overflow-hidden font-ibm-plex-sans font-regular text-[20px] text-virgo-gray-140 transition-all`}
+              >
+                {slide.description}
+              </span>
+            )}
+          </div>
+        )}
+        {/* Inner arbitrary content */}
+        {active && slide.content}
+        {/* Inner tags */}
+        {slide.tags && (
+          <div
+            className={`${active ? "w-fit" : "w-0"} overflow-hidden transition-all absolute top-[12px] left-[12px] flex flex-col gap-[4px]`}
+          >
+            {slide.tags.map((tag) => (
+              <div
+                key={tag}
+                className="flex flex-row w-fit h-fit items-center justify-center gap-[8px] px-[4px] py-[2px] rounded-[6px] bg-virgo font-ibm-plex-sans font-medium text-[12px] text-virgo-gray-120"
+              >
+                {tag}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )

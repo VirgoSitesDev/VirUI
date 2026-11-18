@@ -59,6 +59,8 @@ export default function PlaygroundPage() {
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf8mJdhd0Zj0py9PeloWG1xblSqr9wKZOQEXZeuBfbbTQNd2REXRqmBi0&s=10",
       title: "Bello Figo Gu",
       description: "Swag Descrizione",
+      tags: ["dio stracan", "dipré"],
+      href: "https://google.com",
     },
     {
       image:
