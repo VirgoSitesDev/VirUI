@@ -4,7 +4,7 @@ import * as React from "react"
 import { Apple, ChevronRight, Google, Microsoft } from "@virgositesdev/icons/icon"
 import { Accordion } from "@virgositesdev/ui/components/accordion"
 import { Button } from "@virgositesdev/ui/components/button"
-import { Carousel, type CarouselSlide } from "@virgositesdev/ui/components/carousel"
+import { Carousel, useCarousel } from "@virgositesdev/ui/components/carousel"
 import {
   DnDOverlay,
   DnDOverlayProvider,
@@ -406,58 +406,58 @@ export function DynamicPromptStreamingDemo() {
 }
 
 /**
- * Slide di prova per le anteprime del Carousel: immagini segnaposto da picsum,
- * titolo e descrizione su ognuna. In produzione si passano URL propri.
- */
-function carouselSlides(count: number): CarouselSlide[] {
-  return Array.from({ length: count }, (_, i) => ({
-    image: `https://picsum.photos/seed/carousel-${i}/900/540`,
-    title: `Slide ${i + 1}`,
-    description: `La descrizione della slide ${i + 1}: si vede solo quando e' in primo piano.`,
-  }))
-}
-
-/**
  * Anteprima base del Carousel, senza stato: il click sulle vicine fa avanzare
  * da solo, quindi per mostrarlo non serve nessun gestore - solo le slide.
  */
 export function CarouselDemo({
-  count = 3,
-  autoScroll = false,
-  scrollMs = 4000,
   noOverlay = false,
-  height = 320,
   customContent = false,
 }: {
-  count?: number
-  autoScroll?: boolean
-  scrollMs?: number
   noOverlay?: boolean
-  height?: number
   customContent?: boolean
 }) {
-  const slides = React.useMemo(() => {
-    const base = carouselSlides(count)
-    if (customContent && base[1]) {
-      base[1] = {
-        ...base[1],
-        content: (
-          <div className="rounded-[12px] bg-black/50 px-3 py-2 text-sm font-semibold text-white">
-            Contenuto libero: sostituisce il blocco titolo/descrizione.
-          </div>
-        ),
-      }
-    }
-    return base
-  }, [count, customContent])
+  const slides = [
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf8mJdhd0Zj0py9PeloWG1xblSqr9wKZOQEXZeuBfbbTQNd2REXRqmBi0&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+      tags: ["dio stracan", "dipré"],
+      href: "https://google.com",
+    },
+    {
+      image:
+        "https://img.redbull.com/images/c_limit,w_1500,h_1000/f_auto,q_auto/redbullcom/2023/10/26/hatws0pulmah0avzeqba/bello-figo-red-bull-posse",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRII_CjKkcVKa1KGqQ610pA73NGGqzSXm2VE2_f7jYbbWoyTTAU_XgYTw&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOgw3EtE5uTMvCfaUdgVsXlDjtFVfso_bFjL7kLs0xjtBvSy8X2tLyNCgy&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+  ]
+
+  const [mountedSlides, carouselControls] = useCarousel({ slides: slides, mountedCount: 7 })
 
   return (
     <Carousel
-      slides={slides}
-      autoScroll={autoScroll}
-      scrollMs={scrollMs}
+      mountedSlides={mountedSlides}
+      carouselControls={carouselControls}
       noOverlay={noOverlay}
-      height={height}
     />
   )
 }
@@ -466,63 +466,63 @@ export function CarouselDemo({
  * Carousel controllato: `index`/`setIndex` tengono lo stato fuori, i bottoni
  * sotto lo muovono con il modulo (il giro e' infinito, come il click interno).
  */
-export function CarouselControlledDemo({ count = 4 }: { count?: number }) {
-  const [index, setIndex] = React.useState(0)
-  const slides = React.useMemo(() => carouselSlides(count), [count])
+export function ControlledCarouselDemo({
+  noOverlay = false,
+  customContent = false,
+}: {
+  noOverlay?: boolean
+  customContent?: boolean
+}) {
+  const slides = [
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf8mJdhd0Zj0py9PeloWG1xblSqr9wKZOQEXZeuBfbbTQNd2REXRqmBi0&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+      tags: ["dio stracan", "dipré"],
+      href: "https://google.com",
+    },
+    {
+      image:
+        "https://img.redbull.com/images/c_limit,w_1500,h_1000/f_auto,q_auto/redbullcom/2023/10/26/hatws0pulmah0avzeqba/bello-figo-red-bull-posse",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRII_CjKkcVKa1KGqQ610pA73NGGqzSXm2VE2_f7jYbbWoyTTAU_XgYTw&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+    {
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOgw3EtE5uTMvCfaUdgVsXlDjtFVfso_bFjL7kLs0xjtBvSy8X2tLyNCgy&s=10",
+      title: "Bello Figo Gu",
+      description: "Swag Descrizione",
+    },
+  ]
+
+  const [mountedSlides, carouselControls] = useCarousel({ slides: slides, mountedCount: 7 })
 
   return (
-    <div className="flex w-full flex-col gap-3">
-      <Carousel index={index} setIndex={setIndex} slides={slides} height={320} />
-      <div className="flex items-center justify-center gap-3">
-        <Button onClick={() => setIndex((i) => (i + count - 1) % count)} variant="secondary">
-          Precedente
-        </Button>
-        <span className="font-mono text-sm text-muted-foreground">
-          {index + 1} / {count}
-        </span>
-        <Button onClick={() => setIndex((i) => (i + 1) % count)} variant="secondary">
-          Successiva
-        </Button>
+    <>
+      <Carousel
+        noOverlay={noOverlay}
+        mountedSlides={mountedSlides}
+        carouselControls={carouselControls}
+      />
+      <div className="flex flex-row gap-4 items-center justify-center">
+        <Button onClick={carouselControls.previous}>Precedente</Button>
+        <Button onClick={() => carouselControls.set(4)}>Set 4</Button>
+        <Button onClick={carouselControls.next}>Successiva</Button>
       </div>
-    </div>
-  )
-}
-
-/**
- * Solo la slide in primo piano conserva `onClick`: qui conta i click su di
- * lei, mentre cliccare le vicine le porta in primo piano senza contare nulla.
- */
-export function CarouselClickDemo() {
-  const [hits, setHits] = React.useState(0)
-  const slides = React.useMemo<CarouselSlide[]>(
-    () => [
-      {
-        image: "https://picsum.photos/seed/carousel-click/900/540",
-        title: "Cliccami",
-        description: "Sono in primo piano: il mio onClick funziona.",
-        onClick: () => setHits((n) => n + 1),
-      },
-      {
-        image: "https://picsum.photos/seed/carousel-1/900/540",
-        title: "Vicina",
-        description: "Cliccami e prendo il posto della prima.",
-      },
-      {
-        image: "https://picsum.photos/seed/carousel-2/900/540",
-        title: "Lontana",
-        description: "Vale anche per me.",
-      },
-    ],
-    [],
-  )
-
-  return (
-    <div className="flex w-full flex-col gap-3">
-      <Carousel slides={slides} height={320} />
-      <p className="text-center text-sm text-muted-foreground">
-        Click sulla slide in primo piano: {hits}
-      </p>
-    </div>
+    </>
   )
 }
 

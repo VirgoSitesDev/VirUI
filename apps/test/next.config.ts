@@ -11,10 +11,6 @@ const nextConfig: NextConfig = {
   // route dinamiche: l'estensione va comunque dichiarata perché la pipeline MDX
   // si attivi anche sugli import.
   pageExtensions: ["ts", "tsx", "md", "mdx"],
-}
-
-// next.config.js
-module.exports = {
   allowedDevOrigins: ["100.97.200.67"],
 }
 

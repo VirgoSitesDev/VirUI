@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Calendar } from "@virgositesdev/ui/components/calendar"
-import { useCarousel, Carousel } from "@virgositesdev/ui/components/carousel2"
+import { useCarousel, Carousel } from "@virgositesdev/ui/components/carousel"
 import { Button } from "@virgositesdev/ui/components/button"
 
 /**
@@ -89,8 +89,8 @@ export default function PlaygroundPage() {
     },
   ]
 
-  const [mountedSlides, carouselControls] = useCarousel({ slides: slides2, mountedCount: 7 })
-  const [mountedSlides2, carouselControls2] = useCarousel({ slides: slides2, mountedCount: 7 })
+  const [mountedSlides, carouselControls] = useCarousel({ slides: slides2 })
+  const [mountedSlides2, carouselControls2] = useCarousel({ slides: slides2 })
 
   {
     /* ============== DO NOT EDIT FROM HERE =============== */
