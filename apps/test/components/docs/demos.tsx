@@ -545,6 +545,7 @@ export function CalendarDemo({ props }: { props?: "range" | "suggestions" | "bac
       return (
         <div className="w-[385px] h-full">
           <Calendar
+            ignoreWarnings
             suggestedDates={[
               { label: "Oggi", date: today },
               {
