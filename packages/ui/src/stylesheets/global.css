@@ -512,6 +512,12 @@
 .notch-host[data-main][data-armed]:hover {
   --notch: var(--notch-hover);
 }
+
+/* Mobile: border on the active slide while the carousel is at rest (touch has no hover) */
+.notch-host[data-border] .notched-fill {
+  opacity: 1;
+}
+
 .notch-host[data-main][data-armed]:hover .notched-fill {
   opacity: 1;
 }

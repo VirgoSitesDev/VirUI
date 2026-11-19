@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Calendar } from "@virgositesdev/ui/components/calendar"
 import { useCarousel, Carousel } from "@virgositesdev/ui/components/carousel2"
+import { Button } from "@virgositesdev/ui/components/button"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -86,15 +87,10 @@ export default function PlaygroundPage() {
       title: "Bello Figo Gu",
       description: "Swag Descrizione",
     },
-    {
-      image:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOgw3EtE5uTMvCfaUdgVsXlDjtFVfso_bFjL7kLs0xjtBvSy8X2tLyNCgy&s=10",
-      title: "Bello Figo Gu",
-      description: "Swag Descrizione",
-    },
   ]
 
   const [mountedSlides, carouselControls] = useCarousel({ slides: slides2, mountedCount: 7 })
+  const [mountedSlides2, carouselControls2] = useCarousel({ slides: slides2, mountedCount: 7 })
 
   {
     /* ============== DO NOT EDIT FROM HERE =============== */
@@ -114,8 +110,25 @@ export default function PlaygroundPage() {
       {/* ================== EDIT FROM HERE ================== */}
       {/* ==================================================== */}
 
-      <Section title="Internal state">
+      <Section title="Desktop">
         <Carousel mountedSlides={mountedSlides} carouselControls={carouselControls} />
+        <div className="flex flex-row gap-4 items-center justify-center">
+          <Button onClick={carouselControls.previous}>Precedente</Button>
+          <Button onClick={() => carouselControls.set(4)}>Set 4</Button>
+          <Button onClick={carouselControls.next}>Successiva</Button>
+        </div>
+      </Section>
+      <Section title="Mobile">
+        <Carousel
+          view="mobile"
+          mountedSlides={mountedSlides2}
+          carouselControls={carouselControls2}
+        />
+        <div className="flex flex-row gap-4 items-center justify-center">
+          <Button onClick={carouselControls2.previous}>Precedente</Button>
+          <Button onClick={() => carouselControls2.set(4)}>Set 4</Button>
+          <Button onClick={carouselControls2.next}>Successiva</Button>
+        </div>
       </Section>
 
       {/* ==================================================== */}

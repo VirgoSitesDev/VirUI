@@ -14,6 +14,9 @@
  * @todo error for > 2 tag
  * @todo error for less than 7 mounted slides
  * @todo error for onClick and href both defined
+ *
+ * @todo glitch grafico del pallino rosa che rimane in alto a destra
+ * @todo testo descrizione fa wrap durante l'uscita
  */
 
 "use client"
@@ -67,8 +70,8 @@ export type MountedSlide = Slide & {
 interface CarouselProps {
   mountedSlides: Array<MountedSlide>
   carouselControls: CarouselControls
-  mountedCount?: number
   noOverlay?: boolean
+  view?: "mobile" | "desktop"
 }
 
 /**
@@ -77,9 +80,16 @@ interface CarouselProps {
  * @param carouselControls
  * @returns
  */
-export function Carousel({ mountedSlides, carouselControls, noOverlay }: CarouselProps) {
+export function Carousel({ mountedSlides, carouselControls, noOverlay, view }: CarouselProps) {
   const isMobile = useIsMobile()
-  if (isMobile) {
+  if ((isMobile && view == undefined) || view == "mobile") {
+    return (
+      <CarouselMobile
+        mountedSlides={mountedSlides}
+        carouselControls={carouselControls}
+        noOverlay={noOverlay}
+      />
+    )
   }
   return (
     <CarouselDesktop
@@ -95,64 +105,268 @@ interface SliderParams {
   mountedCount?: number
 }
 
-function CarouselDesktop({
-  mountedSlides,
-  carouselControls,
-  noOverlay,
-}: {
-  mountedSlides: Array<MountedSlide>
-  carouselControls: CarouselControls
-  noOverlay?: boolean
-}) {
+// ======================================================================================
+// ======================================================================================
+// ======================================= MOBILE =======================================
+// ======================================================================================
+// ======================================================================================
+
+// Position of the active slide inside `mountedSlides`
+const ACTIVE_POSITION = 3
+
+// How long the scroll must stay still before it counts as "snapped"
+const SETTLE_MS = 70
+
+// Max time to wait for a smooth scroll started by the controls before jumping there instantly
+const ANIMATION_TIMEOUT_MS = 1000
+
+// `scrollLeft` that puts `el` at the center of `container`
+const centerScrollLeft = (container: HTMLElement, el: HTMLElement) =>
+  el.offsetLeft - (container.clientWidth - el.clientWidth) / 2
+
+function CarouselMobile({ mountedSlides, carouselControls, noOverlay }: CarouselProps) {
+  const COMMON_CLASS = "!w-[90%] shrink-0 snap-center"
+
+  const containerRef = useRef<HTMLDivElement>(null)
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const animationFrame = useRef(0)
+
+  // false from the first scroll event until the scroll stops: hides the border meanwhile
+  const [settled, setSettled] = useState(true)
+
+  // Key of the slide the user is looking at. It differs from the active key only between
+  // "the window moved" and "the scroll caught up": that gap is what gets animated.
+  const viewedKey = useRef<number | undefined>(undefined)
+
+  // true while a smooth scroll started by the controls is still running
+  const animating = useRef(false)
+  const animationDeadline = useRef(0)
+
+  // Scroll events caused by our own instant `scrollLeft` writes must not count as a swipe
+  const ignoreScrollUntil = useRef(0)
+
+  // Latest props, readable from timers without making them stale
+  const latest = useRef({ mountedSlides, carouselControls })
+  latest.current = { mountedSlides, carouselControls }
+
+  const activeKey = mountedSlides[ACTIVE_POSITION]?.key
+
+  // Ends the controls' animation and gives the snap back to the browser.
+  // The snap is turned off while animating because `scroll-snap-type: mandatory` can make
+  // the browser drop or cut a programmatic smooth scroll.
+  const endAnimation = () => {
+    animating.current = false
+    cancelAnimationFrame(animationFrame.current)
+    if (containerRef.current) containerRef.current.style.scrollSnapType = ""
+  }
+
+  // The window moved (swipe committed, or next/previous/set called from outside).
+  // Layout effect = before paint, so the realignment is never visible.
+  useLayoutEffect(() => {
+    const container = containerRef.current
+    if (!container || activeKey === undefined) return
+    const slots = Array.from(container.children) as Array<HTMLElement>
+    const active = slots[ACTIVE_POSITION]
+    if (!active) return
+
+    // Where did the slide the user was looking at end up after the window moved?
+    const from =
+      viewedKey.current === undefined
+        ? -1
+        : mountedSlides.findIndex((s) => s.key === viewedKey.current)
+
+    ignoreScrollUntil.current = performance.now() + 50
+
+    if (from === -1 || from === ACTIVE_POSITION) {
+      // First mount, a `set` that jumped outside the window, or a swipe that just committed
+      // (the slide being viewed IS the new active one): center instantly, nothing to animate
+      endAnimation()
+      container.scrollLeft = centerScrollLeft(container, active)
+    } else {
+      // Controls moved the window. The DOM order changed, so first put the scroll back on the
+      // slide the user was looking at (instant, so nothing visibly moves)...
+      container.scrollLeft = centerScrollLeft(container, slots[from])
+
+      animating.current = true
+      animationDeadline.current = performance.now() + ANIMATION_TIMEOUT_MS
+      setSettled(false)
+      container.style.scrollSnapType = "none"
+
+      // ...then slide to the new active one, in the next frame: the browser must first
+      // apply the instant position, otherwise it can swallow the smooth scroll
+      cancelAnimationFrame(animationFrame.current)
+      animationFrame.current = requestAnimationFrame(() => {
+        const target = container.children[ACTIVE_POSITION] as HTMLElement | undefined
+        if (!target) return
+        container.scrollTo({ left: centerScrollLeft(container, target), behavior: "smooth" })
+      })
+
+      // Fallback: if the scroll produces no events (reduced motion, dropped animation),
+      // `settle` still runs and finishes the job
+      clearTimeout(settleTimer.current)
+      settleTimer.current = setTimeout(settle, SETTLE_MS * 2)
+    }
+
+    viewedKey.current = activeKey
+  }, [activeKey])
+
+  // The scroll stopped: commit the swipe (if any) and show the border again
+  const settle = () => {
+    const container = containerRef.current
+    if (!container) return
+    const { mountedSlides, carouselControls } = latest.current
+
+    if (animating.current) {
+      const target = container.children[ACTIVE_POSITION] as HTMLElement | undefined
+      if (target) {
+        const offBy = Math.abs(container.scrollLeft - centerScrollLeft(container, target))
+        if (offBy > 2) {
+          if (performance.now() < animationDeadline.current) {
+            // Still travelling (a smooth scroll can pause for a frame or two): check again later
+            settleTimer.current = setTimeout(settle, SETTLE_MS)
+            return
+          }
+          // The smooth scroll never got there: go there instantly
+          ignoreScrollUntil.current = performance.now() + 50
+          container.scrollLeft = centerScrollLeft(container, target)
+        }
+      }
+      endAnimation()
+    }
+
+    // Slot whose center is closest to the center of the container
+    const center = container.scrollLeft + container.clientWidth / 2
+    let nearest = ACTIVE_POSITION
+    let nearestDistance = Infinity
+    Array.from(container.children).forEach((el, position) => {
+      const child = el as HTMLElement
+      const distance = Math.abs(child.offsetLeft + child.clientWidth / 2 - center)
+      if (distance < nearestDistance) {
+        nearest = position
+        nearestDistance = distance
+      }
+    })
+
+    // Keys are consecutive, so the difference is exactly the number of steps to take
+    const delta = nearest - ACTIVE_POSITION
+    if (delta !== 0) {
+      viewedKey.current = mountedSlides[nearest].key
+      for (let i = 0; i < Math.abs(delta); i++) {
+        if (delta > 0) carouselControls.next()
+        else carouselControls.previous()
+      }
+    }
+
+    setSettled(true)
+  }
+
+  const handleScroll = () => {
+    if (performance.now() < ignoreScrollUntil.current) return
+    // First scroll event of the swipe: hide the border right away (no-op if already false)
+    setSettled(false)
+    clearTimeout(settleTimer.current)
+    settleTimer.current = setTimeout(settle, SETTLE_MS)
+  }
+
+  useEffect(
+    () => () => {
+      clearTimeout(settleTimer.current)
+      cancelAnimationFrame(animationFrame.current)
+    },
+    [],
+  )
+
+  return (
+    <div
+      ref={containerRef}
+      onScroll={handleScroll}
+      // The user grabbed the carousel: stop the programmatic animation and give the snap back
+      onTouchStart={endAnimation}
+      className="relative snap-x snap-mandatory flex flex-row w-full h-[342px] gap-[12px] p-0 overflow-x-scroll [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {mountedSlides.map((slide, position) => (
+        <Slot
+          key={slide.key}
+          slide={slide}
+          className={COMMON_CLASS}
+          active={position === ACTIVE_POSITION}
+          secondary={position === ACTIVE_POSITION + 1}
+          onClick={
+            position === 2
+              ? carouselControls.previous
+              : position === 4
+                ? carouselControls.next
+                : position === 5
+                  ? carouselControls.afterNext
+                  : undefined
+          }
+          noOverlay={noOverlay}
+          settled={settled}
+          restBorder
+        />
+      ))}
+    </div>
+  )
+}
+
+// =======================================================================================
+// =======================================================================================
+// ======================================= DESKTOP =======================================
+// =======================================================================================
+// =======================================================================================
+
+function CarouselDesktop({ mountedSlides, carouselControls, noOverlay }: CarouselProps) {
   return (
     <div className=" select-none **:select-none flex flex-row w-full h-[540px] items-center gap-0 p-[10px] rounded-[32px] bg-virgo-gray-200">
-      <Slot
-        key={mountedSlides[0].key}
-        slide={mountedSlides[0]}
-        className="basis-0"
-        noOverlay={noOverlay}
-      />
-      <Slot
-        key={mountedSlides[1].key}
-        slide={mountedSlides[1]}
-        className="basis-0"
-        noOverlay={noOverlay}
-      />
-      <Slot
-        key={mountedSlides[2].key}
-        slide={mountedSlides[2]}
-        className="basis-1/10 mr-[12px]"
-        onClick={carouselControls.previous}
-        noOverlay={noOverlay}
-      />
-      <Slot
-        key={mountedSlides[3].key}
-        slide={mountedSlides[3]}
-        className="basis-3/5 mr-[12px]"
-        active
-        noOverlay={noOverlay}
-      />
-      <Slot
-        key={mountedSlides[4].key}
-        slide={mountedSlides[4]}
-        className="basis-1/5 mr-[12px]"
-        onClick={carouselControls.next}
-        secondary
-        noOverlay={noOverlay}
-      />
-      <Slot
-        key={mountedSlides[5].key}
-        slide={mountedSlides[5]}
-        className="basis-1/10"
-        onClick={carouselControls.afterNext}
-        noOverlay={noOverlay}
-      />
-      <Slot
-        key={mountedSlides[6].key}
-        slide={mountedSlides[6]}
-        className="basis-0"
-        noOverlay={noOverlay}
-      />
+      <div className=" select-none **:select-none flex flex-row w-full h-full items-center gap-0 rounded-[22px] bg-virgo-gray-200 overflow-hidden">
+        <Slot
+          key={mountedSlides[0].key}
+          slide={mountedSlides[0]}
+          className="basis-0"
+          noOverlay={noOverlay}
+        />
+        <Slot
+          key={mountedSlides[1].key}
+          slide={mountedSlides[1]}
+          className="basis-0"
+          noOverlay={noOverlay}
+        />
+        <Slot
+          key={mountedSlides[2].key}
+          slide={mountedSlides[2]}
+          className="basis-1/10 mr-[12px]"
+          onClick={carouselControls.previous}
+          noOverlay={noOverlay}
+        />
+        <Slot
+          key={mountedSlides[3].key}
+          slide={mountedSlides[3]}
+          className="basis-3/5 mr-[12px]"
+          active
+          noOverlay={noOverlay}
+        />
+        <Slot
+          key={mountedSlides[4].key}
+          slide={mountedSlides[4]}
+          className="basis-1/5 mr-[12px]"
+          onClick={carouselControls.next}
+          secondary
+          noOverlay={noOverlay}
+        />
+        <Slot
+          key={mountedSlides[5].key}
+          slide={mountedSlides[5]}
+          className="basis-1/10"
+          onClick={carouselControls.afterNext}
+          noOverlay={noOverlay}
+        />
+        <Slot
+          key={mountedSlides[6].key}
+          slide={mountedSlides[6]}
+          className="basis-0"
+          noOverlay={noOverlay}
+        />
+      </div>
     </div>
   )
 }
@@ -163,8 +377,8 @@ const mod = (n: number, m: number) => (m === 0 ? 0 : ((n % m) + m) % m)
 /**
  * Core
  */
+const MOUNTED_COUNT = 7
 export function useCarousel({ slides }: SliderParams): [Array<MountedSlide>, CarouselControls] {
-  const MOUNTED_COUNT = 7
   // NOTE: the state `0` means that the slide `0` is mounted to mountedSlide `2`, as the `0` and the `1` are not visible
   const [index, setIndex] = useState(0)
 
@@ -173,7 +387,13 @@ export function useCarousel({ slides }: SliderParams): [Array<MountedSlide>, Car
       next: () => setIndex((i) => i + 1),
       afterNext: () => setIndex((i) => i + 2),
       previous: () => setIndex((i) => i - 1),
-      set: (n) => setIndex(mod(n - 1, slides.length)),
+      set: (n) =>
+        setIndex((i) => {
+          if (slides.length === 0) return i
+          let delta = mod(n - i, slides.length)
+          if (delta > slides.length / 2) delta -= slides.length
+          return i + delta
+        }),
     }),
     [slides.length],
   )
@@ -181,19 +401,17 @@ export function useCarousel({ slides }: SliderParams): [Array<MountedSlide>, Car
   const mountedSlides = useMemo(() => {
     // if there are no slides return none
     if (slides.length === 0) return []
-    // done to make sure that, if there are less than 6 slides, they don't get repeated
-    const count = Math.min(MOUNTED_COUNT, slides.length + 1)
     // The slides are displayed as `[ buffer, visible, visible, visible, visible, buffer ]`, so the
     // extremes never get displayed. The array compensates for this by populating as such:
     // `index-1  index   index+1  index+2  index+3`
     const result: Array<MountedSlide> = []
 
-    for (let position = 0; position < count; position++) {
+    for (let position = 0; position < MOUNTED_COUNT; position++) {
       const slideNumber = index - 3 + position
       result.push({ ...slides[mod(slideNumber, slides.length)], key: slideNumber })
     }
     return result
-  }, [slides, index, MOUNTED_COUNT, slides.length])
+  }, [slides, index])
 
   return [mountedSlides, carouselControls]
 }
@@ -236,6 +454,8 @@ function Slot({
   noOverlay = false,
   active = false,
   secondary = false,
+  settled = true,
+  restBorder = false,
 }: {
   slide: MountedSlide
   className: string
@@ -243,17 +463,24 @@ function Slot({
   noOverlay?: boolean
   active?: boolean
   secondary?: boolean
+  // false while the carousel is being scrolled (only matters with `restBorder`)
+  settled?: boolean
+  // mobile: the border is shown on the active slide at rest instead of on hover
+  restBorder?: boolean
 }) {
-  // Hover is enabled only after the slot reached the main position (unchanged)
+  const isMobile = useIsMobile()
+
+  // Hover is enabled only after the slot reached the main position.
+  // Never armed with `restBorder`: touch has no hover (and `:hover` sticks after a tap)
   const [armed, setArmed] = useState(false)
   useEffect(() => {
-    if (!active) {
+    if (!active || restBorder) {
       setArmed(false)
       return
     }
     const id = setTimeout(() => setArmed(true), 300)
     return () => clearTimeout(id)
-  }, [active])
+  }, [active, restBorder])
 
   const handleClick = () => {
     if (slide.onClick) {
@@ -268,7 +495,7 @@ function Slot({
       onClick={active ? handleClick : onClick && onClick}
       className={cl(
         className,
-        `cursor-pointer min-w-0 h-full overflow-hidden transition-[flex-basis,margin] duration-300`,
+        `flex flex-col gap-[10px] cursor-pointer min-w-0 h-full transition-[flex-basis,margin] duration-300`,
       )}
     >
       {/* Owns the variables. Not masked, so the button can live in the cut corner */}
@@ -276,6 +503,7 @@ function Slot({
         className="notch-host relative h-full w-full"
         data-main={active ? "" : undefined}
         data-armed={armed ? "" : undefined}
+        data-border={restBorder && active && settled ? "" : undefined}
       >
         <div className={`notched h-full w-full`}>
           <SlideImage image={slide.image} noOverlay={noOverlay} />
@@ -302,7 +530,7 @@ function Slot({
         {/* Inner content: title, description */}
         {(slide.description || slide.title) && (
           <div
-            className={`${active || secondary ? "w-fit" : "w-0"} overflow-hidden transition-all absolute left-[12px] bottom-[12px] flex flex-col max-w-[80%] h-fit max-h-[80%] gap-[12px] p-0`}
+            className={`${active || secondary || isMobile ? "w-fit" : "w-0"} overflow-hidden transition-all absolute left-[12px] bottom-[12px] flex flex-col max-w-[80%] h-fit max-h-[80%] gap-[12px] p-0`}
           >
             {slide.title && (
               <span
@@ -314,7 +542,7 @@ function Slot({
             )}
             {slide.description && (
               <span
-                className={`${active ? "h-fit" : "h-0"} overflow-hidden font-ibm-plex-sans font-regular text-[20px] text-virgo-gray-140 transition-all`}
+                className={`${active || isMobile ? "h-fit" : "h-0"} overflow-hidden font-ibm-plex-sans font-regular text-[20px] text-virgo-gray-140 transition-all`}
               >
                 {slide.description}
               </span>
@@ -322,11 +550,11 @@ function Slot({
           </div>
         )}
         {/* Inner arbitrary content */}
-        {active && slide.content}
+        {(active || isMobile) && slide.content}
         {/* Inner tags */}
         {slide.tags && (
           <div
-            className={`${active ? "w-fit" : "w-0"} overflow-hidden transition-all absolute top-[12px] left-[12px] flex flex-col gap-[4px]`}
+            className={`${active || isMobile ? "w-fit" : "w-0"} overflow-hidden transition-all absolute top-[12px] left-[12px] flex flex-col gap-[4px]`}
           >
             {slide.tags.map((tag) => (
               <div
@@ -339,6 +567,16 @@ function Slot({
           </div>
         )}
       </div>
+      {/* const COMMON_CLASS = "!w-[90%] shrink-0 snap-center" */}
+      {isMobile && (
+        <div
+          className={`flex flex-row justify-center flex-1 h-fit transition-all duration-300 ${active ? "mx-[40px]" : "mx-[-40px]"}`}
+        >
+          <div
+            className={`flex flex-row w-full h-[12px] rounded-full bg-virgo-gray-200 inset-ring-1 inset-ring-virgo-gray/[10%]`}
+          />
+        </div>
+      )}
     </div>
   )
 }
