@@ -153,7 +153,6 @@ export function NotificationProviderDemo() {
 export function AccordionDemo({ forceOpen = false }: { forceOpen?: boolean }) {
   return (
     <Accordion
-      Icon={ChevronRight}
       forceOpen={forceOpen}
       name="Documenti"
       className="dark:!text-[#fff] dark:**:!text-[#fff]"
