@@ -262,6 +262,12 @@ export const DESIGN_RULES = {
     docs: "/errors/300",
     category: "300",
   },
+  "VIRGO-DS304": {
+    cuid: "cmwuumw4y00002v6rkuvfaw84",
+    message: "Deprecated prop.",
+    docs: "/errors/300",
+    category: "300",
+  },
 } as const satisfies Record<string, DesignRule>
 
 /** Tutti i codici registrati, es. `VIRGO-DS301`. */

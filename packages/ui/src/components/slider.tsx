@@ -1,42 +1,166 @@
 "use client"
 
 import { useId, useLayoutEffect, useRef, useState } from "react"
-import type { CSSProperties } from "react"
+import type { CSSProperties, KeyboardEvent, RefObject } from "react"
 import { cn } from "../lib/utils"
 
-/*
- * Mezza larghezza della cupola, in PIXEL. La cupola non deve mai scalare con
- * la larghezza del contenitore: per questo il viewBox dell'SVG viene impostato
- * pari alla larghezza reale del componente (vedi ResizeObserver sotto), così
- * 1 unità del viewBox = 1 pixel e l'arco occupa sempre 48.09px.
- */
-const BUMP_HALF = 24.04685
+/* ───────────────────────── Costanti di geometria (px) ───────────────────────── */
 
-/* Mezza larghezza della banda del "glow" (in px, come nell'originale: ~38px). */
-const BAND_HALF = 19.2
+/* La cupola non scala mai con il contenitore: il viewBox è larghezza reale
+ * in px, quindi 1 unità = 1px e la cupola è sempre larga 48.09px. */
+const DOME_HALF_WIDTH = 24.04685
+const DOME_DEPTH_Y = 9.54751 // y del fondo della cupola (plateau)
+const LINE_Y = 1 // y della riga dritta
+const PLATEAU_INSET = 14.5367 // distanza del plateau dai bordi della cupola
+const PATH_INSET = 1 // la riga parte da x=1 per non tagliare il linecap
+const SVG_HEIGHT = 11
 
-/* Geometria dello shuttle (in px). Il pallino deve seguire la LINEA mentre
- * viene creata la cupola: da chiuso il suo centro sta sulla riga (y=1), da
- * aperto scende sul fondo della cupola (y=9.54751, il plateau del path).
- * Con top e altezza animati alla stessa velocità (300ms ease-in-out del path
- * `d`) il centro del pallino traccia esattamente l'apice della cupola. */
-const LINE_Y = 1
-const DOME_APEX_Y = 9.54751
-const PILL_H = 10
-const DOT_H = 4
+/* Banda del glow attorno al centro della cupola. */
+const GLOW_HALF_WIDTH = 19.2
+
+/* Shuttle: da chiuso è una pill centrata sulla riga, da aperto un pallino
+ * centrato sul fondo della cupola. */
+const PILL_HEIGHT = 10
+const DOT_HEIGHT = 4
+
+/* Colori. */
+const TRACK_COLOR = "#D8D2D0"
+const OPEN_GLOW_COLOR = "#F20050"
+const CLOSED_GLOW_COLOR = "#3C3C3C"
+
+/* ───────────────────────────── Forma della cupola ─────────────────────────────
+ * Ogni punto è [offset x, y]. Per la rampa sinistra l'offset è misurato dal bordo
+ * sinistro verso destra, per la destra dal bordo destro verso sinistra.
+ * Il path ha SEMPRE gli stessi comandi, cambiano solo le y: per questo il
+ * browser può interpolare `d` e animare il morph tra cupola e riga dritta. */
+
+type Point = readonly [dx: number, y: number]
+type Segment = { cmd: "C" | "L"; points: readonly Point[] }
+
+const LEFT_RAMP: readonly Segment[] = [
+  {
+    cmd: "C",
+    points: [
+      [2.4244, 1],
+      [4.718, 2.09944],
+      [6.2365, 3.98944],
+    ],
+  },
+  { cmd: "L", points: [[8.3002, 6.55807]] },
+  {
+    cmd: "C",
+    points: [
+      [9.8186, 8.44807],
+      [12.1123, 9.54751],
+      [14.5367, 9.54751],
+    ],
+  },
+]
+
+const RIGHT_RAMP: readonly Segment[] = [
+  {
+    cmd: "C",
+    points: [
+      [12.1123, 9.54751],
+      [9.8186, 8.50577],
+      [8.3002, 6.70091],
+    ],
+  },
+  { cmd: "L", points: [[6.2365, 3.8466]] },
+  {
+    cmd: "C",
+    points: [
+      [4.718, 2.04174],
+      [2.4244, 1],
+      [0, 1],
+    ],
+  },
+]
+
+/* ───────────────────────────────── Utility ───────────────────────────────── */
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
-const clampValue = (value: number) => clamp(value, 0, 100)
+const fmt = (n: number) => n.toFixed(3)
 
-/* Numero "scalato" al multiplo di step più vicino dentro [min, max].
- * Usato SOLO per la tastiera: il drag è continuo (float), non scatta. */
-const roundStep = (raw: number, min: number, step: number) =>
+/* Arrotonda al multiplo di `step` più vicino. Solo per la tastiera: il drag è continuo. */
+const snapToStep = (raw: number, min: number, step: number) =>
   min + Math.round((raw - min) / step) * step
 
+/*
+ * Costruisce il path della riga con la cupola centrata in `center`.
+ * Se `open` è false tutte le y collassano su LINE_Y (riga dritta).
+ * Se la cupola esce dai bordi (center vicino a 0 o a width) il path si estende
+ * oltre il viewBox, che la taglia: così la riga arriva fino agli estremi.
+ */
+function buildPath(center: number, width: number, open: boolean) {
+  const left = center - DOME_HALF_WIDTH
+  const right = center + DOME_HALF_WIDTH
+
+  const y = (value: number) => (open ? value : LINE_Y)
+  const ramp = (segments: readonly Segment[], anchorX: number, direction: 1 | -1) =>
+    segments
+      .map(({ cmd, points }) => {
+        const coords = points.map(([dx, py]) => `${fmt(anchorX + direction * dx)} ${fmt(y(py))}`)
+        return cmd + coords.join(" ")
+      })
+      .join("")
+
+  const startX = Math.min(PATH_INSET, left)
+  const endX = Math.max(width, right)
+
+  return [
+    `M${fmt(startX)} ${LINE_Y}`,
+    `L${fmt(left)} ${LINE_Y}`,
+    ramp(LEFT_RAMP, left, 1),
+    `H${fmt(right - PLATEAU_INSET)}`,
+    ramp(RIGHT_RAMP, right, -1),
+    `H${fmt(endX)}`,
+  ].join("")
+}
+
+/* ──────────────────────────── Misura della larghezza ────────────────────────────
+ * Se il componente fa mount mentre è nascosto (es. tab "Code" in Sandpack) la
+ * larghezza è 0 e il viewBox diventerebbe "0 0 0 11", clippando tutto. Quindi
+ * si riprova a ogni frame finché non c'è una larghezza > 0, poi si passa al
+ * ResizeObserver. useLayoutEffect evita il flash di un viewBox rotto. */
+function useMeasuredWidth(ref: RefObject<Element | null>) {
+  const [width, setWidth] = useState(0)
+
+  useLayoutEffect(() => {
+    let raf = 0
+    let observer: ResizeObserver | undefined
+
+    const readWidth = (el: Element) => el.getBoundingClientRect().width || el.clientWidth
+
+    const start = () => {
+      const el = ref.current
+      const initial = el ? readWidth(el) : 0
+      if (!el || initial <= 0) {
+        raf = requestAnimationFrame(start)
+        return
+      }
+      setWidth(initial)
+      observer = new ResizeObserver(() => {
+        const next = readWidth(el)
+        if (next > 0) setWidth(next)
+      })
+      observer.observe(el.parentElement ?? el)
+    }
+
+    start()
+    return () => {
+      cancelAnimationFrame(raf)
+      observer?.disconnect()
+    }
+  }, [ref])
+
+  return width
+}
+
+/* ───────────────────────────────── Slider ───────────────────────────────── */
+
 export interface RangeProps {
-  /* Override esterno: se true forza lo stato aperto (cupola rosa + pallino).
-   * Di DEFAULT lo stato aperto è guidato dal drag: base = chiuso, si apre
-   * quando si trascina, torna chiuso al rilascio. */
+  /* Se true forza lo stato aperto. Di default si apre solo durante il drag. */
   open?: boolean
   className?: string
   value: number
@@ -57,153 +181,61 @@ export function Slider({
 }: RangeProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
-  const [width, setWidth] = useState(0)
   const [dragging, setDragging] = useState(false)
   const gradientId = useId()
+  const width = useMeasuredWidth(svgRef)
 
-  /*
-   * Stato "aperto" effettivo: chiuso di base, si apre appena si inizia a
-   * trascinare e si richiude quando si rilascia (l'override `open` vince
-   * sempre, per chi vuole forzare l'evidenza).
-   */
   const isOpen = open || dragging
 
-  /*
-   * Misura la larghezza reale dell'SVG e la usa come larghezza del viewBox:
-   * così 1 unità del viewBox = 1 pixel, la riga si allarga col parent e la
-   * cupola resta SEMPRE 48.09px.
-   *
-   * Approccio anti-bug: il componente può fare mount mentre la preview è
-   * nascosta (es. tab "Code" attiva in Sandpack): in quel caso
-   * getBoundingClientRect() ritorna 0, il viewBox diventa "0 0 0 11" e
-   * TUTTO il contenuto dell'SVG viene clippato (resterebbe visibile solo lo
-   * shuttle, che vive fuori dall'SVG). Il ResizeObserver da solo non basta:
-   * se la dimensione resta 0 non riscatta mai. Quindi qui `measure()` viene
-   * rieseguito a ogni frame con requestAnimationFrame finché non trova una
-   * larghezza > 0 (appena il componente diventa visibile si riprende da solo).
-   * useLayoutEffect garantisce inoltre che la correzione avvenga PRIMA del
-   * paint, senza flash di un viewBox rotto.
-   */
-  useLayoutEffect(() => {
-    let raf = 0
-    let ro: ResizeObserver | undefined
-    const run = () => {
-      const el = svgRef.current
-      if (!el) {
-        raf = requestAnimationFrame(run)
-        return
-      }
-      const w = el.getBoundingClientRect().width || el.clientWidth
-      if (w > 0) {
-        setWidth(w)
-        if (!ro) {
-          ro = new ResizeObserver(() => {
-            const nw = el.getBoundingClientRect().width || el.clientWidth
-            if (nw > 0) setWidth(nw)
-          })
-          ro.observe(el.parentElement || el)
-        }
-      } else {
-        raf = requestAnimationFrame(run)
-      }
-    }
-    run()
-    return () => {
-      cancelAnimationFrame(raf)
-      ro?.disconnect()
-    }
-  }, [])
-
-  /*
-   * Posizione (in px) del CENTRO della cupola lungo la riga, derivata dal
-   * value normalizzato su [min, max] (0 = inizio, 1 = fine riga). Clamp per
-   * tenere la cupola dentro il viewBox anche ai bordi.
-   */
+  /* Posizione del centro della cupola: valore normalizzato → px. Nessun clamp
+   * oltre [0, width], così la cupola arriva fino ai bordi. */
   const domain = max - min
-  const value01 = domain > 0 ? clamp((value - min) / domain, 0, 1) : 0
-  const center = clamp(
-    value01 * width,
-    BUMP_HALF + 1,
-    Math.max(BUMP_HALF + 1, width - BUMP_HALF - 1),
-  )
+  const ratio = domain > 0 ? clamp((value - min) / domain, 0, 1) : 0
+  const center = ratio * width
 
-  /*
-   * Interazione: lo shuttle è VERAMENTE trascinabile. Il drag mappa la x del
-   * puntatore (relativa alla striscia) su [min, max] in modo CONTINUO: nessun
-   * snap a step, il valore resta un float e la notch (e tutti i componenti
-   * sopra di lei) seguono il mouse a pixel. Il display della percentuale
-   * arrotonda a intero soltanto in fase di rendering. Con pointer capture il
-   * movimento continua anche fuori dal componente.
-   */
-  const commitClientX = (clientX: number) => {
+  /* ── Interazione ── */
+
+  /* Il drag è continuo (float, niente snap): la cupola segue il puntatore a pixel. */
+  const updateFromPointer = (clientX: number) => {
     const el = rootRef.current
     if (!el) return
     const rect = el.getBoundingClientRect()
-    const ratio = clamp((clientX - rect.left) / (rect.width || 1), 0, 1)
-    const raw = min + ratio * domain
-    setValue(clamp(raw, min, max))
+    const pointerRatio = clamp((clientX - rect.left) / (rect.width || 1), 0, 1)
+    setValue(clamp(min + pointerRatio * domain, min, max))
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    let next: number | null = null
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") next = value + step
-    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = value - step
-    else if (e.key === "Home") next = min
-    else if (e.key === "End") next = max
-    if (next === null) return
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keyToValue: Record<string, number> = {
+      ArrowRight: value + step,
+      ArrowUp: value + step,
+      ArrowLeft: value - step,
+      ArrowDown: value - step,
+      Home: min,
+      End: max,
+    }
+    const next = keyToValue[e.key]
+    if (next === undefined) return
     e.preventDefault()
-    setValue(clamp(roundStep(next, min, step), min, max))
+    setValue(clamp(snapToStep(next, min, step), min, max))
   }
 
-  /* A(n) = coordinata x = centro cupola + offset. */
-  const A = (n: number) => (center + n).toFixed(3)
+  /* ── Stili ── */
 
-  /*
-   * Y(y) = coordinata y. Se aperto viene usata la y reale (forma a cupola),
-   * se chiuso tutte le y collassano su 1 (riga dritta). La sequenza di
-   * comandi del path resta IDENTICA nei due stati, quindi il browser può
-   * interpolare la proprietà `d` e animare la morph tra le due forme.
-   */
-  const Y = (y: number) => (isOpen ? y.toFixed(3) : "1")
-
-  /*
-   * Anatomia del path (tutte le coordinate in px):
-   *   M 1 1              -> partenza a sinistra, sulla riga (y=1)
-   *   L {centro-24.05} 1 -> tratto dritto di sinistra fino alla cupola
-   *   C ... L ...        -> rampa sinistra della cupola (scende)
-   *   H {centro+13.49}   -> plateau piatto in fondo alla cupola
-   *   C ... L ...        -> rampa destra della cupola (risale)
-   *   ... C ... 1        -> ritorno sulla riga: estremità destra cupola
-   *   H {larghezza}      -> tratto dritto di destra fino al bordo
-   */
-  const d = `M1 1L${A(-BUMP_HALF)} 1C${A(-BUMP_HALF + 2.4244)} 1 ${A(-BUMP_HALF + 4.718)} ${Y(2.09944)} ${A(-BUMP_HALF + 6.2365)} ${Y(3.98944)}L${A(-BUMP_HALF + 8.3002)} ${Y(6.55807)}C${A(-BUMP_HALF + 9.8186)} ${Y(8.44807)} ${A(-BUMP_HALF + 12.1123)} ${Y(9.54751)} ${A(-BUMP_HALF + 14.5367)} ${Y(9.54751)}H${A(BUMP_HALF - 14.5367)}C${A(BUMP_HALF - 12.1123)} ${Y(9.54751)} ${A(BUMP_HALF - 9.8186)} ${Y(8.50577)} ${A(BUMP_HALF - 8.3002)} ${Y(6.70091)}L${A(BUMP_HALF - 6.2365)} ${Y(3.8466)}C${A(BUMP_HALF - 4.718)} ${Y(2.04174)} ${A(BUMP_HALF - 2.4244)} 1 ${A(BUMP_HALF)} 1H${width.toFixed(3)}`
-
-  /*
-   * Il path viene animato sulla proprietà CSS `d` (path("...") inline):
-   * espresso così, Chrome lo interpola tra le due forme (aperto/chiuso).
-   * `d` interno al path e la transizione convivono: vince la proprietà CSS.
-   * DURANTE IL DRAG le transizioni vengono disattivate: altrimenti ogni
-   * evento (anche solo qualche px) riavvia la morph da capo e si accumula
-   * lag. Con `transition: none` il tracciato segue il mouse "a pixel".
-   */
+  /* Durante il drag le transizioni sono disattivate, altrimenti ogni evento
+   * riavvia il morph e si accumula lag. */
+  const d = buildPath(center, width, isOpen)
   const pathStyle = {
     transition: dragging ? "none" : "d 300ms ease-in-out",
     d: `path("${d}")`,
   } as CSSProperties
 
-  /*
-   * Striscio disegnato come SECONDO path sopra quello base (#D8D2D0). E' una
-   * banda di ~38px centrata sulla cupola (gradiente userSpaceOnUse: le
-   * coordinate dei suoi estremi sono pixel veri, così seguono il valore):
-   *   - aperto  : picco rosa (#F20050) pieno al centro -> cupola tinta di rosa
-   *   - chiuso  : picco grigio (#3C3C3C) al 50%.
-   * Ai lati della banda il gradiente è trasparente -> lascia vedere la riga
-   * grigia base.
-   */
-  const bandX1 = (center - BAND_HALF).toFixed(3)
-  const bandX2 = (center + BAND_HALF).toFixed(3)
-  const openGradientId = `${gradientId}-open`
-  const closedGradientId = `${gradientId}-closed`
+  const openGlowId = `${gradientId}-open`
+  const closedGlowId = `${gradientId}-closed`
+
+  /* Lo shuttle cavalca la curva: stesso timing (300ms) del morph di `d`. */
+  const shuttleTop = isOpen ? DOME_DEPTH_Y - DOT_HEIGHT / 2 : LINE_Y - PILL_HEIGHT / 2
+  const followTransition = (props: string) =>
+    dragging ? "" : `transition-[${props}] duration-300 ease-in-out`
 
   return (
     <div
@@ -213,7 +245,7 @@ export function Slider({
         dragging ? "cursor-grabbing" : "cursor-grab",
         className,
       )}
-      style={{ height: 11 }}
+      style={{ height: SVG_HEIGHT }}
       role="slider"
       aria-valuemin={min}
       aria-valuemax={max}
@@ -223,10 +255,10 @@ export function Slider({
         e.preventDefault()
         e.currentTarget.setPointerCapture(e.pointerId)
         setDragging(true)
-        commitClientX(e.clientX)
+        updateFromPointer(e.clientX)
       }}
       onPointerMove={(e) => {
-        if (dragging || e.buttons > 0) commitClientX(e.clientX)
+        if (dragging || e.buttons > 0) updateFromPointer(e.clientX)
       }}
       onPointerUp={() => setDragging(false)}
       onPointerCancel={() => setDragging(false)}
@@ -236,126 +268,104 @@ export function Slider({
         ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
         width="100%"
-        height={11}
-        viewBox={`0 0 ${width.toFixed(3)} 11`}
+        height={SVG_HEIGHT}
+        viewBox={`0 0 ${fmt(width)} ${SVG_HEIGHT}`}
         preserveAspectRatio="none"
         style={{ display: "block" }}
       >
         <defs>
-          <linearGradient
-            id={openGradientId}
-            x1={bandX1}
-            y1="1.5"
-            x2={bandX2}
-            y2="1.5"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stopColor="#F20050" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#F20050" />
-            <stop offset="1" stopColor="#F20050" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient
-            id={closedGradientId}
-            x1={bandX1}
-            y1="1.5"
-            x2={bandX2}
-            y2="1.5"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stopColor="#3C3C3C" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#3C3C3C" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#3C3C3C" stopOpacity="0" />
-          </linearGradient>
+          <GlowGradient id={openGlowId} center={center} color={OPEN_GLOW_COLOR} peakOpacity={1} />
+          <GlowGradient
+            id={closedGlowId}
+            center={center}
+            color={CLOSED_GLOW_COLOR}
+            peakOpacity={0.5}
+          />
         </defs>
-        {/* Righe base (grigio) e overlay (glow): stesso path, stroke diversi */}
+
+        {/* Riga base (grigia) */}
         <path
           d={d}
           style={pathStyle}
           fill="none"
-          stroke="#D8D2D0"
+          stroke={TRACK_COLOR}
           strokeWidth="2"
           strokeLinecap="round"
         />
+        {/* Glow: stesso path, stroke con gradiente centrato sulla cupola */}
         <path
           d={d}
           style={pathStyle}
           fill="none"
-          stroke={isOpen ? `url(#${openGradientId})` : `url(#${closedGradientId})`}
+          stroke={`url(#${isOpen ? openGlowId : closedGlowId})`}
           strokeWidth="2"
           strokeLinecap="round"
         />
       </svg>
 
-      {/*
-       * Shuttle: knob che sta centrato su `center` (stessa coordinata del
-       * centro della cupola) e segue la notch al variare del valore. Sta
-       * SEMPRE SOPRA l'SVG in ordine di z (`zIndex` esplicito, ma anche qui la
-       * "sopra" è nel senso di z, non di y).
-       * In verticale cavalca la curva: da CHIUSO è centrato sulla riga
-       * (y=LINE_Y), da APERTO scende sul fondo della cupola (y=DOME_APEX_Y).
-       * top e dimensione animano con lo stesso timing del morph `d` (300ms
-       * ease-in-out), così il poker ball è sempre sull'apice mentre la cupola
-       * viene creata.
-       */}
+      {/* Shuttle (knob): sempre sopra l'SVG */}
       <div
-        className={cn(
-          "pointer-events-none absolute",
-          dragging ? "" : "transition-[left,top] duration-300 ease-in-out",
-        )}
-        style={{
-          top: isOpen ? DOME_APEX_Y - DOT_H / 2 : LINE_Y - PILL_H / 2,
-          left: center,
-          zIndex: 10,
-          transform: "translateX(-50%)",
-        }}
+        className={cn("pointer-events-none absolute", followTransition("left,top"))}
+        style={{ top: shuttleTop, left: center, zIndex: 10, transform: "translateX(-50%)" }}
       >
         <RangeShuttle open={isOpen} />
       </div>
 
-      {/*
-       * Percentage: etichetta col valore POSIZIONATA NELLO SPAZIO della notch,
-       * non sotto: il suo centro verticale sta al centro della striscia (la
-       * cupola occupa quasi tutta l'altezza del viewBox 0..11), quindi top
-       * negativo (~ h/2 - 5.5 ~ -4) per ricentrarla lì dentro. Centrato sul
-       * centro e segue la notch con lo stesso easing. Posizione "un po' a
-       * caso": la user guiderà gli aggiustamenti.
-       */}
+      {/* Etichetta con la percentuale, sopra la cupola */}
       <div
-        className={cn(
-          "pointer-events-none absolute",
-          dragging ? "" : "transition-[left] duration-300 ease-in-out",
-        )}
+        className={cn("pointer-events-none absolute", followTransition("left"))}
         style={{ top: -14, left: center, zIndex: 9, transform: "translateX(-50%)" }}
       >
-        <Percentage percentage={Math.round(clampValue(value))} visible={isOpen} />
+        <Percentage percentage={Math.round(clamp(value, 0, 100))} visible={isOpen} />
       </div>
     </div>
   )
 }
 
+/* ─────────────────────────────── Sotto-componenti ─────────────────────────────── */
+
+/* Gradiente "a banda": trasparente ai lati, colore pieno (peakOpacity) al centro.
+ * userSpaceOnUse → le coordinate sono pixel veri, quindi seguono il valore. */
+function GlowGradient({
+  id,
+  center,
+  color,
+  peakOpacity,
+}: {
+  id: string
+  center: number
+  color: string
+  peakOpacity: number
+}) {
+  return (
+    <linearGradient
+      id={id}
+      x1={fmt(center - GLOW_HALF_WIDTH)}
+      y1="1.5"
+      x2={fmt(center + GLOW_HALF_WIDTH)}
+      y2="1.5"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop offset="0" stopColor={color} stopOpacity="0" />
+      <stop offset="0.5" stopColor={color} stopOpacity={peakOpacity} />
+      <stop offset="1" stopColor={color} stopOpacity="0" />
+    </linearGradient>
+  )
+}
+
+/* Aperto: pallino piccolo (la cupola rosa già marca la posizione), la taglia
+ * NON anima così si rimpicciolisce subito. Chiuso: pill grande come maniglia
+ * sulla riga piatta, che ricresce con transizione. */
 function RangeShuttle({ open }: { open: boolean }) {
-  /*
-   * Stati INVERTITI rispetto a come li avevo messi: con evidenza attiva
-   * (open) basta un pallino piccolo, la cupola rosa marca già la posizione.
-   * Quando l'evidenza è spenta (chiuso) il peek più grande (pill) fa da
-   * maniglia visibile sulla riga piatta.
-   */
-  const openClass = "w-[4px] h-[4px] rounded-[4px] bg-virgo"
-  const closedClass =
-    "w-[14px] h-[10px] rounded-[4px] bg-virgo inset-ring-1 inset-ring-virgo-gray/[10%]"
   return (
     <div
       className={cn(
-        /*
-         * La taglia NON deve animare in apertura: quando la cupola spunta,
-         * il knob deve rimpicciolirsi SUBITO e seguirne l'apice nel ride.
-         * Solo in chiusura (classe di transizione presente da CHIUSO) la
-         * pill ricresce morbida mentre scende verso la riga.
-         */
-        open ? "" : "transition-all ease-in-out duration-300",
-        open ? openClass : closedClass,
+        "bg-virgo",
+        open
+          ? "w-[4px] h-[4px] rounded-[4px]"
+          : "w-[14px] h-[10px] rounded-[4px] inset-ring-1 inset-ring-virgo-gray/[10%] transition-all ease-in-out duration-300",
       )}
-    ></div>
+    />
   )
 }
 

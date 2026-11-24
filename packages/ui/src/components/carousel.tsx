@@ -550,33 +550,35 @@ function Slot({
     >
       {/* Owns the variables. Not masked, so the button can live in the cut corner */}
       <div
-        className="notch-host relative h-full w-full"
+        className="group/notch relative h-full w-full [--r:20px] [--notch-base:50px] [--notch-hover:80px] [--border-w:2px] [--border-color:#f20050] [--notch:0px] [--k:0] [--q:min(var(--r),calc(var(--notch)_/_2))] transition-[--notch,--k] duration-400 ease-in-out data-main:[--notch:var(--notch-base)] data-main:[--k:1] data-main:data-armed:hover:[--notch:var(--notch-hover)]"
         data-main={active ? "" : undefined}
         data-armed={armed ? "" : undefined}
         data-border={restBorder && active && settled ? "" : undefined}
       >
-        <div className={`notched h-full w-full`}>
+        <div
+          className={`notch-mask h-full w-full relative overflow-hidden rounded-(--r) [--qc:var(--q)] [--qv:var(--q)]`}
+        >
           <SlideImage image={slide.image} noOverlay={noOverlay} />
-          <div className="notched-fill" />
-          <div className="notched-inner">
+          <div className="absolute inset-0 bg-(--border-color) opacity-0 transition-opacity duration-300 ease-in-out group-data-border/notch:opacity-100 group-data-armed/notch:group-hover/notch:opacity-100" />
+          <div className="notch-mask absolute inset-(--border-w) overflow-hidden rounded-[max(0px,calc(var(--r)_-_var(--border-w)))] [--qc:max(0px,calc(var(--q)_-_var(--border-w)))] [--qv:calc(var(--q)_+_var(--border-w))]">
             <SlideImage image={slide.image} noOverlay={noOverlay} bleed />
           </div>
         </div>
 
         {/* Fixed position and size: it only scales with `--k` (0 -> 1 when the slide becomes main).
-            The diagonal slide only happens on hover, when the notch grows past its base size */}
+        The diagonal slide only happens on hover, when the notch grows past its base size */}
         <div
-          className="absolute flex flex-row items-center justify-center top-0 right-0 bg-virgo"
+          className={`absolute flex flex-row items-center justify-center top-0 right-0 bg-virgo rounded-tl-[10px] rounded-bl-[10px] rounded-br-[10px] rounded-tr-[calc(20px_-_max(0px,var(--notch)_-_var(--notch-base))_/_3)]`}
           style={{
             width: "calc(var(--notch-base) - var(--r) / 2)",
             height: "calc(var(--notch-base) - var(--r) / 2)",
-            borderRadius: "calc(var(--r) - 10px)",
             transform:
               "translate(calc(-1 * max(0px, var(--notch) - var(--notch-base))), max(0px, calc(var(--notch) - var(--notch-base)))) scale(var(--k))",
           }}
         >
           <Arrow direction={IconDirection.bl} size={16} color="#FDFDFD" />
         </div>
+
         {/* Inner content: title, description */}
         {(slide.description || slide.title) && (
           <div

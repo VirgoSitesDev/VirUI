@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from "react"
-import { Calendar } from "@virgositesdev/ui/components/calendar"
-import { useCarousel, Carousel } from "@virgositesdev/ui/components/carousel"
-import { Button } from "@virgositesdev/ui/components/button"
+import { Dispatch, SetStateAction, useState } from "react"
+import { Slider } from "@virgositesdev/ui/components/slider"
+import { Button } from "@/components/ui/button"
+import { Accordion } from "@virgositesdev/ui/components/accordion"
+import { Carousel, useCarousel } from "@virgositesdev/ui/components/carousel"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -41,20 +42,11 @@ function Section({
 }
 
 export default function PlaygroundPage() {
-  const [index, setIndex] = useState(0)
-
   {
     /* ================== EDIT FROM HERE ================== */
   }
 
-  const slides = Array.from({ length: 20 }, (_, i) => ({
-    image: `https://loremflickr.com/320/240/${i}`,
-    // image: `https://d9x0j4yxg9m18.cloudfront.net/performer/e2d653e7-e83f-48bb-ae96-334af3455ab8.jpg`,
-    title: `Slide ${i + 1}`,
-    description: `La descrizione della slide ${i + 1}: si vede solo quando e' in primo piano.`,
-  }))
-
-  const slides2 = [
+  const slides = [
     {
       image:
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf8mJdhd0Zj0py9PeloWG1xblSqr9wKZOQEXZeuBfbbTQNd2REXRqmBi0&s=10",
@@ -89,8 +81,7 @@ export default function PlaygroundPage() {
     },
   ]
 
-  const [mountedSlides, carouselControls] = useCarousel({ slides: slides2 })
-  const [mountedSlides2, carouselControls2] = useCarousel({ slides: slides2 })
+  const [mountedSlides, carouselControls] = useCarousel({ slides: slides })
 
   {
     /* ============== DO NOT EDIT FROM HERE =============== */
@@ -112,23 +103,6 @@ export default function PlaygroundPage() {
 
       <Section title="Desktop">
         <Carousel mountedSlides={mountedSlides} carouselControls={carouselControls} />
-        <div className="flex flex-row gap-4 items-center justify-center">
-          <Button onClick={carouselControls.previous}>Precedente</Button>
-          <Button onClick={() => carouselControls.set(4)}>Set 4</Button>
-          <Button onClick={carouselControls.next}>Successiva</Button>
-        </div>
-      </Section>
-      <Section title="Mobile">
-        <Carousel
-          view="mobile"
-          mountedSlides={mountedSlides2}
-          carouselControls={carouselControls2}
-        />
-        <div className="flex flex-row gap-4 items-center justify-center">
-          <Button onClick={carouselControls2.previous}>Precedente</Button>
-          <Button onClick={() => carouselControls2.set(4)}>Set 4</Button>
-          <Button onClick={carouselControls2.next}>Successiva</Button>
-        </div>
       </Section>
 
       {/* ==================================================== */}
