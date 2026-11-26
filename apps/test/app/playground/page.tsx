@@ -4,7 +4,7 @@ import { Dispatch, SetStateAction, useState } from "react"
 import { Slider } from "@virgositesdev/ui/components/slider"
 import { Button } from "@/components/ui/button"
 import { Accordion } from "@virgositesdev/ui/components/accordion"
-import { Carousel, useCarousel } from "@virgositesdev/ui/components/carousel"
+import { Box } from "@virgositesdev/ui/components/box"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -46,43 +46,6 @@ export default function PlaygroundPage() {
     /* ================== EDIT FROM HERE ================== */
   }
 
-  const slides = [
-    {
-      image:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf8mJdhd0Zj0py9PeloWG1xblSqr9wKZOQEXZeuBfbbTQNd2REXRqmBi0&s=10",
-      title: "Bello Figo Gu",
-      description: "Swag Descrizione",
-      tags: ["dio stracan", "dipré"],
-      href: "https://google.com",
-    },
-    {
-      image:
-        "https://img.redbull.com/images/c_limit,w_1500,h_1000/f_auto,q_auto/redbullcom/2023/10/26/hatws0pulmah0avzeqba/bello-figo-red-bull-posse",
-      title: "Bello Figo Gu",
-      description: "Swag Descrizione",
-    },
-    {
-      image:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5kLRIRd94ZlUnrggAMYffdYwx-r9u1oXZ7MmXkk3z5gcvIK_yvozpnJo&s=10",
-      title: "Bello Figo Gu",
-      description: "Swag Descrizione",
-    },
-    {
-      image:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRII_CjKkcVKa1KGqQ610pA73NGGqzSXm2VE2_f7jYbbWoyTTAU_XgYTw&s=10",
-      title: "Bello Figo Gu",
-      description: "Swag Descrizione",
-    },
-    {
-      image:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOgw3EtE5uTMvCfaUdgVsXlDjtFVfso_bFjL7kLs0xjtBvSy8X2tLyNCgy&s=10",
-      title: "Bello Figo Gu",
-      description: "Swag Descrizione",
-    },
-  ]
-
-  const [mountedSlides, carouselControls] = useCarousel({ slides: slides })
-
   {
     /* ============== DO NOT EDIT FROM HERE =============== */
   }
@@ -102,7 +65,20 @@ export default function PlaygroundPage() {
       {/* ==================================================== */}
 
       <Section title="Desktop">
-        <Carousel mountedSlides={mountedSlides} carouselControls={carouselControls} />
+        <div className="w-[404px]">
+          <Box
+            image="https://statics.cedscdn.it/photos/MED_LOW/54/94/2215494_bello_figo_1.jpg"
+            label="85"
+            title="Bello Figo Gu"
+            description="NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO"
+            content={
+              <div className="w-full h-[100px] bg-[#8a38f5] flex flex-row items-center justify-center text-white">
+                Contenuto swag
+              </div>
+            }
+            buttons={[<Button>Bottone</Button>, <Button>Bottone</Button>]}
+          />
+        </div>
       </Section>
 
       {/* ==================================================== */}

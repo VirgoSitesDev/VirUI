@@ -1,0 +1,38 @@
+import { Box } from "@virgositesdev/ui/components/box"
+import { Button } from "@virgositesdev/ui/components/button"
+
+export const meta = {
+  title: "Box",
+  description: "",
+}
+
+<Preview>
+  <div className="w-[404px]">
+    <Box
+      label="85"
+      title="Bello Figo Gu"
+      description="NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO"
+    />
+  </div>
+</Preview>
+
+Il `Box` è un componente pensato per essere usato come una card.
+
+## Props
+
+| Prop          | Tipo                                         | Default                       |
+| ------------- | -------------------------------------------- | ----------------------------- |
+| `label`       | `string`                                     | `undefined`                   |
+| `image`       | `string`                                     | `undefined`                   |
+| `title`       | `string` o `React.ReactNode`                 | `Lorem Ipsum`                 |
+| `description` | `string`                                     | `Studiamo il tuo business...` |
+| `content`     | `React.ReactNode`                            | `undefined`                   |
+| `buttons`     | `React.ReactNode` o `Array<React.ReactNode>` | `undefined`                   |
+
+### `content`
+
+Si tratta di un modo per inserire contenuto arbitrario sotto alla descrizione.
+
+### `title`
+
+È possibile inserire un oggetto di tipo `React.ReactNode` per far fronte alla neccessità di inserire loghi.
