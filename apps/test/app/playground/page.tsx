@@ -65,7 +65,6 @@ export default function PlaygroundPage() {
       {/* ==================================================== */}
 
       <Section title="Desktop">
-        <Cta onClick={() => window.open("https://pornhub.com")} />
       </Section>
 
       {/* ==================================================== */}
