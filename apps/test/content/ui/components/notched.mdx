@@ -1,0 +1,33 @@
+import { NotchedButton, NotchSide } from "@virgositesdev/ui/components/notched-button"
+
+export const meta = {
+  title: "Notched",
+  description: "Componente utility per creare le notch in maniera semplice e animabile.",
+}
+
+<Warning title="W.I.P.">
+  Il componente è un work in progress, e potrebbero cambiare parametri e comportamenti.
+</Warning>
+
+## Utilizzo
+
+L'utilizzo è molto semplice. Ci sono due componenti, fatti per stare uno dentro all'altro:
+
+- `<Notched>` è il componente di cui viene ritagliata una parte.
+- `<NotchedMask>` è la maschera usata per il ritaglio. È una maschera negativa, dunque il suo
+  contenuto viene ritagliato al `<Notched>`, ma viene comunque mostrato. Questo concetto sarà
+  più chiaro tra poco con un esempio:
+
+```tsx
+<Notched className="relative h-[200px] w-full  rounded-[20px]" surfaceClassName="bg-virgo-gray-100">
+  <NotchedMask>
+    <div className="pt-[10px] pl-[10px] absolute bottom-0 right-0 rounded-[22px]">
+      <Button>Swag Barca</Button>
+    </div>
+  </NotchedMask>
+</Notched>
+```
+
+In questo caso, il div esterno serve a fare il ritaglio ma viene anche mostrato, quindi il bottone sarà del tutto visibile.
+
+Si può vedere dall'esempio che c'è una prop `surfaceClassName`. Questa è la prop a cui dobbiamo passare lo sfondo.

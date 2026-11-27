@@ -2,9 +2,9 @@
 
 import { Dispatch, SetStateAction, useState } from "react"
 import { Slider } from "@virgositesdev/ui/components/slider"
-import { Button } from "@/components/ui/button"
+import { Cta } from "@virgositesdev/ui/components/cta"
 import { Accordion } from "@virgositesdev/ui/components/accordion"
-import { Box } from "@virgositesdev/ui/components/box"
+import { Notched, NotchedMask } from "@virgositesdev/ui/components/notched"
 
 /**
  * Playground: anteprime vive dei componenti, da aprire prima di scrivere la
@@ -65,20 +65,7 @@ export default function PlaygroundPage() {
       {/* ==================================================== */}
 
       <Section title="Desktop">
-        <div className="w-[404px]">
-          <Box
-            image="https://statics.cedscdn.it/photos/MED_LOW/54/94/2215494_bello_figo_1.jpg"
-            label="85"
-            title="Bello Figo Gu"
-            description="NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO NAM TAM BAO"
-            content={
-              <div className="w-full h-[100px] bg-[#8a38f5] flex flex-row items-center justify-center text-white">
-                Contenuto swag
-              </div>
-            }
-            buttons={[<Button>Bottone</Button>, <Button>Bottone</Button>]}
-          />
-        </div>
+        <Cta onClick={() => window.open("https://pornhub.com")} />
       </Section>
 
       {/* ==================================================== */}

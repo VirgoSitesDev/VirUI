@@ -32,6 +32,18 @@ export interface BoxProps {
   color?: string
 }
 
+/**
+ * Box component
+ *
+ * @param image string
+ * @param label string
+ * @param title string | React.ReactNode
+ * @param description string
+ * @param content React.ReactNode
+ * @param buttons React.ReactNode | Array<React.ReactNode>
+ * @param ignoreWarnings boolean
+ * @param color string
+ */
 export function Box({
   image,
   label,
