@@ -29,6 +29,7 @@ export interface BoxProps {
   content?: React.ReactNode
   buttons?: React.ReactNode | Array<React.ReactNode>
   ignoreWarnings?: boolean
+  color?: string
 }
 
 export function Box({
@@ -39,6 +40,7 @@ export function Box({
   content,
   buttons,
   ignoreWarnings = false,
+  color = "#fdfdfd",
 }: BoxProps) {
   // WARNINGS
 
@@ -67,7 +69,8 @@ export function Box({
 
   return (
     <div
-      className={`relative flex flex-col w-full h-fit ${!image && label && !content && !buttons ? "min-h-[320px] gap-[20px]" : image && !content && !buttons ? "min-h-[460px] justify-between" : "min-h-[64px] gap-[20px]"} items-center  rounded-[20px] bg-virgo-gray-100`}
+      className={`relative flex flex-col w-full h-fit ${!image && label && !content && !buttons ? "min-h-[320px] gap-[20px]" : image && !content && !buttons ? "min-h-[460px] justify-between" : "min-h-[64px] gap-[20px]"} items-center  rounded-[20px] inset-ring-1 inset-ring-virgo-gray-220`}
+      style={{ backgroundColor: color }}
     >
       {/* IMAGE */}
       {image && (
